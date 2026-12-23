@@ -23,13 +23,18 @@ export function schedeSoldi(schede: string[][]): string[][] {
 }
 
 /** A row is a place: it gets its own entry, so Back returns to Soldi. */
+let inArrivo = false;
 async function apri(id: string): Promise<void> {
-  await navigate(`/budget?tab=${id}`);
-  history.replaceState({ ...history.state, daSoldi: true }, '');
+  inArrivo = true;
+  try {
+    await navigate(`/budget?tab=${id}`);
+    // Whoever went on while it loaded stands on another entry: that one is not marked.
+    if (location.search.includes(`tab=${id}`)) history.replaceState({ ...history.state, daSoldi: true }, '');
+  } finally { inArrivo = false; }
 }
 
 function torna(): void {
-  if (history.state?.daSoldi) history.back();
+  if (inArrivo || history.state?.daSoldi) history.back();
   else navigate('/budget?tab=split-expenses');
 }
 

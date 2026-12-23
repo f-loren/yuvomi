@@ -46,7 +46,7 @@ export function vociBarra(items: NavItem[]): NavItem[] {
     oggi && { ...oggi, label: parola('oggi') },
     modulo('calendar'),
     voceListe(items),
-    soldi && { ...soldi, label: parola('soldi') },
+    soldi && { ...soldi, navHref: '/budget?tab=split-expenses', label: parola('soldi') },
   ].filter((item) => !!item);
 }
 

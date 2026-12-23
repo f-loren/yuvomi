@@ -222,6 +222,11 @@ html[data-vista="semplice"] .page-transition.has-kitchen-tabs:has(> .tasks-page:
   min-height: 100%;
 }
 
+/* With that height the padding of .app-content already clears bar and button. */
+html[data-vista="semplice"] .page-transition.has-kitchen-tabs:has(> .tasks-page:not(.tasks-page--split))::after {
+  display: none;
+}
+
 html[data-vista="semplice"] .has-kitchen-tabs .tasks-toolbar {
   top: var(--kitchen-tabs-height);
 }

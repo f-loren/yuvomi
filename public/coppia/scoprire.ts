@@ -45,12 +45,16 @@ export async function offri(x: DaScoprire): Promise<void> {
     showToast(parola('fatto', { nome }), 'success');
   };
   let acceso: string | undefined;
+  const qui = location.pathname;
   try {
-    const { hidden_modules: nascosti = [], disabled_modules: spenti = [] } = await fresche();
+    const { hidden_modules: nascosti = [], disabled_modules: spenti = [] } = await Promise.race([
+      fresche(), new Promise<never>((_, basta) => { setTimeout(basta, 1500); }),
+    ]);
     setHiddenModules(nascosti);
     setDisabledModules(spenti);
     acceso = x.moduli.find((mod) => !nascosti.includes(mod) && !spenti.includes(mod));
-  } catch { /* no connection: go on with what is known; switching on reports its own error */ }
+  } catch { /* no or slow connection: go on with what is known; switching on reports its own error */ }
+  if (location.pathname !== qui) return; // gone elsewhere in the meantime
   if (acceso) return usalo(acceso);
   const admin = routerState.currentUser?.role === 'admin';
   const moduli = admin ? x.moduli : x.moduli.filter((mod) => !routerState._disabledModules.has(mod));
