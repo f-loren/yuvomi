@@ -28,6 +28,7 @@ export function suggerimento(luogo: keyof typeof LUOGHI, chiudi: () => void): HT
   const via = () => {
     localStorage.setItem(chiave(luogo), '1');
     chiudi();
+    document.getElementById('main-content')?.focus({ preventScroll: true }); // the button that had it is gone
   };
   return elementsOf(html`<aside class="coppia-suggerimento" aria-label="${parola(titolo)}">
     <span class="coppia-riga__icona" aria-hidden="true">${moduleIconEl(x.voce.icon!, 'coppia-riga__glifo')}</span>

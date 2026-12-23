@@ -105,7 +105,7 @@ const SCHEDULE_PAGE_ROUTES = SCHEDULE_ROUTES.map((path) => ({
 ROUTES.push(...SCHEDULE_PAGE_ROUTES);
 
 /** coppia: the page behind "Altro" in the simple view. */
-const ROTTA_ALTRO: ShellRoute = { path: '/altro', page: '/pages/altro/index.ts', requiresAuth: true, module: 'altro', style: '/coppia/coppia.css', titleKey: 'nav.more' };
+const ROTTA_ALTRO = { path: '/altro', page: '/pages/altro/index.ts', requiresAuth: true, module: 'altro', style: '/coppia/coppia.css', titleKey: 'nav.more' };
 
 export function allRoutes(): ShellRoute[] {
   const moduleRoutes = shellState._thirdPartyModules
@@ -121,7 +121,8 @@ export function allRoutes(): ShellRoute[] {
   const settingsRoutes = extensionSettingsPaths().map((path) => ({
     path, page: '/pages/settings/index.ts', requiresAuth: true, module: 'settings', titleKey: 'nav.settings',
   }));
-  return [...ROUTES, ...(vistaSemplice() ? [ROTTA_ALTRO] : []), ...settingsRoutes, ...moduleRoutes]; // coppia
+  if (vistaSemplice()) settingsRoutes.push(ROTTA_ALTRO); // coppia
+  return [...ROUTES, ...settingsRoutes, ...moduleRoutes];
 }
 
 /**

@@ -51,6 +51,7 @@ test('every language has the same words and the same placeholders', () => {
 test('off: tabs, first tab, payer dot and kitchen are the author\'s', () => {
   assert.equal(schedeSoldi(TAB), TAB);
   assert.equal(vista.primaScheda(), 'budget');
+  assert.equal(vista.rottaNuova('/budget'), '/budget');
   assert.equal(puntoPersona({ payer_id: 1 }, [{ user_id: 1, avatar_color: '#112233' }]), null);
   assert.equal(isKitchenRoute('/shopping'), true);
 });
@@ -61,6 +62,7 @@ test('on: three tabs show, the other four stay in the page but hidden', () => {
   assert.deepEqual(out.filter((x) => !x[2]).map(([id]) => id), ['split-expenses', 'budget', 'reports']);
   assert.deepEqual(out.filter((x) => x[2]).map(([id]) => id), ['accounts', 'plan', 'subscriptions', 'loans']);
   assert.equal(vista.primaScheda(), 'split-expenses');
+  assert.equal(vista.rottaNuova('/budget'), '/budget?tab=budget', 'a new entry of the search is one of the ledger');
   const ospite = [['split-expenses', 'T']];
   assert.equal(schedeSoldi(ospite), ospite, 'a guest has one tab and keeps it');
 });
@@ -77,6 +79,8 @@ test('the bar: one entry for all lists, and what is off leaves no hole', () => {
   const tutte = ['dashboard', 'calendar', 'tasks', 'budget', 'shopping', 'notes', 'contacts', 'settings'].map((m) => voce(m));
   assert.deepEqual(nomi(barra.vociBarra(tutte)), ['dashboard', 'calendar', 'liste', 'budget']);
   assert.deepEqual(barra.vociListe(tutte).map((x) => x.path), ['/shopping', '/tasks', '/notes']);
+  const liste = barra.vociBarra(tutte)[2];
+  assert.deepEqual([liste.path, liste.navHref], ['/liste', '/shopping'], 'counts are painted by path: the entry carries none');
   const una = barra.vociBarra([voce('dashboard'), voce('shopping')]);
   assert.deepEqual(una.map((x) => x.label).slice(1), ['shopping'], 'a single list carries its own name');
   assert.deepEqual(nomi(barra.vociBarra([voce('dashboard'), voce('contacts')])), ['dashboard']);

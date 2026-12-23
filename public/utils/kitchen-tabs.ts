@@ -286,11 +286,12 @@ export function renderKitchenTabsBar(container: HTMLElement, activeRoute: string
   container.classList.add('has-kitchen-tabs');
   _activeRoute = activeRoute;
 
-  const { liste, tabs, nome, icona, resta } = gruppoDi(activeRoute); // coppia
+  // coppia: the group of this route; its own test stands in for isKitchenRoute() below.
+  const { liste, tabs, nome, icona, resta: isKitchenRoute } = gruppoDi(activeRoute);
   // Nur innerhalb der Kueche bleibt die Leiste stehen. Wer von aussen kommt,
   // bekommt eine frische - dort gibt es nichts, von wo die Kapsel gleiten
   // koennte, und die Leiste blendet mit der Seite ein.
-  if (_bar && resta(navigationFrom()) && sameTabs(_bar, tabs, nome)) {
+  if (_bar && isKitchenRoute(navigationFrom()) && sameTabs(_bar, tabs, nome)) {
     container.insertAdjacentElement('afterbegin', _bar);
     selectSubTab(_bar, activeRoute);
     applyBadges(_lastSummary);

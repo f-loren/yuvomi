@@ -5,8 +5,8 @@
  *          tabs stay in the page (hidden), so addresses, panels and calculations are the author's.
  * Dependencies: ./pezzi.ts, ./suggerimento.ts.
  */
+import { navigate } from '/shell/navigation.ts';
 import { gruppo, tieni } from './pezzi.ts';
-import { suggerimento } from './suggerimento.ts';
 import { parola, vistaSemplice } from './vista.ts';
 import type { Parola } from './vista.ts';
 
@@ -20,6 +20,17 @@ export function schedeSoldi(schede: string[][]): string[][] {
     ...TRE.map(([id, nome]) => [id, parola(nome)]),
     ...schede.filter(([id]) => !TRE.some(([tre]) => tre === id)).map(([id, label]) => [id, label, 'via']),
   ];
+}
+
+/** A row is a place: it gets its own entry, so Back returns to Soldi. */
+async function apri(id: string): Promise<void> {
+  await navigate(`/budget?tab=${id}`);
+  history.replaceState({ ...history.state, daSoldi: true }, '');
+}
+
+function torna(): void {
+  if (history.state?.daSoldi) history.back();
+  else navigate('/budget?tab=split-expenses');
 }
 
 const scheda = (pagina: Element, id: string) => pagina.querySelector<HTMLElement>(`#budget-tab-${id}`);
@@ -36,7 +47,7 @@ export function testataSoldi(pagina: HTMLElement, attiva: string): void {
     indietro = document.createElement('button');
     indietro.type = 'button';
     indietro.className = 'btn btn--ghost coppia-indietro';
-    indietro.addEventListener('click', () => scheda(pagina, 'split-expenses')?.click());
+    indietro.addEventListener('click', torna);
     const freccia = document.createElement('i');
     freccia.dataset.lucide = 'chevron-left';
     freccia.className = 'icon-lg';
@@ -53,9 +64,13 @@ export function sottoTraNoi(pagina: HTMLElement, pannello: HTMLElement): void {
   if (!vistaSemplice() || !scheda(pagina, 'accounts')) return;
   const coda = document.createElement('div');
   coda.className = 'coppia-coda';
-  const el = suggerimento('soldi', () => el?.remove());
-  coda.append(...(el ? [el] : []), gruppo(parola('gestione'), GESTIONE.map(([id, icona]) => ({
-    titolo: scheda(pagina, id)?.textContent?.trim() ?? '', frase: parola(id as Parola), icona, tocca: () => scheda(pagina, id)?.click(), id,
-  }))));
+  coda.append(gruppo(parola('gestione'), GESTIONE.map(([id, icona]) => ({
+    titolo: scheda(pagina, id)?.textContent?.trim() ?? '', frase: parola(id as Parola), icona, tocca: () => apri(id), id,
+  })), 4));
+  // On demand: it knows the navigation, and a page must not pull the router in.
+  import('./suggerimento.ts').then(({ suggerimento }) => {
+    const el = suggerimento('soldi', () => el?.remove());
+    if (el) coda.prepend(el);
+  }, () => { /* offline before the first visit: no hint */ });
   tieni(coda, pannello, () => pannello.querySelector('.split-section--expenses') ?? pannello.lastElementChild);
 }

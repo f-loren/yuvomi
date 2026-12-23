@@ -2,6 +2,7 @@ import { navItems, showHelpModal } from './ports.ts';
 import { routerState, safeLocalStorage } from './state.ts';
 import { searchSettings, settingsLeafLabel, settingsSectionUrl, settingsOptionUrl } from '/settings/registry.ts';
 import { t } from '/i18n.js';
+import { rottaNuova } from '/coppia/vista.ts'; // coppia
 import { NEW_ACTIONS, paletteCommands, visibleRecent, readRecent, RECENT_MAX, paletteStatusText } from '/utils/search-sections.ts';
 import { navModuleAccess } from '/permissions.ts';
 import { showChangelogModal } from './changelog.ts';
@@ -50,7 +51,7 @@ function paletteLocal(q: string) {
   const actions = NEW_ACTIONS
     .filter((action) => visible.has(action.module) && navModuleAccess(action.module) === 'write')
     .map((action) => ({
-      label: t(action.labelKey), route: action.route, module: action.module,
+      label: t(action.labelKey), route: rottaNuova(action.route), /* coppia */ module: action.module,
       context: t(`nav.${action.module}`), verb, create: true,
     }));
   // Hilfe hat keine Seite, nur ein Blatt - am Desktop lag sie hinter dem
@@ -126,7 +127,7 @@ export function initSearch(container: HTMLElement): (() => void) | null {
     const actions = NEW_ACTIONS
       .filter((action) => visible.has(action.module) && navModuleAccess(action.module) === 'write')
       .slice(0, PALETTE_EMPTY_ACTIONS)
-      .map((action) => ({ label: t(action.labelKey), route: action.route, module: action.module }));
+      .map((action) => ({ label: t(action.labelKey), route: rottaNuova(action.route), /* coppia */ module: action.module }));
     if (actions.length) {
       results.appendChild(paletteRowsSection(t('search.newSection'), actions, {
         title: (item) => item.label,

@@ -24,6 +24,9 @@ export function impostaVista(accesa: boolean): void {
 /** The tab the money page opens with, when the address names none. */
 export const primaScheda = (): string => (vistaSemplice() ? 'split-expenses' : 'budget');
 
+/** "New entry" of the search means the ledger, whatever tab the money page opens with. */
+export const rottaNuova = (rotta: string): string => (vistaSemplice() && rotta === '/budget' ? '/budget?tab=budget' : rotta);
+
 let _liste: string[] = [];
 
 /** The routes behind "Liste" that this person sees; the navigation notes them on every pass. */
@@ -37,7 +40,7 @@ const PAROLE = {
     accounts: 'Quanto c\'è su ogni conto', plan: 'Quanto volete spendere al mese', subscriptions: 'Quello che si paga ogni mese', loans: 'Soldi prestati o da restituire',
     spazi: 'I vostri spazi', vicini: 'Lavorano con quello che già usate', altri: 'Altro da scoprire', scoprire: 'Da scoprire',
     cerca: 'Cerca nell\'app', app: 'L\'app', scegli: 'Scegliere che cosa si vede', scegliS: 'Togliere uno spazio o cambiare l\'ordine',
-    usa: 'Usa {nome}', chiedi: 'È spento per tutta la casa: lo accende chi amministra l\'app, da Altro.', capito: 'Ho capito', fatto: '{nome} è fra i vostri spazi',
+    usa: 'Usa {nome}', chiedi: 'È spento per tutta la casa: lo accende chi amministra l\'app, da Altro.', capito: 'Ho capito', fatto: 'Ora usate anche {nome}',
     guarda: 'Guarda {nome}', via: 'Non mostrare più questo suggerimento',
     kitchen: 'Decidete i pasti: gli ingredienti che mancano vanno nella spesa',
     birthdays: 'Compaiono da soli nel calendario, con un promemoria',
@@ -67,7 +70,7 @@ const PAROLE = {
     accounts: 'Сколько на каждом счёте', plan: 'Сколько хотите тратить в месяц', subscriptions: 'Что оплачивается каждый месяц', loans: 'Деньги в долг',
     spazi: 'Ваши разделы', vicini: 'Дополняют то, чем вы уже пользуетесь', altri: 'Что ещё есть', scoprire: 'Что ещё есть',
     cerca: 'Поиск по приложению', app: 'Приложение', scegli: 'Выбрать, что показывать', scegliS: 'Убрать раздел или изменить порядок',
-    usa: 'Включить: {nome}', chiedi: 'Раздел выключен для всего дома: его включает администратор, в меню «Ещё».', capito: 'Понятно', fatto: 'Раздел «{nome}» добавлен',
+    usa: 'Включить: {nome}', chiedi: 'Раздел выключен для всего дома: его включает администратор, в меню «Ещё».', capito: 'Понятно', fatto: 'Раздел «{nome}» включён',
     guarda: 'Открыть: {nome}', via: 'Больше не показывать эту подсказку',
     kitchen: 'Планируйте блюда: недостающие продукты попадут в список покупок',
     birthdays: 'Сами появляются в календаре, с напоминанием',
@@ -97,7 +100,7 @@ const PAROLE = {
     accounts: 'What is in each account', plan: 'What you want to spend a month', subscriptions: 'What you pay every month', loans: 'Money lent or owed',
     spazi: 'Your spaces', vicini: 'They work with what you already use', altri: 'More to discover', scoprire: 'Discover',
     cerca: 'Search the app', app: 'The app', scegli: 'Choose what is shown', scegliS: 'Remove a space or change the order',
-    usa: 'Use {nome}', chiedi: 'It is off for the whole home: whoever administers the app turns it on, from More.', capito: 'Got it', fatto: '{nome} is among your spaces',
+    usa: 'Use {nome}', chiedi: 'It is off for the whole home: whoever administers the app turns it on, from More.', capito: 'Got it', fatto: '{nome} is on',
     guarda: 'See {nome}', via: 'Do not show this suggestion again',
     kitchen: 'Decide the meals: missing ingredients go to the shopping list',
     birthdays: 'They show up in the calendar on their own, with a reminder',

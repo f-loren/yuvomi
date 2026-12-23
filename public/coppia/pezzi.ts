@@ -41,11 +41,14 @@ function rigaMarkup({ titolo, frase, icona, vai, tocca, id }: Riga) {
 
 let contatore = 0;
 
-/** A card of rows, with a visible heading when there is one. */
-export function gruppo(titolo: string, righe: Riga[]): HTMLElement {
+/** A card of rows, with a visible heading when there is one; `livello` where it stands inside a section. */
+export function gruppo(titolo: string, righe: Riga[], livello: 2 | 4 = 2): HTMLElement {
   const id = `coppia-gruppo-${++contatore}`;
+  const testa = livello === 2
+    ? html`<h2 class="coppia-gruppo__titolo" id="${id}">${titolo}</h2>`
+    : html`<h4 class="coppia-gruppo__titolo" id="${id}">${titolo}</h4>`;
   return elementsOf(html`<section class="coppia-gruppo" aria-labelledby=${titolo ? id : nothing}
-    >${titolo ? html`<h2 class="coppia-gruppo__titolo" id="${id}">${titolo}</h2>` : nothing
+    >${titolo ? testa : nothing
     }<div class="coppia-gruppo__carta">${righe.map(rigaMarkup)}</div
   ></section>`)[0];
 }

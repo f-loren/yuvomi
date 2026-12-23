@@ -33,7 +33,8 @@ function voceListe(items: NavItem[]): NavItem | null {
   const liste = vociListe(items);
   const qui = liste.find((item) => item.path === ultimaLista()) ?? liste[0];
   if (!qui) return null;
-  return { ...qui, module: 'shopping', navId: 'liste', label: liste.length > 1 ? parola('liste') : qui.label, icon: MODULE_ICON.shopping };
+  // An address of its own: counts are painted by address, and one entry for three lists carries none.
+  return { ...qui, path: '/liste', navHref: qui.path, module: 'shopping', navId: 'liste', label: liste.length > 1 ? parola('liste') : qui.label, icon: MODULE_ICON.shopping };
 }
 
 /** Oggi, Calendario, Liste, Soldi - what is switched off leaves its place free. */
@@ -120,7 +121,7 @@ export function segnaVoci(path: string, items: NavItem[]): void {
   if (lista) {
     try { sessionStorage.setItem(LISTA_KEY, path); } catch { /* private mode: the first list opens */ }
     document.querySelectorAll<HTMLAnchorElement>('[data-nav-id="liste"]').forEach((el) => {
-      el.dataset.route = path;
+      el.dataset.navHref = path;
       el.href = path;
       el.setAttribute('aria-current', 'page');
     });

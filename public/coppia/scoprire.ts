@@ -19,10 +19,14 @@ import type { DaScoprire } from './barra.ts';
 
 export const frase = (x: DaScoprire) => parola((x.voce.navId ?? x.voce.module) as Parola);
 
-async function accendi(moduli: string[], admin: boolean): Promise<void> {
-  // Fresh from the server: the other one may have changed the list in the meantime.
+/** Fresh from the server: the other one may have changed the list in the meantime. */
+function fresche() {
   resetPreferencesCache();
-  const preferenze = await getPreferences();
+  return getPreferences();
+}
+
+async function accendi(moduli: string[], admin: boolean): Promise<void> {
+  const preferenze = await fresche();
   const senza = (lista: string[] | undefined) => (lista ?? []).filter((mod) => !moduli.includes(mod));
   const nascosti = senza(preferenze.hidden_modules);
   const spenti = senza(preferenze.disabled_modules);
@@ -36,6 +40,18 @@ async function accendi(moduli: string[], admin: boolean): Promise<void> {
 
 export async function offri(x: DaScoprire): Promise<void> {
   const nome = x.voce.label;
+  const usalo = async (mod: string) => {
+    await navigate(`/${mod}`);
+    showToast(parola('fatto', { nome }), 'success');
+  };
+  let acceso: string | undefined;
+  try {
+    const { hidden_modules: nascosti = [], disabled_modules: spenti = [] } = await fresche();
+    setHiddenModules(nascosti);
+    setDisabledModules(spenti);
+    acceso = x.moduli.find((mod) => !nascosti.includes(mod) && !spenti.includes(mod));
+  } catch { /* no connection: go on with what is known; switching on reports its own error */ }
+  if (acceso) return usalo(acceso);
   const admin = routerState.currentUser?.role === 'admin';
   const moduli = admin ? x.moduli : x.moduli.filter((mod) => !routerState._disabledModules.has(mod));
   if (!moduli.length) {
@@ -56,7 +72,5 @@ export async function offri(x: DaScoprire): Promise<void> {
     confirmLabel: parola('usa', { nome }),
     onConfirm: () => accendi(moduli, admin),
   });
-  if (!usa) return;
-  await navigate(`/${moduli[0]}`);
-  showToast(parola('fatto', { nome }), 'success');
+  if (usa) await usalo(moduli[0]);
 }
