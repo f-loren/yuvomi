@@ -54,7 +54,9 @@ export function navItems({ catalog = false }: { catalog?: boolean } = {}): NavIt
    * und im Widget-Kopf eine Stecknadel, Haushaltshilfe hier einen Pinsel und
    * auf der Kachel Funkeln. Die Liste unten sagt jetzt, WAS es gibt und wo es
    * steht; WIE es aussieht, sagt eine Stelle. */
-  const withIcon = (item: NavItem): NavItem => ({ ...item, icon: MODULE_ICON[item.module] });
+  const withIcon = (item: NavItem): NavItem => ({ ...item, icon: MODULE_ICON[item.module],
+    ...(item.module === 'shopping' && vistaSemplice() && { kitchenGroup: false }), // coppia: there the shopping list stands under "Liste"
+  });
   const baseItems = [
     // Overview
     { path: '/',          label: t('nav.dashboard'), module: 'dashboard', section: NAV_SECTION.overview },
@@ -67,7 +69,7 @@ export function navItems({ catalog = false }: { catalog?: boolean } = {}): NavIt
     // Haushalt — Kitchen-Gruppe zuerst, dann die übrigen Haushalts-Module
     { path: '/meals',     label: t('nav.meals'),     module: 'meals',    section: NAV_SECTION.household, kitchenGroup: true },
     { path: '/recipes',   label: t('nav.recipes'),   module: 'recipes',  section: NAV_SECTION.household, kitchenGroup: true },
-    { path: '/shopping',  label: t('nav.shopping'),  module: 'shopping', section: NAV_SECTION.household, kitchenGroup: !vistaSemplice() }, // coppia: there the shopping list stands under "Liste"
+    { path: '/shopping',  label: t('nav.shopping'),  module: 'shopping', section: NAV_SECTION.household, kitchenGroup: true },
     { path: '/pantry',    label: t('nav.pantry'),    module: 'pantry',   section: NAV_SECTION.household, kitchenGroup: true },
     { path: '/housekeeping', label: t('nav.housekeeping'), module: 'housekeeping', section: NAV_SECTION.household },
     { path: '/waste',     label: t('nav.waste'),     module: 'waste',    section: NAV_SECTION.household },
