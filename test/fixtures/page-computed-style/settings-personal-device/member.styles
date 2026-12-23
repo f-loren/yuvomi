@@ -1244,7 +1244,7 @@ main#component-root
               box-sizing: border-box
               section.settings-section
                 box-sizing: border-box
-                margin-bottom: 24px
+                margin-bottom: 32px
                 h2.settings-section__title
                   box-sizing: border-box
                   margin-top: 0px
@@ -1371,6 +1371,115 @@ main#component-root
                           font-style: italic
                         span
                           box-sizing: border-box
+              section.settings-section
+                box-sizing: border-box
+                margin-bottom: 24px
+                h2.settings-section__title
+                  box-sizing: border-box
+                  margin-top: 0px
+                  margin-bottom: 12px
+                  margin-left: 4px
+                  font-size: 20px
+                  font-weight: 600
+                  line-height: 26px
+                div.settings-card
+                  position: relative
+                  box-sizing: border-box
+                  margin-bottom: 12px
+                  padding-top: 20px
+                  padding-right: 20px
+                  padding-bottom: 20px
+                  padding-left: 20px
+                  border-top-left-radius: 16px
+                  border-top-right-radius: 16px
+                  border-bottom-right-radius: 16px
+                  border-bottom-left-radius: 16px
+                  background-color: rgb(255, 255, 255)
+                  box-shadow: rgba(0, 0, 0, 0.04) 0px 1px 2px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px
+                  div.form-switch
+                    box-sizing: border-box
+                    label.toggle-row.toggle-row--switch
+                      display: flex
+                      box-sizing: border-box
+                      min-height: 48px
+                      padding-top: 8px
+                      padding-bottom: 8px
+                      align-items: center
+                      row-gap: 12px
+                      column-gap: 12px
+                      cursor: pointer
+                      span.toggle-row__label
+                        display: block
+                        box-sizing: border-box
+                        min-height: auto
+                        flex-grow: 1
+                        flex-basis: 0%
+                        font-size: 14px
+                        font-weight: 500
+                        line-height: 20.58px
+                      span.toggle
+                        display: flex
+                        position: relative
+                        box-sizing: border-box
+                        min-width: auto
+                        min-height: auto
+                        margin-left: auto
+                        align-items: center
+                        row-gap: 12px
+                        column-gap: 12px
+                        font-size: 14px
+                        font-weight: 500
+                        line-height: 20.58px
+                        input#coppia-vista
+                          display: block
+                          position: absolute
+                          padding-top: 0px
+                          padding-right: 0px
+                          padding-bottom: 0px
+                          padding-left: 0px
+                          border-top-width: 0px
+                          border-right-width: 0px
+                          border-bottom-width: 0px
+                          border-left-width: 0px
+                          border-top-style: none
+                          border-right-style: none
+                          border-bottom-style: none
+                          border-left-style: none
+                          background-color: rgba(0, 0, 0, 0)
+                          overflow-x: hidden
+                          overflow-y: hidden
+                          flex-shrink: 0
+                          accent-color: rgb(108, 58, 237)
+                        span.toggle__track
+                          display: block
+                          position: relative
+                          box-sizing: border-box
+                          min-width: auto
+                          min-height: auto
+                          border-top-left-radius: 9999px
+                          border-top-right-radius: 9999px
+                          border-bottom-right-radius: 9999px
+                          border-bottom-left-radius: 9999px
+                          background-color: rgb(136, 132, 124)
+                          flex-shrink: 0
+                          ::after content: ""
+                            display: block
+                            position: absolute
+                            box-sizing: border-box
+                            border-top-left-radius: 9999px
+                            border-top-right-radius: 9999px
+                            border-bottom-right-radius: 9999px
+                            border-bottom-left-radius: 9999px
+                            background-color: rgb(255, 255, 255)
+                            box-shadow: rgba(0, 0, 0, 0.04) 0px 1px 2px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px, rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.08) 0px -1px 0px 0px inset
+                    p#coppia-vista-hint.form-hint.form-switch__hint
+                      box-sizing: border-box
+                      max-width: 361.499px
+                      margin-top: -4px
+                      margin-bottom: 8px
+                      color: rgb(99, 97, 91)
+                      font-size: 13px
+                      line-height: 19.11px
             div#settings-section-device-display.settings-sheet-section
               box-sizing: border-box
               section.settings-section
