@@ -1,0 +1,62 @@
+/**
+ * Module: switching a space on (coppia)
+ * Purpose: One small dialog that says what a space is for and turns it on, from Altro and from
+ *          the hints. What is hidden is a personal choice; what is off for the household only an
+ *          admin can turn on, exactly as in Settings (Navigation, Active modules).
+ * Dependencies: modal.js, preferences-cache.ts, router state.
+ */
+import { html } from 'lit-html';
+import { closeModal, confirmModal, openModal } from '/components/modal.js';
+import { getPreferences, resetPreferencesCache, savePreferences } from '/settings/preferences-cache.ts';
+import { setDisabledModules, setHiddenModules } from '/shell/modules.ts';
+import { navigate } from '/shell/navigation.ts';
+import { routerState } from '/shell/router/state.ts';
+import { elementsOf } from '/utils/lit-draw.ts';
+import { showToast } from '/utils/toast-show.ts';
+import { parola } from './vista.ts';
+import type { Parola } from './vista.ts';
+import type { DaScoprire } from './barra.ts';
+
+export const frase = (x: DaScoprire) => parola((x.voce.navId ?? x.voce.module) as Parola);
+
+async function accendi(moduli: string[], admin: boolean): Promise<void> {
+  // Fresh from the server: the other one may have changed the list in the meantime.
+  resetPreferencesCache();
+  const preferenze = await getPreferences();
+  const senza = (lista: string[] | undefined) => (lista ?? []).filter((mod) => !moduli.includes(mod));
+  const nascosti = senza(preferenze.hidden_modules);
+  const spenti = senza(preferenze.disabled_modules);
+  const patch: Record<string, string[]> = {};
+  if (nascosti.length !== (preferenze.hidden_modules ?? []).length) patch.hidden_modules = nascosti;
+  if (admin && spenti.length !== (preferenze.disabled_modules ?? []).length) patch.disabled_modules = spenti;
+  if (Object.keys(patch).length) await savePreferences(patch);
+  setHiddenModules(nascosti);
+  setDisabledModules(patch.disabled_modules ?? preferenze.disabled_modules ?? []);
+}
+
+export async function offri(x: DaScoprire): Promise<void> {
+  const nome = x.voce.label;
+  const admin = routerState.currentUser?.role === 'admin';
+  const moduli = admin ? x.moduli : x.moduli.filter((mod) => !routerState._disabledModules.has(mod));
+  if (!moduli.length) {
+    openModal({
+      title: nome,
+      size: 'sm',
+      content: '',
+      onSave(panel: HTMLElement) {
+        panel.querySelector('.modal-panel__body')?.replaceChildren(...elementsOf(html`<p class="modal-confirm__detail">${frase(x)}.</p>
+          <p class="modal-confirm__detail">${parola('chiedi')}</p>
+          <div class="modal-panel__footer"><button type="button" class="btn btn--primary" @click=${() => closeModal({ force: true })}>${parola('capito')}</button></div>`));
+      },
+    });
+    return;
+  }
+  const usa = await confirmModal(nome, {
+    detail: `${frase(x)}.`,
+    confirmLabel: parola('usa', { nome }),
+    onConfirm: () => accendi(moduli, admin),
+  });
+  if (!usa) return;
+  await navigate(`/${moduli[0]}`);
+  showToast(parola('fatto', { nome }), 'success');
+}

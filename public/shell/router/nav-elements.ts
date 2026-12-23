@@ -14,6 +14,8 @@ import { getLastKitchenRoute, isKitchenRoute } from '/utils/kitchen-tabs.ts';
 import { routerState } from './state.ts';
 import { _moduleCounts, moreBadgeEl } from './nav-counts.ts';
 import { withUpdateHint, pendingUpdateVersion } from './changelog.ts';
+import { vistaSemplice } from '/coppia/vista.ts'; // coppia
+import { colonna, voceAltro, vociBarra } from '/coppia/barra.ts'; // coppia
 
 export function sidebarNavItems() {
   const elements: HTMLElement[] = [];
@@ -35,6 +37,10 @@ export function sidebarNavItems() {
   hover.setAttribute('aria-hidden', 'true');
   elements.push(hover);
 
+  // coppia: the settings entry keeps the author's way below, everything before it is ours.
+  const semplice = vistaSemplice();
+  if (semplice) elements.push(...colonna(navItems(), navItemEl, sidebarKitchenEl));
+
   let kitchenAdded = false;
   let currentSection: number | null = null;
   let currentGroup: HTMLElement | null = null;
@@ -50,7 +56,7 @@ export function sidebarNavItems() {
   // Eine Sektion mit nur EINEM Eintrag bekommt keinen Kopf und keine Gruppe
   // (navSectionLabelKey, R19): ihr Eintrag steht direkt in der Liste, mit der
   // Luft einer Gruppe davor (`.nav-item--headerless`, layout.css).
-  const items = navItems();
+  const items = semplice ? navItems().filter((item) => item.module === 'settings') : navItems(); // coppia
   const entryCounts = navSectionEntryCounts(items.filter((item) => item.module !== 'settings'));
   let headerless = false;
   const startSection = (section: number) => {
@@ -220,6 +226,7 @@ function mobileDestinationEl(item: NavItem) {
 }
 
 export function buildBottomNavItems(moreBtn = moreNavButtonEl()) {
+  if (vistaSemplice()) return [...vociBarra(navItems()), voceAltro()].map(navItemEl); // coppia
   const dashboard = navItems().find((item) => item.module === 'dashboard');
   return [
     ...(dashboard ? [navItemEl({ ...dashboard, navId: 'dashboard' })] : []),

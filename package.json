@@ -315,6 +315,7 @@
     "test:meals-page": "node --loader ./test/test-browser-loader.mjs --test test/test-meals-page.js",
     "test:shopping-page": "node --loader ./test/test-browser-loader.mjs --test test/test-shopping-page.js",
     "test:recipe-transfer-gate": "node --test test/test-recipe-transfer-gate.js",
+    "test:coppia": "node --test test/test-coppia.js",
     "test:kitchen-tabs": "node --loader ./test/test-browser-loader.mjs test/test-kitchen-tabs.js",
     "test:health-nav": "node --loader ./test/test-browser-loader.mjs test/test-health-nav.js",
     "test:health-nav-areas": "node --loader ./test/test-browser-loader.mjs test/test-health-nav-areas.js",

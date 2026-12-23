@@ -25,6 +25,7 @@ import {
   hydrateIcons,
   resetSearchField,
 } from './common.ts';
+import { accorcia, durante, mostraTutte } from '/coppia/impostazioni.ts'; // coppia
 
 /**
  * ONE GROUPED LIST OF ALL SHEETS - the root of the settings BELOW the split threshold (mobile header
@@ -81,6 +82,7 @@ export function renderOverview(content: HTMLElement, domains: readonly SettingsD
     ></section
   ></section>`);
 
+  accorcia(overview, domains.flatMap((domain) => settingsSheetsForDomain(domain.id, user))); // coppia
   overviewUsers.set(overview, user);
   content.replaceChildren(overview);
   return overview;
@@ -119,6 +121,7 @@ export function filterOverview(content: HTMLElement, value: string | null | unde
   const hits = searchSettings(query, { user: overviewUsers.get(overview), translate: t });
   const leafIds = new Set<string | undefined>(hits.leaves.map((leaf) => leaf.id));
   const status = overview.querySelector<HTMLElement>('.settings-overview__status');
+  durante(overview, query); // coppia
   for (const section of overview.querySelectorAll<HTMLElement>('.settings-overview__section:not(.settings-overview__section--options)')) {
     let visible = 0;
     for (const row of section.querySelectorAll<HTMLElement>('.settings-overview__row')) {
@@ -190,6 +193,7 @@ function emptyOf(overview: HTMLElement): HTMLDivElement {
  */
 export function revealOverviewSection(content: HTMLElement, domainId: string | null | undefined): void {
   if (!domainId) return;
+  mostraTutte(content.querySelector('.settings-overview')); // coppia
   setTimeout(() => {
     const section = content.querySelector(`#${overviewSectionId(domainId)}`);
     if (section?.isConnected) section.scrollIntoView({ block: 'start' });

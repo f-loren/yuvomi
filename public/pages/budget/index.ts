@@ -23,6 +23,7 @@ import { openEntryReadView } from './dialogs/entry-read.ts';
 import { onBudgetBodyClick } from './views/filters.ts';
 import { resetSessionFilters, monthNav, syncCurrentButton, wireNav } from './shell/nav.ts';
 import { renderBody } from './views/body.ts';
+import { schedeSoldi, testataSoldi } from '/coppia/soldi.ts'; // coppia
 
 export async function render(container: HTMLElement, { user }: { user?: { access_scope?: string; [key: string]: any } | null }) {
   budgetMod._container = container;
@@ -88,7 +89,7 @@ export async function render(container: HTMLElement, { user }: { user?: { access
              den Actions-Slot mit dem Primaerknopf und hatten bei 1280px 138px
              fuer 606px Inhalt - 1 von 7 Tabs sichtbar. -->
         <div class="budget-tabs page-toolbar__bar" role="tablist" aria-label="${t('budget.tabsLabel')}">
-          ${[
+          ${schedeSoldi([
             ...(user?.access_scope === 'split_guest' ? [] : [
               ['budget',        t('budget.budgetTab')],
               ['accounts',      t('budget.accountsTab')],
@@ -98,9 +99,9 @@ export async function render(container: HTMLElement, { user }: { user?: { access
               ['reports',       t('budget.reportsTab')],
             ]),
             ['split-expenses',  t('splitExpenses.tabLabel')],
-          ].map(([id, label]) => {
+          ]).map(([id, label, via]) => {
             const on = id === state.activeTab;
-            return html`<button class="sub-tab${on ? ' sub-tab--active' : ''}" id="budget-tab-${id}" type="button" role="tab" data-tab-id="${id}" aria-controls="budget-body" aria-selected="${on ? 'true' : 'false'}" tabindex="${on ? '0' : '-1'}"><span class="sub-tab__label">${label}</span></button>`;
+            return html`<button ?hidden=${Boolean(via)} class="sub-tab${on ? ' sub-tab--active' : ''}" id="budget-tab-${id}" type="button" role="tab" data-tab-id="${id}" aria-controls="budget-body" aria-selected="${on ? 'true' : 'false'}" tabindex="${on ? '0' : '-1'}"><span class="sub-tab__label">${label}</span></button>`;
           })}
         </div>
       </div>
@@ -113,6 +114,7 @@ export async function render(container: HTMLElement, { user }: { user?: { access
     </div>
   `);
 
+  testataSoldi(container, state.activeTab); // coppia
   watchHeadFit(container.querySelector('.budget-nav'));
   // `#budget-body` bleibt ueber jeden renderBody() hinweg dasselbe Element -
   // nur seine Kinder werden ersetzt -, also genuegt EIN Riegel pro Seitenaufbau.

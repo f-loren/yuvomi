@@ -138,3 +138,6 @@
     document.documentElement.setAttribute('data-screensaver-idle', String(Number(idle)));
   } catch (e) { /* Storage nicht verfuegbar → Standardwert */ }
 })();
+
+// coppia: the simple view of the fork, before the first paint (public/coppia/vista.ts).
+if (localStorage.getItem('yuvomi-vista') === 'semplice') document.documentElement.setAttribute('data-vista', 'semplice');

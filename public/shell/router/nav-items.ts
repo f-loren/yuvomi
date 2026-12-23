@@ -10,6 +10,7 @@ import { resetModuleCounts } from './nav-counts.ts';
 import { rebuildNavigation, syncThirdPartyModules } from './ports.ts';
 import { api } from '/api.js';
 import { setExtensionSettingsModules } from '/settings/registry.ts';
+import { vistaSemplice } from '/coppia/vista.ts'; // coppia
 
 // --------------------------------------------------------
 // Router
@@ -66,7 +67,7 @@ export function navItems({ catalog = false }: { catalog?: boolean } = {}): NavIt
     // Haushalt — Kitchen-Gruppe zuerst, dann die übrigen Haushalts-Module
     { path: '/meals',     label: t('nav.meals'),     module: 'meals',    section: NAV_SECTION.household, kitchenGroup: true },
     { path: '/recipes',   label: t('nav.recipes'),   module: 'recipes',  section: NAV_SECTION.household, kitchenGroup: true },
-    { path: '/shopping',  label: t('nav.shopping'),  module: 'shopping', section: NAV_SECTION.household, kitchenGroup: true },
+    { path: '/shopping',  label: t('nav.shopping'),  module: 'shopping', section: NAV_SECTION.household, kitchenGroup: !vistaSemplice() }, // coppia: there the shopping list stands under "Liste"
     { path: '/pantry',    label: t('nav.pantry'),    module: 'pantry',   section: NAV_SECTION.household, kitchenGroup: true },
     { path: '/housekeeping', label: t('nav.housekeeping'), module: 'housekeeping', section: NAV_SECTION.household },
     { path: '/waste',     label: t('nav.waste'),     module: 'waste',    section: NAV_SECTION.household },

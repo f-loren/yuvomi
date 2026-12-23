@@ -1,0 +1,380 @@
+/* The simple view of the fork (coppia).
+ * Every rule stands under html[data-vista="semplice"]: with the switch off this file does nothing.
+ * Numbers from the approved mockup: type 28/20/16/14/12, icons 24/20/16, rows from 56px. */
+
+@layer extensions {
+
+html[data-vista="semplice"] {
+  --type-hero-mobile: 1.75rem;
+  --type-hero-desktop: 1.75rem;
+  --type-page-title-mobile: 1.75rem;
+  --type-page-title-desktop: 1.75rem;
+  --text-4xl: 1.75rem;
+  --type-toolbar-title: 1.25rem;
+  --type-section-title: 1.25rem;
+  --type-card-title: 1rem;
+  --type-body: 1rem;
+  --type-secondary: 0.875rem;
+  --type-caption: 0.75rem;
+  --type-micro: 0.75rem;
+  --icon-row: 20px;
+}
+
+/* ---- Rows and cards of our own pages ---- */
+
+.coppia-altro__corpo {
+  --scrollport-pad: var(--space-5);
+  padding-block-start: var(--space-3);
+  padding-inline: var(--page-inline-pad);
+}
+
+.coppia-altro__corpo > *,
+.coppia-impostazioni > * {
+  flex: none;
+}
+
+.coppia-altro__corpo,
+.coppia-impostazioni {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.coppia-gruppo__titolo {
+  margin: 0 0 var(--space-2);
+  padding-inline: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--type-secondary);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.coppia-gruppo__carta {
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.coppia-riga {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.coppia-riga + .coppia-riga {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+.coppia-riga:active {
+  background: var(--color-fill-well);
+}
+
+.coppia-riga:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  border-radius: var(--radius-lg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coppia-riga:hover {
+    background: var(--color-fill-well);
+  }
+}
+
+.coppia-riga__icona {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--color-text-secondary);
+}
+
+.coppia-riga__icona :is(svg, .coppia-riga__glifo) {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.coppia-riga__testo,
+.coppia-suggerimento__testo {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.coppia-riga__titolo,
+.coppia-riga__frase {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.coppia-riga__titolo {
+  font-size: var(--type-body);
+  line-height: 1.3;
+}
+
+.coppia-riga__frase {
+  color: var(--color-text-secondary);
+  font-size: var(--type-secondary);
+  line-height: 1.3;
+}
+
+.coppia-riga__freccia {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  color: var(--color-text-tertiary);
+}
+
+[dir="rtl"] .coppia-riga__freccia,
+[dir="rtl"] .coppia-indietro svg {
+  transform: scaleX(-1);
+}
+
+.coppia-cerca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-block-size: 48px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--type-body);
+  cursor: pointer;
+}
+
+.coppia-cerca svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.coppia-suggerimento {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.coppia-suggerimento .coppia-riga__titolo {
+  font-weight: var(--font-weight-semibold);
+}
+
+.coppia-suggerimento .btn--secondary {
+  margin-block-start: var(--space-3);
+}
+
+.coppia-suggerimento__via {
+  flex: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+}
+
+.coppia-coda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-block: var(--space-5);
+}
+
+.coppia-coda .coppia-suggerimento {
+  margin-block-start: 0;
+}
+
+.coppia-corto > :not(.coppia-impostazioni) {
+  display: none;
+}
+
+.coppia-indietro {
+  flex: none;
+  gap: var(--space-1);
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+}
+
+/* ---- Phone and tablet: the bar and the button above it ---- */
+
+@media (max-width: 1023px) {
+  html[data-vista="semplice"] {
+    --fab-size: 56px;
+    --fab-offset-bottom: calc(var(--nav-bottom-height) + var(--space-3));
+    --fab-safe-zone: calc(var(--fab-size) + var(--space-3) + var(--space-4));
+  }
+
+  html[data-vista="semplice"] .nav-bottom__items {
+    padding-inline: var(--space-1);
+  }
+
+  html[data-vista="semplice"] .nav-bottom .nav-item__icon {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  html[data-vista="semplice"] .nav-bottom .nav-item__label {
+    font-size: 0.75rem;
+  }
+
+  html[data-vista="semplice"] :is(.page-fab:not(.page-fab-group > .page-fab), .page-fab-group) {
+    inset-inline-end: var(--space-4);
+    translate: none;
+  }
+
+  html[data-vista="semplice"] .page-fab {
+    border-radius: 18px;
+  }
+}
+
+/* ---- Phone: one selector for second levels, the same in Liste, Cucina and Soldi ---- */
+
+@media (max-width: 639px) {
+  html[data-vista="semplice"] {
+    --kitchen-tabs-height: 124px;
+  }
+
+  html[data-vista="semplice"] .page-toolbar > .module-seal--head {
+    display: none;
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar {
+    --seg-pill-outset: 0px;
+    --seg-pill-block: 44px;
+    display: grid;
+    grid-template: 60px 52px / repeat(var(--coppia-schede, 3), minmax(0, 1fr));
+    align-items: center;
+    gap: 0;
+    padding-block: 0 var(--space-3);
+    padding-inline: calc(var(--page-inline-pad) + var(--space-1));
+    border-block-end: 0;
+    overflow: hidden;
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar .sub-tabs-bar__title {
+    display: block;
+    grid-area: 1 / 1 / 2 / -1;
+    margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+    font-size: var(--type-page-title-mobile);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+  }
+
+  /* The track: the tabs lie on it, the sliding pill (z -1) between the two. */
+  html[data-vista="semplice"] .kitchen-tabs-bar::before {
+    content: '';
+    position: absolute;
+    inset-block: 60px var(--space-3);
+    inset-inline: var(--page-inline-pad);
+    z-index: -2;
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar::before,
+  html[data-vista="semplice"] .budget-tabs {
+    border-radius: var(--radius-md);
+    background: var(--color-fill-well);
+  }
+
+  html[data-vista="semplice"] .budget-tabs {
+    --seg-pill-outset: 0px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: var(--space-1);
+    overflow: hidden;
+  }
+
+  html[data-vista="semplice"] :is(.kitchen-tabs-bar, .budget-tabs) > .sub-tab {
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: 44px;
+    margin: 0;
+    padding-inline: var(--space-1);
+    border-radius: 9px;
+  }
+
+  html[data-vista="semplice"] :is(.kitchen-tabs-bar, .budget-tabs) > .sub-tab--active:not([data-seg-active]) {
+    background: var(--seg-active-bg);
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar > .sub-tab {
+    grid-row: 2;
+  }
+
+  html[data-vista="semplice"] :is(.kitchen-tabs-bar, .budget-tabs) .sub-tab__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html[data-vista="semplice"] :is(.kitchen-tabs-bar, .budget-tabs) > .seg-indicator {
+    border-radius: 9px;
+    background: var(--seg-active-bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar__trailing {
+    display: none;
+  }
+
+  /* One list only: its name is the title, there is nothing to choose. */
+  html[data-vista="semplice"]:has(.kitchen-tabs-bar.is-sola) {
+    --kitchen-tabs-height: 60px;
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar.is-sola {
+    grid-template-rows: 60px;
+    padding-block-end: 0;
+  }
+
+  html[data-vista="semplice"] .kitchen-tabs-bar.is-sola :is(.sub-tab, .seg-indicator),
+  html[data-vista="semplice"] .kitchen-tabs-bar.is-sola::before {
+    display: none;
+  }
+
+  /* Tasks and notes under "Liste": their tools stand in the title row (60px high) and stick there;
+   * the two margins cancel out, so the page below does not move. */
+  html[data-vista="semplice"] .has-kitchen-tabs :is(.tasks-toolbar, .notes-toolbar) {
+    top: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    block-size: 60px;
+    min-block-size: 0;
+    margin-block: calc(-1 * var(--kitchen-tabs-height)) calc(var(--kitchen-tabs-height) - 60px);
+    padding-block: var(--space-1) 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  html[data-vista="semplice"] .has-kitchen-tabs :is(.tasks-toolbar, .notes-toolbar) > * {
+    pointer-events: auto;
+  }
+
+  html[data-vista="semplice"] .has-kitchen-tabs :is(.tasks-toolbar, .notes-toolbar) > .page-toolbar__title {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  html[data-vista="semplice"] .has-kitchen-tabs :is(.tasks-toolbar, .notes-toolbar):has(.page-search__input:is(:focus, :not(:placeholder-shown))) {
+    background: var(--color-bg);
+  }
+}
+
+} /* @layer extensions */
