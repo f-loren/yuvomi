@@ -643,6 +643,34 @@ test('#1997: Erfolg nach Dialogwechsel - jeder Speicherweg schliesst nur mit dem
   }
 });
 
+// A double tap on Save fires submit twice. The dialog stays open until the server
+// answers, so the second submit booked the same expense or payment again.
+test('A second submit while the first is on its way books nothing; after an error saving works again', async () => {
+  for (const [name, open, formId] of /** @type {const} */ ([
+    ['expense', neueAusgabe, '#split-expense-form'],
+    ['payment', split.openSettlementModal, '#split-settlement-form'],
+  ])) {
+    const twice = formular({ formId, amount: '12,50' }).panel;
+    let pending = false;
+    const doubleTap = await speichern(open, twice, {
+      beimSchreiben: () => { if (!pending) { pending = true; void twice.feuere('submit').catch(() => {}); } },
+    });
+    assert.equal(doubleTap.gesendet.length, 1, `${name}: one request for two submits`);
+
+    const again = formular({ formId, amount: '12,50' }).panel;
+    const submit = again.feuere.bind(again);
+    let failed = false;
+    again.feuere = async (/** @type {string} */ typ) => {
+      await assert.rejects(submit(typ), /offline/, `${name}: the error still reaches the page`);
+      await submit(typ);
+    };
+    const retry = await speichern(open, again, {
+      beimSchreiben: () => { if (!failed) { failed = true; throw new Error('offline'); } },
+    });
+    assert.equal(retry.gesendet.length, 2, `${name}: the form can be sent again after an error`);
+  }
+});
+
 /**
  * Exakte Anteile einer umgerechneten Ausgabe (Codex P2 an #2841): bleiben Betrag
  * und Waehrung beim Bearbeiten unveraendert, schickt der Dialog die gespeicherte

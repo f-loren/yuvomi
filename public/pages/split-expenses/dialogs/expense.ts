@@ -222,9 +222,12 @@ export function openExpenseModal(expense: SplitExpense | ExpenseDraft | null = n
           message: expense!.title ? t('common.deletedNamed', { name: expense!.title }) : t('splitExpenses.expenseDeleted'),
         });
       });
+      // A second submit while the first is on its way (a double tap) booked the
+      // expense twice. Starts before commit(), which uploads the receipts.
+      let busy = false;
       panel.querySelector('#split-expense-form')?.addEventListener('submit', async (e: Event) => {
         e.preventDefault();
-        if (readOnly()) return;
+        if (readOnly() || busy) return;
         // KEINE BROWSER-BLASEN (Critique R21): `novalidate`, die Regeln des
         // Markups melden sich am Feld (constraintErrors, components/modal.js).
         if (reportFieldErrors(constraintErrors(e.currentTarget as HTMLFormElement))) return;
@@ -240,27 +243,32 @@ export function openExpenseModal(expense: SplitExpense | ExpenseDraft | null = n
         // IDs als Zahl (#2810): Ziffern-Text nimmt der Server nur noch als Altform.
         const payload: Record<string, unknown> = { ...data, payer_id: Number(data.payer_id), participants, splits };
         const dialog = captureModalContext();
-        // commit() lädt wartende Dateien erst jetzt hoch: ein abgebrochenes
-        // Formular hinterlässt keine verwaiste Datei im Dokumente-Modul.
-        if (receipts) payload.attachment_document_ids = await receipts.commit();
-        if (isEdit) {
-          // Die ganze Ausgabe (#2810): jedes Pflichtfeld des Schemas steht hier
-          // als eigener Schluessel, nie `undefined` (test:validate-split-backup-core
-          // liest diesen Aufruf gegen `required`).
-          const kept = keptConversion(expense, data.amount, expenseCurrency);
-          await api.put(`/split-expenses/expenses/${expense!.id}`, {
-            ...payload,
-            title: data.title,
-            amount: data.amount,
-            description: data.description ?? null,
-            currency: expenseCurrency,
-            converted_amount: kept.converted_amount,
-            converted_currency: kept.converted_currency,
-            exchange_snapshot: kept.exchange_snapshot,
-            split_method: data.split_method || 'equal',
-            expense_date: data.expense_date ?? '',
-          });
-        } else await api.post(`/split-expenses/groups/${state.activeGroupId}/expenses`, payload);
+        busy = true;
+        try {
+          // commit() lädt wartende Dateien erst jetzt hoch: ein abgebrochenes
+          // Formular hinterlässt keine verwaiste Datei im Dokumente-Modul.
+          if (receipts) payload.attachment_document_ids = await receipts.commit();
+          if (isEdit) {
+            // Die ganze Ausgabe (#2810): jedes Pflichtfeld des Schemas steht hier
+            // als eigener Schluessel, nie `undefined` (test:validate-split-backup-core
+            // liest diesen Aufruf gegen `required`).
+            const kept = keptConversion(expense, data.amount, expenseCurrency);
+            await api.put(`/split-expenses/expenses/${expense!.id}`, {
+              ...payload,
+              title: data.title,
+              amount: data.amount,
+              description: data.description ?? null,
+              currency: expenseCurrency,
+              converted_amount: kept.converted_amount,
+              converted_currency: kept.converted_currency,
+              exchange_snapshot: kept.exchange_snapshot,
+              split_method: data.split_method || 'equal',
+              expense_date: data.expense_date ?? '',
+            });
+          } else await api.post(`/split-expenses/groups/${state.activeGroupId}/expenses`, payload);
+        } finally {
+          busy = false;
+        }
         // Nur diesen Dialog schliessen, nicht einen, der waehrend der Anfrage
         // aufgegangen ist; den Fokus nur zurueck, wenn er es war (#1997).
         const ownDialog = isOwnModalOpen(dialog);

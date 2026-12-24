@@ -90,9 +90,12 @@ export function openSettlementModal() {
         form.querySelector<HTMLInputElement>('[name="amount"]')!.placeholder = amountPlaceholder(currencySel.value);
       });
       panel.querySelector('#split-cancel-settlement')?.addEventListener('click', () => closeModal());
+      // A second submit while the first is on its way (a double tap) booked the
+      // payment twice. Starts before commit(), which uploads the proof.
+      let busy = false;
       form?.addEventListener('submit', async (e: SubmitEvent) => {
         e.preventDefault();
-        if (readOnly()) return;
+        if (readOnly() || busy) return;
         if (samePerson()) { syncSameHint(); payeeSel.focus(); return; }
         // KEINE BROWSER-BLASEN (Critique R21): `novalidate`, die Regeln des
         // Markups melden sich am Feld (constraintErrors, components/modal.js).
@@ -103,11 +106,16 @@ export function openSettlementModal() {
           form.querySelector<HTMLSelectElement>('[name="currency"]')?.value || group.default_currency,
           { original: debt?.amount ?? null, originalCurrency: debt?.currency ?? null, required: true })) return;
         const dialog = captureModalContext();
-        const proofIds = proof ? await proof.commit() : [];
-        if (proofIds.length) data.proof_document_id = proofIds[0];
-        // IDs als Zahl (#2810): Ziffern-Text nimmt der Server nur noch als Altform.
-        await api.post(`/split-expenses/groups/${state.activeGroupId}/settlements`,
-          { ...data, payer_id: Number(data.payer_id), payee_id: Number(data.payee_id) });
+        busy = true;
+        try {
+          const proofIds = proof ? await proof.commit() : [];
+          if (proofIds.length) data.proof_document_id = proofIds[0];
+          // IDs als Zahl (#2810): Ziffern-Text nimmt der Server nur noch als Altform.
+          await api.post(`/split-expenses/groups/${state.activeGroupId}/settlements`,
+            { ...data, payer_id: Number(data.payer_id), payee_id: Number(data.payee_id) });
+        } finally {
+          busy = false;
+        }
         // Nur diesen Dialog schliessen, nicht einen, der waehrend der Anfrage
         // aufgegangen ist; den Fokus nur zurueck, wenn er es war (#1997).
         const ownDialog = isOwnModalOpen(dialog);
