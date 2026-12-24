@@ -1,7 +1,7 @@
 # Stato del fork
 
 ## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
-- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito, non installato. Il pacchetto di prova 2.101.1-2 contiene solo i passi 1 e 2 (`b4e22b41`).
+- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito, non installato. Il pacchetto di prova 2.101.1-3 contiene i tre passi (`e65fb9a3`).
 - Checklist:
   - [x] 1. Struttura: interruttore a tre voci, sezioni Oggi, Calendario, Casa, Finanze, Profilo → `public/coppia/sezioni.ts`, `zona.ts`
   - [x] 2. Finanze: saldo, spese, rimborsi, dettaglio → `public/coppia/finanze/`, `public/pages/finanze/`
