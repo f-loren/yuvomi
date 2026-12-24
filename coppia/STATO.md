@@ -1,17 +1,18 @@
 # Stato del fork
 
 ## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
-- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1 e 2 di 7 scritti: struttura e Finanze. Non unito, non installato.
+- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito, non installato. Il pacchetto di prova 2.101.1-2 contiene solo i passi 1 e 2 (`b4e22b41`).
 - Checklist:
   - [x] 1. Struttura: interruttore a tre voci, sezioni Oggi, Calendario, Casa, Finanze, Profilo → `public/coppia/sezioni.ts`, `zona.ts`
   - [x] 2. Finanze: saldo, spese, rimborsi, dettaglio → `public/coppia/finanze/`, `public/pages/finanze/`
-  - [ ] 3. Scontrini e spese fisse
+  - [x] 3. Scontrini e spese fisse → `public/coppia/finanze/scontrini.ts`, `fisse.ts`
   - [ ] 4. Resoconto del mese
   - [ ] 5. Movimenti della banca: serve un file di esempio della banca
   - [ ] 6. Risparmi
   - [ ] 7. Oggi, Casa, Calendario e Profilo rifatti
-- Già verificato (non rifare): catena intera il 24/12, 754 verdi su 757; `frontend-audit` e `control-dialect` corrette dopo, `system-diagnostics` rossa per il nome della macchina. Vista semplice con `controllo.cjs`. Finanze nel browser a 320, 390 e 1440 px, tema scuro, russo, importi oltre il milione, 101 spese, risposta persa, due telefoni insieme.
+- Già verificato (non rifare): catena intera il 24/12 con il passo 3, 756 verdi su 757; `system-diagnostics` rossa per il nome della macchina. Dopo la catena è cambiato solo `fisse.ts` (`2fef37c3`): rifatte le prove collegate e quelle nel browser. Passo 3: due revisioni, 19 rilievi corretti. Vista semplice con `controllo.cjs`. Finanze nel browser a 320, 390 e 1440 px, tema scuro, russo, importi oltre il milione, 101 spese, risposta persa, due telefoni insieme.
 - Limiti accettati: `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze; con la tastiera l'interruttore cambia vista e ricarica alla prima freccia; gli arretrati non hanno un segno sulla barra; a 320 px «Calendario» va a capo nella barra.
+- Limiti del passo 3: uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore; una spesa fissa che scade oggi si registra al giro orario del server; due telefoni che sospendono nello stesso istante possono annullarsi a vicenda.
 - Prossimo passo: prova del ramo e, con il sì del proprietario, unione in `vista-semplice`.
 
 ## Consegna 2026-12-24 (thread «Migliorare l'interfaccia di Yuvomi») · IN CORSO
