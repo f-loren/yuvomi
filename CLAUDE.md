@@ -1,6 +1,6 @@
 # Fork di Yuvomi: come si lavora qui
 
-Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene la «Vista semplice», una vista più corta per l'uso in due, dietro un interruttore spento di partenza. Con il proprietario si parla in italiano; codice, commit e testi per l'autore sono in inglese.
+Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene due viste per l'uso in due, dietro un interruttore spento di partenza: la «Vista semplice», più corta, e la «Nuova interfaccia» a cinque sezioni, in costruzione. Con il proprietario si parla in italiano; codice, commit e testi per l'autore sono in inglese.
 
 **Questo repository è pubblico**: niente nomi, dati, indirizzi o dettagli del server su cui gira l'app. Quelli stanno nei file del progetto Claude.
 
@@ -17,9 +17,11 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene la 
 
 ## Regole del fork
 - Interruttore spento: l'app resta quella dell'autore, e i suoi test passano senza cambiarli.
-- Il codice nostro sta in `public/coppia/` e `public/pages/altro/index.ts`. Nei file dell'autore solo agganci di poche righe, con il commento «coppia» (`grep -rn coppia public`).
+- Il codice nostro sta in `public/coppia/`; le pagine nostre sono file sottili in `public/pages/<nome>/index.ts` (altro, casa, profilo, finanze) con una riga in `DESIGN.md`. Nei file dell'autore solo agganci di poche righe, con il commento «coppia» (`grep -rn coppia public`).
 - Mai toccare server, database, dipendenze, `budget/tabs.ts`, `settings/registry.ts` o gli indirizzi `?tab=`.
-- Il CSS nostro sta in `@layer extensions`, sotto `html[data-vista="semplice"]` o con classi `.coppia-*`. Le parole stanno in `public/coppia/vista.ts`, in italiano, russo e inglese.
+- Il CSS nostro sta in `@layer extensions`, sotto `html[data-vista="semplice"]`, `html[data-vista="nuova"]` (in `nuova.css`) o con classi `.coppia-*`. Le parole stanno in `public/coppia/vista.ts` (Vista semplice) e `public/coppia/parole.ts` (nuova), in italiano, russo e inglese.
+- Testi in registro neutro: etichette nominali (Saldo, Registra spesa), mai frasi colloquiali.
+- Soldi: ogni registrazione passa da `finanze/tentativo.ts`; chi tocca `corpoSpesa` tiene verde la prova dei centesimi con `buildSplits` del server.
 - Le pagine non importano il router in modo statico: si usa `import()`.
 - Una suite nuova va in `package.json`, `docs/test-suites.md` e `test/text-reader-inventory.json`. Alcune prove leggono il testo dei file: `kitchenGroup: true` in `nav-items.ts` resta scritto così.
 - Nei testi trattini semplici, mai quelli lunghi (regola dell'autore). Commit in stile Conventional Commits.

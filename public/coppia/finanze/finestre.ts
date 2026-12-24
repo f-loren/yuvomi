@@ -32,7 +32,7 @@ const nomeDi = (membri: Membro[], id: number, altrimenti = '') => membri.find((m
 
 export function parolaDivisione(spesa: Spesa, membri: Membro[]): string {
   const { modo, chi } = divisione(spesa);
-  return chi === undefined ? dire(modo) : dire('carico', { nome: nomeDi(membri, chi, '?') });
+  return chi === undefined ? dire(modo) : dire('carico', { nome: nomeDi(membri, chi, (spesa.splits[0] as { display_name?: string }).display_name ?? '?') });
 }
 
 const categoriaDi = (chiave: string, opzioni: Opzioni) => budgetCategoryLabel(chiave, opzioni.categorie.find((c) => c.key === chiave)?.name ?? chiave, t);
@@ -178,7 +178,10 @@ export function apriSpesa({ dati, opzioni, io, ricarica }: Contesto, spesa: Spes
         titolo: campi.title.trim(), importo: toAmountDecimalString(campi.amount), valuta: campi.currency, pagatore: Number(campi.payer),
         data: campi.date, categoria: campi.category, nota: campi.note, scelta: campi.split as Scelta,
       }, gruppo, membri, spesa);
-      if (!corpo) avvisa(dire('esatti'));
+      if (!corpo) { avvisa(dire('esatti')); return null; }
+      // The server takes no booking with someone who has left: say which choice is missing.
+      const persone = [corpo.payer_id, ...corpo.participants as number[]];
+      if (persone.some((id) => !membri.some((m) => m.user_id === id))) { avvisa(dire('exMembro')); return null; }
       return corpo;
     },
     invia: spesa ? cambiaSpesa(spesa.id) : creaSpesa(gruppo.id),

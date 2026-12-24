@@ -248,7 +248,7 @@ test('expense: saved again with the same amount, no cent moves under the rule of
   const persone = [LUI, LEI, { user_id: 9, display_name: 'Eva' }];
   /** @type {[string, Record<string, unknown>[]][]} */
   const casi = [['percentage', [{ percentage: '60' }, { percentage: '40' }]], ['percentage', [{ percentage: '33.34' }, { percentage: '33.33' }, { percentage: '33.33' }]], ['percentage', [{ percentage: '12.5' }, { percentage: '87.5' }]],
-    ['shares', [{ shares: 2 }, { shares: 1 }]], ['shares', [{ shares: 3 }, { shares: 5 }, { shares: 7 }]], ['shares', [{ shares: 1 }, { shares: 997 }]], ['equal', [{}, {}]], ['equal', [{}, {}, {}]]];
+    ['shares', [{ shares: 2 }, { shares: 1 }]], ['shares', [{ shares: 3 }, { shares: 5 }, { shares: 7 }]], ['shares', [{ shares: 1 }, { shares: 997 }]], ['shares', [{ shares: 245 }, { shares: 181 }]], ['equal', [{}, {}]], ['equal', [{}, {}, {}]]];
   for (const [metodo, valori] of casi) {
     const chi = persone.slice(0, valori.length);
     for (const verso of [chi, [...chi].reverse()]) {
@@ -258,11 +258,12 @@ test('expense: saved again with the same amount, no cent moves under the rule of
         const salvate = buildSplits({ method: metodo, amountMinor: minori, currency: 'EUR', participants: verso.map((q) => q.user_id), splits: dati });
         const righe = chi.map((m) => salvate.find((/** @type {any} */ r) => r.user_id === m.user_id)).map((/** @type {any} */ r) => ({ ...r, amount: (r.amount_minor / 100).toFixed(2) }));
         // A share of nothing, on an expense of a few cents: the server refuses to take it back, nothing is booked.
-        if (righe.some((/** @type {any} */ r) => r.amount_minor === 0)) continue;
+        if (metodo === 'shares' && righe.some((/** @type {any} */ r) => r.amount_minor === 0)) continue;
         const importo = (minori / 100).toFixed(2);
         const s = spesa({ amount: importo, split_method: metodo, splits: righe });
         /** @type {any} */
         const corpo = conto.corpoSpesa(campi({ importo, scelta: conto.sceltaDi(s, GRUPPO, chi) }), GRUPPO, chi, s);
+        assert.equal(corpo.split_method, metodo, `${metodo} ${JSON.stringify(dati)} ${importo}: the kind stays`);
         const dopo = buildSplits({ method: corpo.split_method, amountMinor: minori, currency: 'EUR', participants: corpo.participants, splits: corpo.splits });
         for (const r of righe) assert.equal(dopo.find((/** @type {any} */ x) => x.user_id === r.user_id).amount_minor, r.amount_minor, `${metodo} ${JSON.stringify(dati)} ${importo}`);
       }
@@ -287,6 +288,7 @@ test('expense: a change keeps the stored split, exact amounts only with the same
   const quote = (/** @type {number} */ a, /** @type {number} */ b) => [{ user_id: 2, amount: (a / 100).toFixed(2), amount_minor: a }, { user_id: 7, amount: (b / 100).toFixed(2), amount_minor: b }];
   assert.equal(conto.sceltaDi(spesa(), GRUPPO, membri), 'parti');
   assert.equal(conto.sceltaDi(spesa({ splits: quote(1000, 0).slice(0, 1) }), GRUPPO, membri), 'u2');
+  assert.equal(conto.sceltaDi(spesa({ splits: quote(1000, 0).slice(0, 1) }), GRUPPO, [LEI]), 'attuale', 'carried by someone who has left');
   assert.equal(conto.sceltaDi(spesa(), GRUPPO, [...membri, { user_id: 9, display_name: 'Eva' }]), 'attuale', 'who joined later is not added in silence');
   const perc = spesa({ split_method: 'percentage', splits: quote(333, 667) });
   assert.deepEqual(conto.corpoSpesa(campi({ scelta: 'attuale' }), GRUPPO, membri, perc)?.splits, [{ user_id: 2, percentage: '33.30' }, { user_id: 7, percentage: '66.70' }]);

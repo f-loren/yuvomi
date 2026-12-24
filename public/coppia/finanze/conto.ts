@@ -102,7 +102,7 @@ export const predefinitaSuperata = (gruppo: Gruppo, membri: Membro[]): boolean =
 
 export function sceltaDi(spesa: Spesa | null, gruppo: Gruppo, membri: Membro[]): Scelta {
   if (!spesa) return quotePredefinite(gruppo, membri).length ? 'predefinita' : 'parti';
-  if (spesa.splits.length === 1) return `u${spesa.splits[0].user_id}`;
+  if (spesa.splits.length === 1 && membri.some((m) => m.user_id === spesa.splits[0].user_id)) return `u${spesa.splits[0].user_id}`;
   const tutti = membri.length === spesa.splits.length && membri.every((m) => spesa.splits.some((q) => q.user_id === m.user_id));
   return spesa.split_method === 'equal' && tutti ? 'parti' : 'attuale';
 }
@@ -110,7 +110,7 @@ export function sceltaDi(spesa: Spesa | null, gruppo: Gruppo, membri: Membro[]):
 /** The wholes to try, the roundest first: a tenth, a hundredth, ... or the fewest shares. */
 const INTERI: Record<Metodo, (persone: number) => number[]> = {
   equal: (persone) => [persone], exact: () => [], percentage: () => [2, 4, 10, 20, 100, 1000, 10000],
-  shares: (persone) => Array.from({ length: 100 - persone + 1 }, (_, i) => persone + i),
+  shares: (persone) => Array.from({ length: 1000 - persone + 1 }, (_, i) => persone + i),
 };
 
 /**
@@ -123,7 +123,7 @@ function pesiAttuali(spesa: Spesa): { user_id: number; peso: number; intero: num
   const totale = minori.reduce((a, b) => a + b, 0);
   if (totale <= 0) return null;
   for (const intero of INTERI[spesa.split_method](minori.length)) {
-    const pesi = minori.map((m) => Math.floor((m * intero) / totale));
+    const pesi = minori.map((m) => (spesa.split_method === 'equal' ? 1 : Math.floor((m * intero) / totale)));
     const resti = minori.map((m, i) => ({ i, resto: (m * intero) / totale - pesi[i] })).sort((x, y) => y.resto - x.resto);
     for (let manca = intero - pesi.reduce((a, b) => a + b, 0), n = 0; manca > 0; manca -= 1, n += 1) pesi[resti[n].i] += 1;
     const avanzo = minori.map((m, i) => m - Math.floor((totale * pesi[i]) / intero));

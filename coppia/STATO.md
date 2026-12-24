@@ -1,5 +1,19 @@
 # Stato del fork
 
+## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
+- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1 e 2 di 7 scritti: struttura e Finanze. Non unito, non installato.
+- Checklist:
+  - [x] 1. Struttura: interruttore a tre voci, sezioni Oggi, Calendario, Casa, Finanze, Profilo → `public/coppia/sezioni.ts`, `zona.ts`
+  - [x] 2. Finanze: saldo, spese, rimborsi, dettaglio → `public/coppia/finanze/`, `public/pages/finanze/`
+  - [ ] 3. Scontrini e spese fisse
+  - [ ] 4. Resoconto del mese
+  - [ ] 5. Movimenti della banca: serve un file di esempio della banca
+  - [ ] 6. Risparmi
+  - [ ] 7. Oggi, Casa, Calendario e Profilo rifatti
+- Già verificato (non rifare): catena intera il 24/12, 754 verdi su 757; `frontend-audit` e `control-dialect` corrette dopo, `system-diagnostics` rossa per il nome della macchina. Vista semplice con `controllo.cjs`. Finanze nel browser a 320, 390 e 1440 px, tema scuro, russo, importi oltre il milione, 101 spese, risposta persa, due telefoni insieme.
+- Limiti accettati: `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze; con la tastiera l'interruttore cambia vista e ricarica alla prima freccia; gli arretrati non hanno un segno sulla barra; a 320 px «Calendario» va a capo nella barra.
+- Prossimo passo: prova del ramo e, con il sì del proprietario, unione in `vista-semplice`.
+
 ## Consegna 2026-12-24 (thread «Migliorare l'interfaccia di Yuvomi») · IN CORSO
 - Stato: ramo `vista-semplice`, sopra `a67d12877` dell'autore, cioè la 2.101.1 più 27 modifiche non ancora uscite allora. La Vista semplice è finita e installata il 23/12 come 2.101.1-1 (commit `5b63ae038`, database allo schema 297).
 - Checklist:
@@ -33,6 +47,10 @@
 | 3 | 2026-12-22 | aspetto | Approvata la seconda versione del mockup | |
 | 4 | 2026-12-23 | Vista semplice | Interruttore per telefono, spento di partenza, senza toccare server e database | |
 | 5 | 2026-12-24 | progetto | Il fork ha un progetto Claude suo | |
+| 6 | 2026-12-24 | interfaccia | Si può ripensare del tutto; le funzioni si riordinano, non si tolgono | parole del proprietario |
+| 7 | 2026-12-24 | aspetto | «Due colori»: un colore per persona, verde per il resto | |
+| 8 | 2026-12-24 | testi | Mai colloquiali, registro neutro | |
+| 9 | 2026-12-24 | ordine | Prima struttura e Finanze | |
 
 ## PR aperte all'autore
 | PR | che cosa | ramo |
@@ -49,6 +67,8 @@ Già unita: [3303](https://github.com/ulsklyc/yuvomi/pull/3303), traduzioni in i
 Di altri, ma utili a noi: 3540 (colore e tema scuro nell'app Android) e 3517 (un segno per persona nel mese).
 
 ## Seconda serie, da proporre
+- Doppio tocco su Salva in una spesa o in un pagamento: registra due volte. Correzione e testo pronti, non inviati (file del progetto Claude).
+- Riaprire una spesa a percentuale o a quote e salvarla senza cambiare nulla può spostare un centesimo: stessa formula nella finestra dell'autore, da riprodurre lì.
 Punti visti nella 2.101.0; ricontrollarli sul codice di oggi, perché l'autore sta riscrivendo molte parti.
 - Dati aggiornati quando l'app torna in primo piano, sul modello di `dashboard/session/start.ts`.
 - Gesto Indietro che chiude le finestre aperte (`pushOverlay`).
