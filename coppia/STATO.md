@@ -67,7 +67,7 @@ Già unita: [3303](https://github.com/ulsklyc/yuvomi/pull/3303), traduzioni in i
 Di altri, ma utili a noi: 3540 (colore e tema scuro nell'app Android) e 3517 (un segno per persona nel mese).
 
 ## Seconda serie, da proporre
-- Doppio tocco su Salva in una spesa o in un pagamento: registra due volte. Correzione e testo pronti, non inviati (file del progetto Claude).
+- Doppio tocco su Salva in una spesa o in un pagamento: registra due volte. Correzione sul ramo `fix/split-double-submit`; la PR si apre a mano dal link compilato (file del progetto Claude).
 - Riaprire una spesa a percentuale o a quote e salvarla senza cambiare nulla può spostare un centesimo: stessa formula nella finestra dell'autore, da riprodurre lì.
 Punti visti nella 2.101.0; ricontrollarli sul codice di oggi, perché l'autore sta riscrivendo molte parti.
 - Dati aggiornati quando l'app torna in primo piano, sul modello di `dashboard/session/start.ts`.
