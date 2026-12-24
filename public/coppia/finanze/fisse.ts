@@ -1,0 +1,170 @@
+/**
+ * Module: the fixed expenses of Finanze (coppia)
+ * Purpose: List, entry, pause and resume of the series that the server books by itself.
+ * Dependencies: ./finestre.ts (frame and fields of the dialogs), ./conto.ts, ./dati.ts.
+ */
+import { html, nothing } from 'lit-html';
+import { getNumberFormat } from '/i18n.js';
+import { closeDetailView, openDetailView } from '/components/detail-view.ts';
+import { isNavModuleReadOnly } from '/permissions.ts';
+import { todayKey } from '/shared/date.ts';
+import { nextRunNotBefore } from '/shared/interval-date.ts';
+import { dateText } from '/utils/date-format.ts';
+import { errorSentence } from '/utils/friendly-error.ts';
+import { draw } from '/utils/lit-draw.ts';
+import type { Markup } from '/utils/lit-draw.ts';
+import { randomIdempotencyKey } from '/utils/health-meds.ts';
+import { formatMoney } from '/utils/money.ts';
+import { showToast } from '/utils/toast-show.ts';
+import { dire } from '../parole.ts';
+import { comeSpesa, corpoFissa, FREQUENZE, sceltaDi, tinta } from './conto.ts';
+import type { Fissa, Frequenza, Membro } from './conto.ts';
+import { cambiaFissa, creaFissa, leggiFisse, sospendi, togliFissa } from './dati.ts';
+import { apriModulo, campiVoce, categoriaDi, conferma, leggiVoce, parolaDivisione, pillole } from './finestre.ts';
+import type { Contesto } from './finestre.ts';
+
+/** Why the series does not book, in words; empty when it does. */
+function guasto(f: Fissa): string {
+  if (f.blocked_reason) return dire(f.blocked_reason === 'not_a_member' ? 'fissaMembro' : 'fissaDivisione');
+  return f.failed_at && !f.paused_at ? dire('fissaFallita') : '';
+}
+
+const quando = (f: Fissa) => (f.paused_at ? dire('sospesa') : dateText(f.next_run_date, { year: f.next_run_date.slice(0, 4) !== todayKey().slice(0, 4) }));
+
+/** Percentages, shares or amounts as they were typed, with whose they are; empty for equal parts. */
+function valori(f: Fissa, membri: Membro[]): string {
+  const numero = getNumberFormat({ maximumFractionDigits: 2 });
+  if (f.participants.length === 1) return '';
+  return f.splits.map((q) => {
+    const quanto = q.shares ?? (q.percentage === undefined ? formatMoney(q.amount ?? 0, f.currency) : `${numero.format(Number(q.percentage))}%`);
+    return `${membri.find((m) => m.user_id === q.user_id)?.display_name ?? '?'} ${quanto}`;
+  }).join(', ');
+}
+
+/** The closed fold says how many are active and the next date; it opens by itself on the first fault. */
+export function fisseMarkup(contesto: Contesto, aperta: boolean, segna: (aperta: boolean) => void): Markup {
+  const { fisse, membri } = contesto.dati;
+  const attive = (fisse ?? []).filter((f) => !f.paused_at);
+  const prossima = attive.map((f) => f.next_run_date).sort()[0];
+  const guasta = (fisse ?? []).some(guasto);
+  const stato = !fisse ? dire('errore') : !fisse.length ? dire('nessunaFissa')
+    : [guasta ? dire('daVerificare') : '', dire('attive', { n: String(attive.length) }), prossima ? dire('prossima', { data: dateText(prossima) }) : ''].filter(Boolean).join(', ');
+  return html`<details class="coppia-gruppo__carta coppia-fisse" ?open=${aperta || guasta} @toggle=${(e: Event) => segna((e.target as HTMLDetailsElement).open)}>
+    <summary data-fuoco="fisse"><span><b>${dire('fisse')}</b><small ?data-guasto=${guasta}>${stato}</small></span></summary>
+    ${fisse?.length ? html`<ul>${fisse.map((f) => html`<li><button type="button" class="coppia-mov" data-fuoco="f${f.id}" @click=${() => apriVoceFissa(contesto, f)}>
+      <span class="coppia-mov__cosa"><b>${f.title}</b><small>${f.paused_at ? dire('sospesa') : `${dire(f.frequency)}, ${quando(f)}`}</small>
+        <small class="sr-only">${dire('da')}: ${f.payer_name ?? '?'}</small>
+        ${guasto(f) ? html`<small data-guasto>${guasto(f)}</small>` : nothing}</span>
+      <span class="coppia-mov__importo" data-tinta=${f.paused_at ? nothing : tinta(membri, f.payer_id)}>${formatMoney(f.amount, f.currency)}</span></button></li>`)}</ul>` : nothing}
+    ${fisse && !isNavModuleReadOnly('budget') ? html`<div class="coppia-fisse__nuova"><button type="button" class="btn btn--secondary" data-fuoco="nuovaFissa" @click=${() => apriFissa(contesto)}>${dire('nuovaFissa')}</button></div>` : nothing}
+  </details>`;
+}
+
+/** How many dates before today a series from `data` has; the server counts with the same file. */
+const arretrate = (data: string, frequenza: string) => nextRunNotBefore(data, frequenza, todayKey(), Number(data.slice(8, 10))).skipped;
+
+const sceltaArretrati = (n: number): Markup => pillole('missed', dire('arretrati', { n: String(n) }), [['skip', dire('nonRegistrare')], ['book', dire('registraTutte')]], 'skip');
+
+function apriFissa(contesto: Contesto, fissa: Fissa | null = null): void {
+  if (isNavModuleReadOnly('budget')) return;
+  const { dati: { gruppo, membri }, ricarica } = contesto;
+  const spesa = fissa && comeSpesa(fissa);
+  const scelta = sceltaDi(spesa, gruppo, membri);
+  // A paused series asks about its past dates when it is resumed.
+  const passate = (campi: { date: string; frequency: string }) => (fissa && (fissa.paused_at || campi.date === fissa.next_run_date) ? 0 : arretrate(campi.date, campi.frequency));
+  const lettura = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as { date: string; frequency: Frequenza; missed: string };
+  apriModulo({
+    titolo: dire(fissa ? 'modificaFissa' : 'nuovaFissa'),
+    conferma: dire('salva'),
+    modifica: Boolean(fissa),
+    fatto: dire(fissa ? 'fissaMod' : 'fissaOk'),
+    ricarica,
+    campi: campiVoce(contesto, {
+      voce: spesa, scelta, valori: fissa ? valori(fissa, membri) : '', etichettaData: dire('scadenza'),
+      dopoData: html`<div class="coppia-arretrati" role="status" hidden></div>
+        ${pillole('frequency', dire('frequenza'), FREQUENZE.map((f): [string, string] => [f, dire(f)]), fissa?.frequency ?? 'monthly')}
+        <p class="form-hint">${dire('scadenzaS')}</p>`,
+    }),
+    pronto(form) {
+      const posto = form.querySelector<HTMLElement>('.coppia-arretrati')!;
+      form.addEventListener('change', (e) => {
+        if (!['date', 'frequency'].includes((e.target as HTMLElement).getAttribute('name') ?? '')) return;
+        const n = passate(lettura(form));
+        posto.hidden = !n;
+        draw(posto, n ? sceltaArretrati(n) : nothing);
+      });
+    },
+    corpo(form, avvisa) {
+      const campi = leggiVoce(form, spesa);
+      if (!campi) return null;
+      const { date, frequency, missed } = lettura(form);
+      const corpo = corpoFissa(campi, frequency, gruppo, membri, fissa);
+      if (!corpo) { avvisa(dire('esatti')); return null; }
+      const chi = [campi.pagatore, ...(corpo.participants ?? fissa?.participants ?? []) as number[]];
+      if (chi.some((id) => !membri.some((m) => m.user_id === id))) { avvisa(dire('exMembro')); return null; }
+      return passate({ date, frequency }) ? { ...corpo, missed: missed ?? 'skip' } : corpo;
+    },
+    rifiuto: (errore) => {
+      const { reason, last_booked } = (errore as { data?: { reason?: string; last_booked?: string } }).data ?? {};
+      return reason === 'next_run_not_after_last_booking' ? dire('giaRegistrata', { data: dateText(last_booked, { year: true }) }) : null;
+    },
+    invia: fissa ? cambiaFissa(fissa) : creaFissa(gruppo.id),
+  });
+}
+
+/** Pause and resume are one request that turns the state around: what counts is the state of now. */
+const cambiaStato = (contesto: Contesto, fissa: Fissa) => async (corpo: unknown, chiave: string): Promise<{ data?: unknown } | null> => {
+  const ora = (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id);
+  if (!ora) throw Object.assign(new Error('The series is gone.'), { status: 404 });
+  return Boolean(ora.paused_at) === Boolean(fissa.paused_at) ? sospendi(fissa.id)(corpo, chiave) : { data: ora };
+};
+
+async function sospendiRiprendi(contesto: Contesto, fissa: Fissa): Promise<void> {
+  const { ricarica } = contesto;
+  const invia = cambiaStato(contesto, fissa);
+  const fatto = dire(fissa.paused_at ? 'ripresaOk' : 'sospesaOk');
+  if (fissa.paused_at && fissa.missed_count) {
+    apriModulo({
+      titolo: dire('riprendiT'), conferma: dire('riprendi'), fatto, ricarica, invia,
+      campi: html`<p class="coppia-modulo__frase">${fissa.title}</p>${sceltaArretrati(fissa.missed_count)}
+        <p class="form-hint">${dire('riprendiS', { data: dateText(fissa.resume_date, { year: true }) })}</p>`,
+      corpo: (form) => ({ missed: new FormData(form).get('missed') }),
+    });
+    return;
+  }
+  try {
+    await invia({}, randomIdempotencyKey());
+    showToast(fatto, 'success');
+  } catch (errore) {
+    showToast(errorSentence(errore), 'danger');
+  }
+  await ricarica();
+}
+
+function apriVoceFissa(contesto: Contesto, fissa: Fissa): void {
+  const { dati, opzioni, ricarica } = contesto;
+  const puo = !isNavModuleReadOnly('budget') && fissa.can_edit;
+  const dopo = (fai: () => void | Promise<void>) => async () => { await closeDetailView({ force: true }); await fai(); };
+  openDetailView({
+    title: fissa.title,
+    size: 'sm',
+    sections: [
+      { icon: 'alert-triangle', label: dire('daVerificare'), value: guasto(fissa) },
+      { icon: 'banknote', label: dire('importo'), value: formatMoney(fissa.amount, fissa.currency) },
+      { icon: 'user', label: dire('da'), value: fissa.payer_name ?? '' },
+      { icon: 'repeat', label: dire('frequenza'), value: dire(fissa.frequency) },
+      { icon: 'calendar', label: dire('scadenza'), value: quando(fissa) },
+      { icon: 'split', label: dire('ripartizione'), value: `${parolaDivisione(comeSpesa(fissa), dati.membri)}\n${valori(fissa, dati.membri)}`.trim(), multiline: true },
+      { icon: 'tag', label: dire('categoria'), value: fissa.budget_category ? categoriaDi(fissa.budget_category, opzioni) : '' },
+      { icon: 'sticky-note', label: dire('nota'), value: fissa.description ?? '', multiline: true },
+    ],
+    actions: puo ? [
+      { id: 'coppia-elimina', label: dire('elimina'), icon: 'trash-2', variant: 'danger-outline', onClick: dopo(() => conferma({
+        domanda: dire('eliminaF', { nome: fissa.title }), detail: dire('eliminaFS'), bottone: dire('elimina'), danger: true,
+        invia: () => togliFissa(fissa.id), giaFatto: (e) => e.status === 404, fatto: dire('eliminaFOk'), ricarica,
+      })) },
+      { id: 'coppia-stato', label: dire(fissa.paused_at ? 'riprendi' : 'sospendi'), icon: fissa.paused_at ? 'play' : 'pause', variant: 'secondary', onClick: dopo(() => sospendiRiprendi(contesto, fissa)) },
+      { id: 'coppia-modifica', label: dire('modifica'), variant: 'primary', onClick: dopo(() => apriFissa(contesto, fissa)) },
+    ] : [],
+  });
+}

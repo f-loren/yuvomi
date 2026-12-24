@@ -300,6 +300,24 @@ test('expense: a change keeps the stored split, exact amounts only with the same
   assert.equal(conto.corpoSpesa(campi({ scelta: 'attuale', valuta: 'CHF' }), GRUPPO, membri, esatti), null);
 });
 
+test('a series: a change sends only what was changed, the date never on its own', () => {
+  const gruppo = { id: 1, name: 'g', default_currency: 'EUR' };
+  const membri = [{ user_id: 1, display_name: 'L' }, { user_id: 2, display_name: 'A' }];
+  /** @type {any} */
+  const fissa = { id: 5, title: 'Affitto', description: null, amount: '600.00', currency: 'EUR', payer_id: 1, split_method: 'percentage', participants: [2, 1], splits: [{ user_id: 2, percentage: '40.00' }, { user_id: 1, percentage: '60.00' }], budget_category: null, frequency: 'monthly', next_run_date: '2027-01-31' };
+  const campi = { titolo: 'Affitto', importo: '600', valuta: 'EUR', pagatore: 1, data: '2027-01-31', categoria: '', nota: '', scelta: /** @type {const} */ ('attuale') };
+  assert.equal(conto.sceltaDi(conto.comeSpesa(fissa), gruppo, membri), 'attuale');
+  assert.deepEqual(conto.corpoFissa(campi, 'monthly', gruppo, membri, fissa), {});
+  assert.deepEqual(conto.corpoFissa({ ...campi, titolo: 'Casa', importo: '650' }, 'monthly', gruppo, membri, fissa), { title: 'Casa', amount: '650', currency: 'EUR' });
+  assert.deepEqual(conto.corpoFissa({ ...campi, scelta: 'parti' }, 'yearly', gruppo, membri, fissa), { split_method: 'equal', participants: [1, 2], splits: [], frequency: 'yearly' });
+  const esatta = { ...fissa, split_method: 'exact', splits: [{ user_id: 2, amount: '200.00' }, { user_id: 1, amount: '400.00' }] };
+  assert.equal(conto.corpoFissa({ ...campi, importo: '650' }, 'monthly', gruppo, membri, esatta), null, 'exact shares cannot follow a new amount');
+  assert.deepEqual(conto.corpoFissa({ ...campi, nota: 'x' }, 'monthly', gruppo, membri, esatta), { description: 'x' });
+  assert.deepEqual(conto.corpoFissa({ ...campi, scelta: 'u2' }, 'weekly', gruppo, membri, null), {
+    title: 'Affitto', amount: '600', currency: 'EUR', payer_id: 1, participants: [2], splits: [], split_method: 'equal', budget_category: '', description: '', frequency: 'weekly', next_run_date: '2027-01-31',
+  });
+});
+
 test('the list: newest first, and an old reimbursement waits for the expenses above it', () => {
   /** @type {any[]} */
   const spese = [spesa({ id: 3, expense_date: '2026-12-10' }), spesa({ id: 2, expense_date: '2026-12-05' })];

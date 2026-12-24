@@ -13,8 +13,17 @@ export interface Membro { user_id: number; display_name: string }
 export interface Quota { user_id: number; percentage?: string | number; amount?: string; amount_minor?: number; shares?: number }
 export interface Spesa {
   id: number; title: string; description?: string | null; amount: string; currency: string; expense_date: string; created_at: string; created_by?: number;
-  payer_id: number; payer_name?: string | null; split_method: Metodo; splits: Quota[]; budget_category?: string | null; attachments?: { id: number }[] | null;
+  payer_id: number; payer_name?: string | null; split_method: Metodo; splits: Quota[]; budget_category?: string | null; attachments?: Allegato[] | null;
   converted_amount?: string | null; converted_currency?: string | null; exchange_snapshot?: unknown;
+}
+export interface Allegato { document_id: number; name?: string | null; original_name?: string | null; mime_type?: string | null }
+export const FREQUENZE = ['weekly', 'monthly', 'yearly'] as const;
+export type Frequenza = typeof FREQUENZE[number];
+/** A series of the server: unlike an expense it keeps the split as it was typed. */
+export interface Fissa {
+  id: number; title: string; description?: string | null; amount: string; currency: string; payer_id: number; payer_name?: string | null;
+  split_method: Metodo; participants: number[]; splits: Quota[]; budget_category?: string | null; frequency: Frequenza; next_run_date: string;
+  paused_at?: string | null; blocked_reason?: string | null; failed_at?: string | null; can_edit?: boolean; missed_count?: number; resume_date?: string | null;
 }
 export interface Rimborso { id: number; payer_id: number; payer_name: string; payee_id: number; payee_name: string; amount: string; currency: string; reversed_at: string | null; can_reverse: boolean; quando: string }
 export interface Debito { from_user_id: number; from_name: string; to_user_id: number; to_name: string; amount: string; amount_minor: number; currency: string }
@@ -176,6 +185,27 @@ export function corpoSpesa(campi: Campi, gruppo: Gruppo, membri: Membro[], spesa
     expense_date: campi.data, budget_category: campi.categoria || '', description: campi.nota,
   };
   return spesa ? { ...corpo, ...keptConversion(spesa, campi.importo, campi.valuta) } : corpo;
+}
+
+/** A series seen as an expense of its next date, for the choice of the split and the fields in common. */
+export const comeSpesa = (f: Fissa): Spesa => ({ ...f, expense_date: f.next_run_date, created_at: '', splits: f.participants.map((user_id) => ({ user_id })) });
+
+/**
+ * The body of a series: whole when new, otherwise only what was changed. The server moves the date on
+ * by itself, and an old one sent back would book the same day again. Null as in corpoSpesa().
+ */
+export function corpoFissa(campi: Campi, frequency: Frequenza, gruppo: Gruppo, membri: Membro[], fissa: Fissa | null): Record<string, unknown> | null {
+  const stessa = fissa !== null && campi.scelta === sceltaDi(comeSpesa(fissa), gruppo, membri);
+  const { expense_date, ...resto } = corpoSpesa({ ...campi, scelta: campi.scelta === 'attuale' ? 'parti' : campi.scelta }, gruppo, membri, null)!;
+  const corpo: Record<string, unknown> = { ...resto, frequency, next_run_date: expense_date };
+  if (!fissa) return corpo;
+  const somma = Number(campi.importo) !== Number(fissa.amount) || campi.valuta !== fissa.currency;
+  if (stessa && fissa.split_method === 'exact' && somma) return null;
+  const via = (chiavi: string[]) => chiavi.forEach((k) => delete corpo[k]);
+  if (!somma) via(['amount', 'currency']);
+  if (stessa) via(['split_method', 'participants', 'splits']);
+  for (const k of ['title', 'payer_id', 'frequency', 'next_run_date', 'budget_category', 'description'] as const) if (corpo[k] === (fissa[k] ?? '')) delete corpo[k];
+  return corpo;
 }
 
 export type Voce = { tipo: 'spesa'; giorno: string; quando: string; spesa: Spesa } | { tipo: 'rimborso'; giorno: string; quando: string; rimborso: Rimborso };

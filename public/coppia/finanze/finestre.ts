@@ -21,9 +21,10 @@ import { amountToInput, formatMoney, toAmountDecimalString } from '/utils/money.
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
 import { corpoSpesa, debitiMiei, divisione, parti, predefinitaSuperata, quotePredefinite, righeSaldo, sceltaDi, valoriAttuali } from './conto.ts';
-import type { Debito, Membro, Rimborso, Scelta, Spesa } from './conto.ts';
+import type { Campi, Debito, Membro, Rimborso, Scelta, Spesa } from './conto.ts';
 import { annullaRimborso, cambiaSpesa, creaRimborso, creaSpesa, giornoDi, leggiSaldi, togliSpesa } from './dati.ts';
 import type { Dati, Opzioni } from './dati.ts';
+import { scontrini } from './scontrini.ts';
 import { tentativo } from './tentativo.ts';
 
 export interface Contesto { dati: Dati; opzioni: Opzioni; io: { id: number; role?: string }; ricarica: () => Promise<void> }
@@ -35,10 +36,10 @@ export function parolaDivisione(spesa: Spesa, membri: Membro[]): string {
   return chi === undefined ? dire(modo) : dire('carico', { nome: nomeDi(membri, chi, (spesa.splits[0] as { display_name?: string }).display_name ?? '?') });
 }
 
-const categoriaDi = (chiave: string, opzioni: Opzioni) => budgetCategoryLabel(chiave, opzioni.categorie.find((c) => c.key === chiave)?.name ?? chiave, t);
+export const categoriaDi = (chiave: string, opzioni: Opzioni) => budgetCategoryLabel(chiave, opzioni.categorie.find((c) => c.key === chiave)?.name ?? chiave, t);
 
 /** One choice among a few, every one visible. */
-const pillole = (nome: string, titolo: string, voci: [string, string][], scelta: string): Markup => html`<fieldset class="coppia-pillole">
+export const pillole = (nome: string, titolo: string, voci: [string, string][], scelta: string): Markup => html`<fieldset class="coppia-pillole">
   <legend class="form-label">${titolo}</legend>
   ${voci.map(([valore, testo]) => html`<label class="coppia-pillola"><input type="radio" name="${nome}" .value=${valore} ?checked=${valore === scelta}><span>${testo}</span></label>`)}
 </fieldset>`;
@@ -49,17 +50,20 @@ interface Modulo {
   conferma: string;
   modifica?: boolean;
   /** Wires the fields; `avvisa` writes the line above the buttons. */
-  pronto?: (form: HTMLFormElement) => void;
+  pronto?: (form: HTMLFormElement, avvisa: (testo: string) => void) => void;
   /** Checks the fields and builds the body; null when something was reported at a field. */
   corpo: (form: HTMLFormElement, avvisa: (testo: string) => void) => unknown | null | Promise<unknown | null>;
   invia: (corpo: unknown, chiave: string) => Promise<{ data?: unknown } | null>;
+  /** The words for a refusal of the server that has some of ours. */
+  rifiuto?: (errore: unknown) => string | null;
   fatto: string;
   ricarica: () => Promise<void>;
 }
 
 /** The frame of both booking dialogs: lock, uncertain answer, refusal, success. */
-function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, invia, fatto, ricarica }: Modulo): void {
+export function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, invia, rifiuto, fatto, ricarica }: Modulo): void {
   const una = tentativo(invia);
+  const frase = (errore: unknown) => rifiuto?.(errore) ?? errorSentence(errore);
   let preparo = false;
   const finestra = openModal({
     title: titolo,
@@ -81,7 +85,7 @@ function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, 
       const bottone = panel.querySelector<HTMLButtonElement>('[type="submit"]')!;
       const avvisa = (testo: string) => { riga.textContent = testo; riga.hidden = !testo; };
       panel.querySelector('[data-chiudi]')!.addEventListener('click', () => closeModal());
-      pronto?.(form);
+      pronto?.(form, avvisa);
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (preparo) return;
@@ -93,7 +97,8 @@ function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, 
             avvisa('');
             if (reportFieldErrors(constraintErrors(form))) return;
             dati = await corpo(form, avvisa);
-            if (dati === null) return;
+            // Closed while the fields were being prepared: nothing was asked for any more.
+            if (dati === null || !form.isConnected) return;
           }
           const esito = await una.manda(dati);
           if (esito.stato === 'fatto') {
@@ -104,13 +109,13 @@ function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, 
             const incerto = esito.stato === 'incerto';
             if (!form.isConnected) {
               // Closed while the answer was on its way: the form can no longer say it.
-              showToast(incerto ? dire('incertoChiuso') : errorSentence(esito.errore), 'danger');
+              showToast(incerto ? dire('incertoChiuso') : frase(esito.errore), 'danger');
               await ricarica();
               return;
             }
             blocco.disabled = incerto;
             bottone.textContent = incerto ? dire('riprova') : conferma;
-            avvisa(incerto ? dire('incerto') : errorSentence(esito.errore));
+            avvisa(incerto ? dire('incerto') : frase(esito.errore));
           }
         } catch (errore) {
           avvisa(errorSentence(errore));
@@ -123,66 +128,91 @@ function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, 
   });
 }
 
-export function apriSpesa({ dati, opzioni, io, ricarica }: Contesto, spesa: Spesa | null = null): void {
-  if (isNavModuleReadOnly('budget')) return;
+interface Voce { voce: Spesa | null; scelta: Scelta; valori: string; etichettaData: string; dopoData?: Markup; allegati?: Markup | typeof nothing }
+
+/** The fields that an expense and a series have in common. */
+export function campiVoce({ dati, opzioni, io }: Contesto, { voce, scelta, valori, etichettaData, dopoData, allegati }: Voce): Markup {
   const { gruppo, membri } = dati;
-  const valuta = spesa?.currency ?? gruppo.default_currency;
-  const scelta = sceltaDi(spesa, gruppo, membri);
+  const valuta = voce?.currency ?? gruppo.default_currency;
   const divisioni: [string, string][] = [
-    ...(scelta === 'attuale' ? [['attuale', `${dire('attuale')}: ${parolaDivisione(spesa!, membri)} ${valoriAttuali(spesa!, (n) => getNumberFormat({ maximumFractionDigits: 2 }).format(n))}`.trim()] as [string, string]] : []),
+    ...(scelta === 'attuale' ? [['attuale', `${dire('attuale')}: ${parolaDivisione(voce!, membri)} ${valori}`.trim()] as [string, string]] : []),
     ...(quotePredefinite(gruppo, membri).length ? [['predefinita', dire('predefinita')] as [string, string]] : []),
     ['parti', dire(membri.length === 2 ? 'meta' : 'parti')],
     ...membri.map((m): [string, string] => [`u${m.user_id}`, dire('carico', { nome: m.display_name })]),
   ];
   // Someone who paid and has left the group stays the payer until another is chosen.
   const paganti: [string, string][] = membri.map((m) => [String(m.user_id), m.display_name]);
-  if (spesa && !membri.some((m) => m.user_id === spesa.payer_id)) paganti.unshift([String(spesa.payer_id), spesa.payer_name ?? '?']);
+  if (voce && !membri.some((m) => m.user_id === voce.payer_id)) paganti.unshift([String(voce.payer_id), voce.payer_name ?? '?']);
   const categorie = opzioni.categorie.map((c) => c.key);
-  if (spesa?.budget_category && !categorie.includes(spesa.budget_category)) categorie.unshift(spesa.budget_category);
+  if (voce?.budget_category && !categorie.includes(voce.budget_category)) categorie.unshift(voce.budget_category);
   const valute = [...new Set([valuta, gruppo.default_currency, ...opzioni.valute])];
+  const unita = (e: Event) => { const s = e.target as HTMLSelectElement; setAmountUnit(s.form!.querySelector('#coppia-importo'), s.value); };
+  return html`
+      <div class="form-field"><label class="form-label" for="coppia-importo">${dire('importo')}</label>
+        ${foreign(amountFieldHtml({ id: 'coppia-importo', name: 'amount', currency: valuta, value: voce?.amount ?? '' }))}</div>
+      <label class="form-field"><span class="form-label">${dire('descrizione')}</span>
+        <input class="form-input" name="title" required maxlength="200" autocomplete="off" ${fieldDefault(voce?.title ?? '')}></label>
+      ${pillole('payer', dire('da'), paganti, String(voce?.payer_id ?? io.id))}
+      ${pillole('split', dire('ripartizione'), divisioni, scelta)}
+      ${!voce && predefinitaSuperata(gruppo, membri) ? html`<p class="form-hint">${dire('predefinitaNo')}</p>` : nothing}
+      <label class="form-field"><span class="form-label">${etichettaData}</span>
+        <yuvomi-datepicker name="date" type="date" value="${voce?.expense_date ?? todayKey()}"></yuvomi-datepicker></label>
+      ${dopoData ?? nothing}
+      ${allegati ?? nothing}
+      <details class="coppia-altri" ?open=${Boolean(voce?.budget_category || voce?.description)}>
+        <summary>${dire('altriDati')}</summary>
+        <label class="form-field"><span class="form-label">${dire('categoria')}</span><select class="form-input" name="category">
+          <option value="">${dire('senzaCategoria')}</option>
+          ${categorie.map((c) => html`<option value="${c}" ?selected=${c === voce?.budget_category}>${categoriaDi(c, opzioni)}</option>`)}</select></label>
+        <label class="form-field"><span class="form-label">${dire('valuta')}</span><select class="form-input" name="currency" @change=${unita}>
+          ${valute.map((v) => html`<option value="${v}" ?selected=${v === valuta}>${v}</option>`)}</select></label>
+        <label class="form-field"><span class="form-label">${dire('nota')}</span>
+          <textarea class="form-input" name="note" rows="3" maxlength="5000" .defaultValue=${voce?.description ?? ''}></textarea></label>
+      </details>`;
+}
+
+/** What campiVoce() asked for; null when the amount was reported at its field. */
+export function leggiVoce(form: HTMLFormElement, voce: Spesa | null): Campi | null {
+  const campi = Object.fromEntries(new FormData(form)) as Record<string, string>;
+  const errore = amountFieldError(form.querySelector('#coppia-importo'), campi.currency, { required: true, original: voce?.amount ?? null, originalCurrency: voce?.currency ?? null });
+  if (errore) { reportFieldErrors([errore]); return null; }
+  return {
+    titolo: campi.title.trim(), importo: toAmountDecimalString(campi.amount), valuta: campi.currency, pagatore: Number(campi.payer),
+    data: campi.date, categoria: campi.category, nota: campi.note, scelta: campi.split as Scelta,
+  };
+}
+
+export function apriSpesa(contesto: Contesto, spesa: Spesa | null = null): void {
+  if (isNavModuleReadOnly('budget')) return;
+  const { dati: { gruppo, membri }, ricarica } = contesto;
+  const scelta = sceltaDi(spesa, gruppo, membri);
+  const allegati = scontrini(spesa?.attachments);
   apriModulo({
     titolo: dire(spesa ? 'modificaSpesa' : 'nuovaSpesa'),
     conferma: dire('salva'),
     modifica: Boolean(spesa),
     fatto: dire(spesa ? 'modificaOk' : 'spesaOk'),
     ricarica,
-    campi: html`
-      <div class="form-field"><label class="form-label" for="coppia-importo">${dire('importo')}</label>
-        ${foreign(amountFieldHtml({ id: 'coppia-importo', name: 'amount', currency: valuta, value: spesa?.amount ?? '' }))}</div>
-      <label class="form-field"><span class="form-label">${dire('descrizione')}</span>
-        <input class="form-input" name="title" required maxlength="200" autocomplete="off" ${fieldDefault(spesa?.title ?? '')}></label>
-      ${pillole('payer', dire('da'), paganti, String(spesa?.payer_id ?? io.id))}
-      ${pillole('split', dire('ripartizione'), divisioni, scelta)}
-      ${!spesa && predefinitaSuperata(gruppo, membri) ? html`<p class="form-hint">${dire('predefinitaNo')}</p>` : nothing}
-      <label class="form-field"><span class="form-label">${dire('data')}</span>
-        <yuvomi-datepicker name="date" type="date" value="${spesa?.expense_date ?? todayKey()}"></yuvomi-datepicker></label>
-      <details class="coppia-altri" ?open=${Boolean(spesa?.budget_category || spesa?.description)}>
-        <summary>${dire('altriDati')}</summary>
-        <label class="form-field"><span class="form-label">${dire('categoria')}</span><select class="form-input" name="category">
-          <option value="">${dire('senzaCategoria')}</option>
-          ${categorie.map((c) => html`<option value="${c}" ?selected=${c === spesa?.budget_category}>${categoriaDi(c, opzioni)}</option>`)}</select></label>
-        <label class="form-field"><span class="form-label">${dire('valuta')}</span><select class="form-input" name="currency">
-          ${valute.map((v) => html`<option value="${v}" ?selected=${v === valuta}>${v}</option>`)}</select></label>
-        <label class="form-field"><span class="form-label">${dire('nota')}</span>
-          <textarea class="form-input" name="note" rows="3" maxlength="5000" .defaultValue=${spesa?.description ?? ''}></textarea></label>
-      </details>`,
-    pronto(form) {
-      const scelte = form.querySelector<HTMLSelectElement>('[name="currency"]')!;
-      scelte.addEventListener('change', () => setAmountUnit(form.querySelector('#coppia-importo'), scelte.value));
-    },
-    corpo(form, avvisa) {
-      const campi = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      const errore = amountFieldError(form.querySelector('#coppia-importo'), campi.currency, { required: true, original: spesa?.amount ?? null, originalCurrency: spesa?.currency ?? null });
-      if (errore) { reportFieldErrors([errore]); return null; }
-      const corpo = corpoSpesa({
-        titolo: campi.title.trim(), importo: toAmountDecimalString(campi.amount), valuta: campi.currency, pagatore: Number(campi.payer),
-        data: campi.date, categoria: campi.category, nota: campi.note, scelta: campi.split as Scelta,
-      }, gruppo, membri, spesa);
+    campi: campiVoce(contesto, {
+      voce: spesa, scelta, etichettaData: dire('data'), allegati: allegati.campo,
+      valori: scelta === 'attuale' ? valoriAttuali(spesa!, (n) => getNumberFormat({ maximumFractionDigits: 2 }).format(n)) : '',
+    }),
+    pronto: allegati.pronto,
+    async corpo(form, avvisa) {
+      const campi = leggiVoce(form, spesa);
+      if (!campi) return null;
+      const corpo = corpoSpesa(campi, gruppo, membri, spesa);
       if (!corpo) { avvisa(dire('esatti')); return null; }
       // The server takes no booking with someone who has left: say which choice is missing.
       const persone = [corpo.payer_id, ...corpo.participants as number[]];
       if (persone.some((id) => !membri.some((m) => m.user_id === id))) { avvisa(dire('exMembro')); return null; }
-      return corpo;
+      // The fields are read: what is typed while the photo is on its way would be lost.
+      const blocco = form.querySelector<HTMLElement>('.coppia-modulo__campi')!;
+      blocco.inert = true;
+      try {
+        const ids = await allegati.carica(campi.titolo);
+        return ids ? { ...corpo, attachment_document_ids: ids } : corpo;
+      } finally { blocco.inert = false; }
     },
     invia: spesa ? cambiaSpesa(spesa.id) : creaSpesa(gruppo.id),
   });
@@ -273,7 +303,7 @@ interface Conferma {
 }
 
 /** Delete and reverse: asked once, sent once, and an answer that never came is not taken for a no. */
-async function conferma({ domanda, detail, bottone, danger, invia, giaFatto, fatto, ricarica }: Conferma): Promise<void> {
+export async function conferma({ domanda, detail, bottone, danger, invia, giaFatto, fatto, ricarica }: Conferma): Promise<void> {
   let incerta = false;
   const ok = await confirmModal(domanda, {
     detail, confirmLabel: bottone, cancelLabel: dire('capito'), danger,

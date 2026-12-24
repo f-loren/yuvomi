@@ -1,7 +1,7 @@
 /**
  * Module: the page "Finanze" of the new interface (coppia)
  * Purpose: The balance, the expenses with their reimbursements, the way to the author's pages.
- * Dependencies: coppia/finanze/ (sums, data, dialogs), coppia/zona.ts (frame).
+ * Dependencies: coppia/finanze/ (sums, data, dialogs, receipts, series), coppia/zona.ts (frame).
  */
 import { html, nothing } from 'lit-html';
 import { initials } from '/utils/initials.ts';
@@ -18,6 +18,7 @@ import { giornoDi, leggi, leggiGruppi, leggiOpzioni } from '/coppia/finanze/dati
 import type { Dati, Opzioni } from '/coppia/finanze/dati.ts';
 import { apriDettaglio, apriSalda, apriSpesa, apriVoceRimborso, apriVoceSpesa, parolaDivisione } from '/coppia/finanze/finestre.ts';
 import type { Contesto } from '/coppia/finanze/finestre.ts';
+import { fisseMarkup } from '/coppia/finanze/fisse.ts';
 import { dire } from '/coppia/parole.ts';
 import { gruppo as carta, telaio } from '/coppia/zona.ts';
 import { PAGINA_GRUPPI } from '/coppia/sezioni.ts';
@@ -62,7 +63,7 @@ function voceMarkup(v: Voce, contesto: Contesto): Markup {
   }
   const s = v.spesa;
   return html`<li><button type="button" class="coppia-mov" data-fuoco="s${s.id}" @click=${() => apriVoceSpesa(contesto, s)}>
-    <span class="coppia-mov__cosa"><b>${s.title}</b><small>${parolaDivisione(s, membri)}, ${dateText(v.giorno)}</small
+    <span class="coppia-mov__cosa"><b>${s.title}${s.attachments?.length ? html`<i data-lucide="paperclip" class="icon-sm" aria-hidden="true"></i><span class="sr-only">${dire('conAllegato')}</span>` : nothing}</b><small>${parolaDivisione(s, membri)}, ${dateText(v.giorno)}</small
       ><small class=${due ? 'sr-only' : nothing}>${dire('da')}: ${s.payer_name ?? '?'}</small></span>
     <span class="coppia-mov__importo" data-tinta=${tinta(membri, s.payer_id)}>${formatMoney(s.amount, s.currency)}</span></button></li>`;
 }
@@ -81,18 +82,21 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   const corpo = telaio(container, dire('finanze'), { mode: 'reading' });
   corpo.classList.add('coppia-finanze');
   const saldo = document.createElement('div');
+  const fisse = document.createElement('div');
   const elenco = document.createElement('div');
   const altre = document.createElement('div');
   saldo.className = 'coppia-finanze__saldo';
+  fisse.className = 'coppia-finanze__fisse';
   elenco.className = 'coppia-finanze__elenco';
   altre.className = 'coppia-finanze__altre';
   altre.append(funzioni());
-  corpo.append(saldo, elenco, altre);
+  corpo.append(saldo, fisse, elenco, altre);
   const io = { id: Number(user?.id), role: user?.role };
   let opzioni: Opzioni = { valute: [], categorie: [] };
   let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
   let quante = 1;
   let giro = 0;
+  let fisseAperte = false;
 
   function scegli(id: number): void {
     scelto = id;
@@ -126,6 +130,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         ${debiti.length && !legge ? html`<button type="button" class="btn btn--secondary" data-fuoco="salda" @click=${() => apriSalda(contesto)}>${dire('salda')}</button>` : nothing}
         ${dati.spese.length || dati.rimborsi.length ? html`<button type="button" class="btn btn--secondary" data-fuoco="dettaglio" @click=${() => apriDettaglio(contesto)}>${dire('dettaglio')}</button>` : nothing}
       </div>`);
+    draw(fisse, fisseMarkup(contesto, fisseAperte, (aperta) => { fisseAperte = aperta; }));
     const voci = cronologia(dati.spese, dati.rimborsi, dati.altre, giornoDi);
     const due = membri.length === 2 ? [...membri].sort((x, y) => x.user_id - y.user_id) : [];
     draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
@@ -148,6 +153,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       const gruppo = gruppi.find((g) => g.id === scelto) ?? gruppi[0];
       if (!gruppo) {
         if (vale()) {
+          draw(fisse, nothing);
           draw(elenco, nothing);
           draw(saldo, html`<div class="coppia-vuoto"><p><strong>${dire('nessunGruppo')}</strong></p><p>${dire('nessunGruppoS')}</p>
             <button type="button" class="btn btn--primary" @click=${() => navigate(PAGINA_GRUPPI)}>${dire('creaGruppo')}</button></div>`);
@@ -158,6 +164,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       if (vale()) mostra(dati);
     } catch (errore) {
       if (!vale()) return;
+      draw(fisse, nothing);
       draw(elenco, nothing);
       draw(saldo, html`<div class="coppia-vuoto" role="alert"><p><strong>${dire('errore')}</strong></p><p>${errorSentence(errore)}</p>
         <button type="button" class="btn btn--secondary" @click=${() => void ricarica()}>${dire('riprova')}</button></div>`);
