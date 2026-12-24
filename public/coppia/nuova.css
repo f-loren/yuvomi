@@ -119,6 +119,7 @@ html[data-vista="nuova"] {
     --_color-surface-hover: #26332D;
     --_color-surface-elevated-hover: #30403A;
     --_color-surface-work: #1A2420;
+    --_color-field-bg: #26332D;
     --_color-surface-raised: #26332D;
     --_color-surface-glass: rgba(26, 36, 32, 0.78);
     --_glass-bg-elevated: rgba(26, 36, 32, 0.9);
@@ -171,6 +172,7 @@ html[data-vista="nuova"] {
     --_color-surface-hover: #26332D;
     --_color-surface-elevated-hover: #30403A;
     --_color-surface-work: #1A2420;
+    --_color-field-bg: #26332D;
     --_color-surface-raised: #26332D;
     --_color-surface-glass: rgba(26, 36, 32, 0.78);
     --_glass-bg-elevated: rgba(26, 36, 32, 0.9);
@@ -261,18 +263,18 @@ html[data-vista="nuova"] .settings-navigation-panel:has(.settings-mobile-nav-slo
   block-size: 44px;
 }
 
-.coppia-bilancia__asta > i {
+.coppia-bilancia__asta > span {
   box-sizing: border-box;
   border: 1px solid var(--filo);
   background: var(--tinta);
 }
 
-.coppia-bilancia__asta > i:first-child {
+.coppia-bilancia__asta > span:first-child {
   border-start-start-radius: var(--radius-sm);
   border-end-start-radius: var(--radius-sm);
 }
 
-.coppia-bilancia__asta > i:nth-child(2) {
+.coppia-bilancia__asta > span:nth-child(2) {
   border-start-end-radius: var(--radius-sm);
   border-end-end-radius: var(--radius-sm);
 }
@@ -439,6 +441,7 @@ html[data-vista="nuova"] .settings-navigation-panel:has(.settings-mobile-nav-slo
 }
 
 .coppia-mov__cosa b {
+  hyphens: auto;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -473,7 +476,7 @@ html[data-vista="nuova"] .settings-navigation-panel:has(.settings-mobile-nav-slo
   text-decoration: line-through;
 }
 
-/* A narrow phone, or a large amount: the figures go under the title and keep their column. */
+/* A narrow phone, or an amount from 100.000 on: the figures go under the title and keep their column. */
 @media (max-width: 379px) {
   .coppia-libro[data-due] :is(.coppia-libro__testa, .coppia-mov) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -486,6 +489,16 @@ html[data-vista="nuova"] .settings-navigation-panel:has(.settings-mobile-nav-slo
   .coppia-libro[data-due] .coppia-mov__importo:is([data-tinta="n"], [data-tinta="c"]) { grid-column: 1 / -1; }
 }
 
+.coppia-libro[data-largo] :is(.coppia-libro__testa, .coppia-mov) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.coppia-libro[data-largo] .coppia-libro__testa > :first-child { display: none; }
+.coppia-libro[data-largo] .coppia-mov__cosa { grid-column: 1 / -1; }
+.coppia-libro[data-largo] .coppia-mov__importo[data-tinta="a"] { grid-column: 1; }
+.coppia-libro[data-largo] .coppia-mov__importo[data-tinta="b"] { grid-column: 2; }
+.coppia-libro[data-largo] .coppia-mov__importo:is([data-tinta="n"], [data-tinta="c"]) { grid-column: 1 / -1; }
+
 .coppia-mostra {
   inline-size: 100%;
   min-block-size: 48px;
@@ -494,9 +507,18 @@ html[data-vista="nuova"] .settings-navigation-panel:has(.settings-mobile-nav-slo
 
 /* ---- The dialogs ---- */
 
+/* A title of one long word would push the close button out of the panel. */
+html[data-vista="nuova"] .modal-panel__title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.coppia-altri > .form-field {
+  margin-block-start: var(--space-4);
+}
+
 .coppia-modulo,
-.coppia-modulo__campi,
-.coppia-altri[open] {
+.coppia-modulo__campi {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

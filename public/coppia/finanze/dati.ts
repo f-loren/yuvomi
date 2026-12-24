@@ -21,7 +21,6 @@ export interface Dati {
 
 export interface Opzioni { valute: string[]; categorie: { key: string; name?: string }[] }
 
-const PAGINA = 30;
 const radice = '/split-expenses';
 const base = (id: number) => `${radice}/groups/${id}`;
 
@@ -60,7 +59,7 @@ async function pagine(path: string, basta: (righe: any[]) => boolean): Promise<{
   return { righe, altre: Boolean(cursore) };
 }
 
-export async function leggi(gruppi: Gruppo[], gruppo: Gruppo, quante = PAGINA): Promise<Dati> {
+export async function leggi(gruppi: Gruppo[], gruppo: Gruppo, quante = 1): Promise<Dati> {
   const [membri, { saldi, salvati }, spese] = await Promise.all([
     api.get(`${base(gruppo.id)}/members`).then((r: Pagina) => (r.data ?? []) as Membro[]),
     leggiSaldi(gruppo.id),

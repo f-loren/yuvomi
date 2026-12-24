@@ -17,9 +17,9 @@ import { funzioni } from './sezioni.ts';
 import type { Sezione } from './sezioni.ts';
 
 /** The frame every page of the new interface stands in. */
-export function telaio(container: HTMLElement, titolo: string, corpo: unknown = nothing): HTMLElement {
+export function telaio(container: HTMLElement, titolo: string, { mode, corpo = nothing }: { mode: 'reading'; corpo?: unknown }): HTMLElement {
   draw(container, html`
-    <div class="app-page app-page--reading page-measure--narrow coppia-altro coppia-nuova" data-composition="reading">
+    <div class="app-page app-page--${mode} page-measure--narrow coppia-altro coppia-nuova" data-composition="${mode}">
       <div class="page-toolbar page-toolbar--narrow"><h1 class="page-toolbar__title">${titolo}</h1></div>
       <div class="coppia-altro__corpo">${corpo}</div>
     </div>`);

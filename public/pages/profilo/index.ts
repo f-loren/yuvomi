@@ -26,7 +26,7 @@ export function render(container: HTMLElement): void {
   const fogli = filterSettingsDomains(user).flatMap((domain) => settingsSheetsForDomain(domain.id, user));
   const persona = righeFunzioni('profilo');
   const spente = righeDisponibili();
-  telaio(container, dire('profilo'), cerca()).append(
+  telaio(container, dire('profilo'), { mode: 'reading', corpo: cerca() }).append(
     ...(persona.length ? [gruppo(dire('persona'), persona)] : []),
     gruppo(dire('impostazioni'), [
       ...FOGLI.flatMap(([id, titolo, frase]) => {

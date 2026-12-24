@@ -60,7 +60,8 @@ export function righeSaldo(saldi: Saldi, membri: Membro[], valuta: string): Riga
 
 /** The two-colour bar: what each has put in, the mark at the fair share. Only for two people. */
 export function bilancia(righe: Riga[]): { versato: [number, number]; quota: number } | null {
-  if (righe.length !== 2) return null;
+  // A former member with an open balance: the two do not cancel out, and no mark would be fair.
+  if (righe.length !== 2 || righe[0].netto + righe[1].netto !== 0) return null;
   const versato = righe.map((r) => r.netto + r.quota) as [number, number];
   const totale = versato[0] + versato[1];
   if (totale <= 0 || versato.some((v) => v < 0)) return null;
@@ -81,44 +82,70 @@ export function divisione(spesa: Spesa): { modo: 'meta' | 'parti' | 'carico' | '
 /** `parti` all in equal parts, `predefinita` the group's own, `attuale` as stored, `u<id>` one person. */
 export type Scelta = 'parti' | 'predefinita' | 'attuale' | `u${number}`;
 
-export function quotePredefinite(gruppo: Gruppo): Quota[] {
-  if (gruppo.default_split_method !== 'percentage' && gruppo.default_split_method !== 'shares') return [];
+const aQuote = (gruppo: Gruppo) => gruppo.default_split_method === 'percentage' || gruppo.default_split_method === 'shares';
+
+/** The group's own split, only while it fits: every member of now, nobody else, 100 percent. */
+export function quotePredefinite(gruppo: Gruppo, membri: Membro[]): Quota[] {
+  if (!aQuote(gruppo)) return [];
   try {
     const lette = typeof gruppo.default_split_config === 'string' ? JSON.parse(gruppo.default_split_config) : gruppo.default_split_config;
-    return Array.isArray(lette) ? lette : [];
+    if (!Array.isArray(lette) || lette.length !== membri.length || !membri.every((m) => lette.some((q) => Number(q.user_id) === m.user_id))) return [];
+    const giuste = gruppo.default_split_method === 'shares'
+      ? lette.every((q) => Number.isInteger(Number(q.shares)) && Number(q.shares) > 0)
+      : lette.reduce((somma, q) => somma + Math.round(Number(q.percentage) * 100), 0) === 10000;
+    return giuste ? lette : [];
   } catch { return []; }
 }
 
+/** The group has a split of its own that no longer fits its members. */
+export const predefinitaSuperata = (gruppo: Gruppo, membri: Membro[]): boolean => aQuote(gruppo) && !quotePredefinite(gruppo, membri).length;
+
 export function sceltaDi(spesa: Spesa | null, gruppo: Gruppo, membri: Membro[]): Scelta {
-  if (!spesa) return quotePredefinite(gruppo).length ? 'predefinita' : 'parti';
+  if (!spesa) return quotePredefinite(gruppo, membri).length ? 'predefinita' : 'parti';
   if (spesa.splits.length === 1) return `u${spesa.splits[0].user_id}`;
   const tutti = membri.length === spesa.splits.length && membri.every((m) => spesa.splits.some((q) => q.user_id === m.user_id));
   return spesa.split_method === 'equal' && tutti ? 'parti' : 'attuale';
 }
 
-const mcd = (a: number, b: number): number => (b ? mcd(b, a % b) : a);
+/** The wholes to try, the roundest first: a tenth, a hundredth, ... or the fewest shares. */
+const INTERI: Record<Metodo, (persone: number) => number[]> = {
+  equal: (persone) => [persone], exact: () => [], percentage: () => [2, 4, 10, 20, 100, 1000, 10000],
+  shares: (persone) => Array.from({ length: 100 - persone + 1 }, (_, i) => persone + i),
+};
 
-/** The stored shares as the input their method takes: the server keeps amounts only. */
-function quoteAttuali(spesa: Spesa): Quota[] {
-  const minori = spesa.splits.map((q) => Math.abs(Number(q.amount_minor ?? 0)));
-  if (spesa.split_method === 'exact') return spesa.splits.map((q) => ({ user_id: q.user_id, amount: q.amount }));
-  if (spesa.split_method === 'shares') {
-    const d = minori.reduce(mcd, 0) || 1;
-    return spesa.splits.map((q, i) => ({ user_id: q.user_id, shares: Math.max(1, Math.round(minori[i] / d)) }));
+/**
+ * The server keeps the cents of a split, not what was typed. This finds the roundest input that gives
+ * the same cents under its rule (server/services/split-expenses.js: cut to whole cents, the leftover
+ * ones to the first participants), with the participants in the order that gives them to the same people.
+ */
+function pesiAttuali(spesa: Spesa): { user_id: number; peso: number; intero: number }[] | null {
+  const minori = spesa.splits.map((q) => Number(q.amount_minor ?? 0));
+  const totale = minori.reduce((a, b) => a + b, 0);
+  if (totale <= 0) return null;
+  for (const intero of INTERI[spesa.split_method](minori.length)) {
+    const pesi = minori.map((m) => Math.floor((m * intero) / totale));
+    const resti = minori.map((m, i) => ({ i, resto: (m * intero) / totale - pesi[i] })).sort((x, y) => y.resto - x.resto);
+    for (let manca = intero - pesi.reduce((a, b) => a + b, 0), n = 0; manca > 0; manca -= 1, n += 1) pesi[resti[n].i] += 1;
+    const avanzo = minori.map((m, i) => m - Math.floor((totale * pesi[i]) / intero));
+    if (avanzo.some((c) => c !== 0 && c !== 1) || (spesa.split_method === 'shares' && pesi.includes(0))) continue;
+    return spesa.splits.map((q, i) => ({ user_id: q.user_id, peso: pesi[i], intero, avanzo: avanzo[i] }))
+      .sort((x, y) => y.avanzo - x.avanzo).map(({ user_id, peso }) => ({ user_id, peso, intero }));
   }
-  if (spesa.split_method !== 'percentage') return [];
-  const totale = minori.reduce((a, b) => a + b, 0) || 1;
-  let resto = 10000;
-  return spesa.splits.map((q, i) => {
-    const centesimi = i === spesa.splits.length - 1 ? resto : Math.round((minori[i] / totale) * 10000);
-    resto -= centesimi;
-    return { user_id: q.user_id, percentage: (centesimi / 100).toFixed(2) };
-  });
+  return null;
+}
+
+/** "60% / 40%" or "2 : 1", in the order of the stored rows; empty when the method has no figures. */
+export function valoriAttuali(spesa: Spesa, numero: (n: number) => string): string {
+  const pesi = spesa.split_method === 'percentage' || spesa.split_method === 'shares' ? pesiAttuali(spesa) : null;
+  const di = (q: Quota) => pesi!.find((p) => p.user_id === q.user_id)!;
+  if (!pesi) return '';
+  return spesa.split_method === 'shares' ? spesa.splits.map((q) => di(q).peso).join(' : ')
+    : spesa.splits.map((q) => `${numero((di(q).peso * 100) / di(q).intero)}%`).join(' / ');
 }
 
 export interface Campi { titolo: string; importo: string; valuta: string; pagatore: number; data: string; categoria: string; nota: string; scelta: Scelta }
 
-/** The body of POST and PUT; null when exact amounts no longer add up and the split has to be chosen again. */
+/** The body of POST and PUT; null when the stored split cannot follow a new amount and has to be chosen again. */
 export function corpoSpesa(campi: Campi, gruppo: Gruppo, membri: Membro[], spesa: Spesa | null): Record<string, unknown> | null {
   const { scelta } = campi;
   let split_method: Metodo = 'equal';
@@ -126,15 +153,21 @@ export function corpoSpesa(campi: Campi, gruppo: Gruppo, membri: Membro[], spesa
   let splits: Quota[] = [];
   if (scelta === 'predefinita') {
     split_method = gruppo.default_split_method!;
-    splits = quotePredefinite(gruppo).map((q) => (split_method === 'shares'
+    splits = quotePredefinite(gruppo, membri).map((q) => (split_method === 'shares'
       ? { user_id: Number(q.user_id), shares: Number(q.shares) } : { user_id: Number(q.user_id), percentage: String(q.percentage) }));
     participants = splits.map((q) => q.user_id);
-  } else if (scelta === 'attuale' && spesa) {
+  } else if (spesa && scelta === sceltaDi(spesa, gruppo, membri) && !scelta.startsWith('u')) {
+    // The split was not touched: with the same amount every cent stays where it is.
+    const pesi = pesiAttuali(spesa);
     split_method = spesa.split_method;
-    const cambiato = Number(campi.importo) !== Number(spesa.amount) || campi.valuta !== spesa.currency;
-    if (split_method === 'exact' && cambiato) return null;
-    splits = quoteAttuali(spesa);
-    participants = spesa.splits.map((q) => q.user_id);
+    participants = (pesi ?? spesa.splits).map((q) => q.user_id);
+    if (pesi && split_method === 'shares') splits = pesi.map((p) => ({ user_id: p.user_id, shares: p.peso }));
+    else if (pesi && split_method === 'percentage') splits = pesi.map((p) => ({ user_id: p.user_id, percentage: ((p.peso * 100) / p.intero).toFixed(2) }));
+    else if (!pesi) {
+      if (Number(campi.importo) !== Number(spesa.amount) || campi.valuta !== spesa.currency) return null;
+      split_method = 'exact';
+      splits = spesa.splits.map((q) => ({ user_id: q.user_id, amount: q.amount }));
+    }
   } else if (scelta.startsWith('u')) {
     participants = [Number(scelta.slice(1))];
   }

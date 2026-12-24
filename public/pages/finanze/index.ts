@@ -24,7 +24,6 @@ import { PAGINA_GRUPPI } from '/coppia/sezioni.ts';
 
 /** The group chosen last, for the visits without ?group= in the address. */
 const GRUPPO_KEY = 'yuvomi-coppia-gruppo';
-const PASSO = 30;
 
 function frase(d: Debito, io: number): Markup {
   const importo = html`<strong>${formatMoney(d.amount, d.currency)}</strong>`;
@@ -42,24 +41,27 @@ function barra({ saldi, membri, gruppo }: Dati): Markup | typeof nothing {
   const nome = (id: number) => membri.find((m) => m.user_id === id)!.display_name;
   const euro = (minori: number) => formatMoney(minori / parti(saldi, valuta), valuta);
   return html`<figure class="coppia-bilancia">
-    <div class="coppia-bilancia__asta" aria-hidden="true"><i data-tinta="a" style="inline-size:${(b.versato[0] * 100).toFixed(2)}%"></i
-      ><i data-tinta="b" style="inline-size:${(b.versato[1] * 100).toFixed(2)}%"></i><b style="inset-inline-start:${(b.quota * 100).toFixed(2)}%"></b></div>
+    <div class="coppia-bilancia__asta" aria-hidden="true"><span data-tinta="a" style="inline-size:${(b.versato[0] * 100).toFixed(2)}%"></span
+      ><span data-tinta="b" style="inline-size:${(b.versato[1] * 100).toFixed(2)}%"></span><b style="inset-inline-start:${(b.quota * 100).toFixed(2)}%"></b></div>
     <figcaption>${righe.map((r, i) => html`<div><span class="coppia-sigla" data-tinta=${i ? 'b' : 'a'} aria-hidden="true">${initials(nome(r.user_id))}</span>
       <dl><dt class="coppia-nome">${nome(r.user_id)}</dt><dd>${dire('versato')} <b>${euro(r.netto + r.quota)}</b></dd><dd>${dire('quota')} ${euro(r.quota)}</dd></dl></div>`)}</figcaption>
   </figure>`;
 }
+
+/** Wider than its column: "12.345,67 €" still fits. */
+const lungo = (v: Voce) => { const x = v.tipo === 'spesa' ? v.spesa : v.rimborso; return formatMoney(x.amount, x.currency).length > 11; };
 
 function voceMarkup(v: Voce, contesto: Contesto): Markup {
   const { membri } = contesto.dati;
   const due = membri.length === 2;
   if (v.tipo === 'rimborso') {
     const r = v.rimborso;
-    return html`<li><button type="button" class="coppia-mov" ?data-annullato=${Boolean(r.reversed_at)} @click=${() => apriVoceRimborso(contesto, r)}>
+    return html`<li><button type="button" class="coppia-mov" data-fuoco="r${r.id}" ?data-annullato=${Boolean(r.reversed_at)} @click=${() => apriVoceRimborso(contesto, r)}>
       <span class="coppia-mov__cosa"><b>${dire('rimborso', { da: r.payer_name, a: r.payee_name })}</b><small>${r.reversed_at ? `${dire('annullato')}, ` : ''}${dateText(v.giorno)}</small></span>
       <span class="coppia-mov__importo" data-tinta="n">${formatMoney(r.amount, r.currency)}</span></button></li>`;
   }
   const s = v.spesa;
-  return html`<li><button type="button" class="coppia-mov" @click=${() => apriVoceSpesa(contesto, s)}>
+  return html`<li><button type="button" class="coppia-mov" data-fuoco="s${s.id}" @click=${() => apriVoceSpesa(contesto, s)}>
     <span class="coppia-mov__cosa"><b>${s.title}</b><small>${parolaDivisione(s, membri)}, ${dateText(v.giorno)}</small
       ><small class=${due ? 'sr-only' : nothing}>${dire('da')}: ${s.payer_name ?? '?'}</small></span>
     <span class="coppia-mov__importo" data-tinta=${tinta(membri, s.payer_id)}>${formatMoney(s.amount, s.currency)}</span></button></li>`;
@@ -76,7 +78,7 @@ const funzioni = () => carta(dire('altreFunzioni'), [
 ]);
 
 export async function render(container: HTMLElement, { user }: { user?: { id: number; role?: string } | null } = {}): Promise<void> {
-  const corpo = telaio(container, dire('finanze'));
+  const corpo = telaio(container, dire('finanze'), { mode: 'reading' });
   corpo.classList.add('coppia-finanze');
   const saldo = document.createElement('div');
   const elenco = document.createElement('div');
@@ -89,17 +91,30 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   const io = { id: Number(user?.id), role: user?.role };
   let opzioni: Opzioni = { valute: [], categorie: [] };
   let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
-  let quante = PASSO;
+  let quante = 1;
   let giro = 0;
+
+  function scegli(id: number): void {
+    scelto = id;
+    quante = 1;
+    localStorage.setItem(GRUPPO_KEY, String(id));
+    // Back and reload read the address first: it names the group on screen.
+    const qui = `/finanze?group=${id}`;
+    history.replaceState({ ...history.state, path: qui }, '', qui);
+    void ricarica();
+  }
 
   function mostra(dati: Dati): void {
     const contesto: Contesto = { dati, opzioni, io, ricarica };
     const { gruppi, gruppo, membri } = dati;
     const debiti = debitiMiei(dati.saldi, io.id);
     const legge = isNavModuleReadOnly('budget');
+    // The drawing replaces every node: the focus goes to the same control, or to the first row that is new.
+    const fuoco = corpo.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.fuoco : undefined;
+    const righe = elenco.querySelectorAll('.coppia-mov').length;
     draw(saldo, html`
       ${gruppi.length > 1 ? html`<label class="form-field coppia-finanze__gruppo"><span class="form-label">${dire('gruppo')}</span>
-        <select class="form-input" @change=${(e: Event) => { scelto = Number((e.target as HTMLSelectElement).value); quante = PASSO; localStorage.setItem(GRUPPO_KEY, String(scelto)); void ricarica(); }}>
+        <select class="form-input" data-fuoco="gruppo" @change=${(e: Event) => scegli(Number((e.target as HTMLSelectElement).value))}>
           ${gruppi.map((g) => html`<option value="${g.id}" ?selected=${g.id === gruppo.id}>${g.name}</option>`)}</select></label>` : nothing}
       ${dati.salvati ? html`<p class="coppia-avviso" role="status">${dire('nonAggiornati')}</p>` : nothing}
       <section class="coppia-saldo" aria-label="${dire('saldo')}">
@@ -107,18 +122,21 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         ${barra(dati)}
       </section>
       <div class="coppia-azioni">
-        ${legge ? html`<p class="coppia-nota">${dire('letturaS')}</p>` : html`<button type="button" class="btn btn--primary" @click=${() => apriSpesa(contesto)}><i data-lucide="plus" class="icon-md" aria-hidden="true"></i>${dire('registra')}</button>`}
-        ${debiti.length && !legge ? html`<button type="button" class="btn btn--secondary" @click=${() => apriSalda(contesto)}>${dire('salda')}</button>` : nothing}
-        ${dati.spese.length || dati.rimborsi.length ? html`<button type="button" class="btn btn--secondary" @click=${() => apriDettaglio(contesto)}>${dire('dettaglio')}</button>` : nothing}
+        ${legge ? html`<p class="coppia-nota">${dire('letturaS')}</p>` : html`<button type="button" class="btn btn--primary" data-fuoco="registra" @click=${() => apriSpesa(contesto)}><i data-lucide="plus" class="icon-md" aria-hidden="true"></i>${dire('registra')}</button>`}
+        ${debiti.length && !legge ? html`<button type="button" class="btn btn--secondary" data-fuoco="salda" @click=${() => apriSalda(contesto)}>${dire('salda')}</button>` : nothing}
+        ${dati.spese.length || dati.rimborsi.length ? html`<button type="button" class="btn btn--secondary" data-fuoco="dettaglio" @click=${() => apriDettaglio(contesto)}>${dire('dettaglio')}</button>` : nothing}
       </div>`);
     const voci = cronologia(dati.spese, dati.rimborsi, dati.altre, giornoDi);
     const due = membri.length === 2 ? [...membri].sort((x, y) => x.user_id - y.user_id) : [];
     draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
-      ${voci.length ? html`<div class="coppia-gruppo__carta coppia-libro" ?data-due=${due.length === 2}>
+      ${voci.length ? html`<div class="coppia-gruppo__carta coppia-libro" ?data-due=${due.length === 2} ?data-largo=${due.length === 2 && voci.some(lungo)}>
         ${due.length ? html`<div class="coppia-libro__testa" aria-hidden="true"><span></span>${due.map((m) => html`<span class="coppia-nome" data-tinta=${tinta(membri, m.user_id)}>${m.display_name}</span>`)}</div>` : nothing}
         <ul>${voci.map((v) => voceMarkup(v, contesto))}</ul></div>
-        ${dati.altre ? html`<button type="button" class="btn btn--secondary coppia-mostra" @click=${() => { quante += PASSO; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`
+        ${dati.altre ? html`<button type="button" class="btn btn--secondary coppia-mostra" data-fuoco="mostra" @click=${() => { quante = dati.spese.length + 1; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`
         : html`<p class="coppia-vuoto">${dire('nessunaSpesa')}</p>`}</section>`);
+    if (!fuoco) return;
+    const nuova = fuoco === 'mostra' ? elenco.querySelectorAll<HTMLElement>('.coppia-mov')[righe] : null;
+    (nuova ?? corpo.querySelector<HTMLElement>(`[data-fuoco="${fuoco}"]`))?.focus({ preventScroll: !nuova });
   }
 
   async function ricarica(): Promise<void> {

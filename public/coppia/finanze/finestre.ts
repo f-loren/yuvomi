@@ -4,8 +4,8 @@
  *          through ./tentativo.ts, so neither a second tap nor a lost answer books twice.
  * Dependencies: /components/modal.js, /components/detail-view.ts, ./conto.ts, ./dati.ts, ./tentativo.ts.
  */
-import { html } from 'lit-html';
-import { t } from '/i18n.js';
+import { html, nothing } from 'lit-html';
+import { getNumberFormat, t } from '/i18n.js';
 import { attachmentLinksNode } from '/components/document-attach.ts';
 import { closeDetailView, openDetailView } from '/components/detail-view.ts';
 import { closeModal, confirmModal, constraintErrors, openModal, reportFieldErrors } from '/components/modal.js';
@@ -20,7 +20,7 @@ import type { Markup } from '/utils/lit-draw.ts';
 import { amountToInput, formatMoney, toAmountDecimalString } from '/utils/money.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
-import { corpoSpesa, debitiMiei, divisione, parti, quotePredefinite, righeSaldo, sceltaDi } from './conto.ts';
+import { corpoSpesa, debitiMiei, divisione, parti, predefinitaSuperata, quotePredefinite, righeSaldo, sceltaDi, valoriAttuali } from './conto.ts';
 import type { Debito, Membro, Rimborso, Scelta, Spesa } from './conto.ts';
 import { annullaRimborso, cambiaSpesa, creaRimborso, creaSpesa, giornoDi, leggiSaldi, togliSpesa } from './dati.ts';
 import type { Dati, Opzioni } from './dati.ts';
@@ -102,6 +102,12 @@ function apriModulo({ titolo, campi, conferma, modifica = false, pronto, corpo, 
             await ricarica();
           } else if (esito.stato !== 'occupato') {
             const incerto = esito.stato === 'incerto';
+            if (!form.isConnected) {
+              // Closed while the answer was on its way: the form can no longer say it.
+              showToast(incerto ? dire('incertoChiuso') : errorSentence(esito.errore), 'danger');
+              await ricarica();
+              return;
+            }
             blocco.disabled = incerto;
             bottone.textContent = incerto ? dire('riprova') : conferma;
             avvisa(incerto ? dire('incerto') : errorSentence(esito.errore));
@@ -123,8 +129,8 @@ export function apriSpesa({ dati, opzioni, io, ricarica }: Contesto, spesa: Spes
   const valuta = spesa?.currency ?? gruppo.default_currency;
   const scelta = sceltaDi(spesa, gruppo, membri);
   const divisioni: [string, string][] = [
-    ...(scelta === 'attuale' ? [['attuale', `${dire('attuale')}: ${parolaDivisione(spesa!, membri)}`] as [string, string]] : []),
-    ...(quotePredefinite(gruppo).length ? [['predefinita', dire('predefinita')] as [string, string]] : []),
+    ...(scelta === 'attuale' ? [['attuale', `${dire('attuale')}: ${parolaDivisione(spesa!, membri)} ${valoriAttuali(spesa!, (n) => getNumberFormat({ maximumFractionDigits: 2 }).format(n))}`.trim()] as [string, string]] : []),
+    ...(quotePredefinite(gruppo, membri).length ? [['predefinita', dire('predefinita')] as [string, string]] : []),
     ['parti', dire(membri.length === 2 ? 'meta' : 'parti')],
     ...membri.map((m): [string, string] => [`u${m.user_id}`, dire('carico', { nome: m.display_name })]),
   ];
@@ -147,6 +153,7 @@ export function apriSpesa({ dati, opzioni, io, ricarica }: Contesto, spesa: Spes
         <input class="form-input" name="title" required maxlength="200" autocomplete="off" ${fieldDefault(spesa?.title ?? '')}></label>
       ${pillole('payer', dire('da'), paganti, String(spesa?.payer_id ?? io.id))}
       ${pillole('split', dire('ripartizione'), divisioni, scelta)}
+      ${!spesa && predefinitaSuperata(gruppo, membri) ? html`<p class="form-hint">${dire('predefinitaNo')}</p>` : nothing}
       <label class="form-field"><span class="form-label">${dire('data')}</span>
         <yuvomi-datepicker name="date" type="date" value="${spesa?.expense_date ?? todayKey()}"></yuvomi-datepicker></label>
       <details class="coppia-altri" ?open=${Boolean(spesa?.budget_category || spesa?.description)}>
@@ -253,17 +260,26 @@ export function apriDettaglio({ dati }: Contesto): void {
   });
 }
 
-interface Rifiuto { status?: number; data?: { error?: string } }
+interface Rifiuto { status?: number; data?: { reason?: string } }
+
+interface Conferma {
+  domanda: string; detail: string; bottone: string;
+  /** Only a deletion is final: a reversed reimbursement stays in the list and can be entered again. */
+  danger: boolean;
+  invia: () => Promise<unknown>; giaFatto: (errore: Rifiuto) => boolean; fatto: string; ricarica: () => Promise<void>;
+}
 
 /** Delete and reverse: asked once, sent once, and an answer that never came is not taken for a no. */
-async function conferma(domanda: string, dettaglio: string, bottone: string, invia: () => Promise<unknown>, giaFatto: (errore: Rifiuto) => boolean, fatto: string, ricarica: () => Promise<void>): Promise<void> {
+async function conferma({ domanda, detail, bottone, danger, invia, giaFatto, fatto, ricarica }: Conferma): Promise<void> {
+  let incerta = false;
   const ok = await confirmModal(domanda, {
-    detail: dettaglio, confirmLabel: bottone, cancelLabel: dire('capito'), danger: true,
+    detail, confirmLabel: bottone, cancelLabel: dire('capito'), danger,
     onConfirm: async () => {
-      try { await invia(); } catch (errore) { if (!giaFatto(errore as Rifiuto)) throw errore; }
+      try { await invia(); } catch (errore) { if (!giaFatto(errore as Rifiuto)) { incerta = true; throw errore; } }
     },
   });
-  if (!ok) return;
+  // Given up after a failure: only the list knows whether it went through.
+  if (!ok) return incerta ? ricarica() : undefined;
   showToast(fatto, 'success');
   await ricarica();
 }
@@ -288,7 +304,7 @@ export function apriVoceSpesa(contesto: Contesto, spesa: Spesa): void {
     actions: puo ? [
       { id: 'coppia-elimina', label: dire('elimina'), icon: 'trash-2', variant: 'danger-outline', onClick: async () => {
         await closeDetailView({ force: true });
-        await conferma(dire('eliminaT', { nome: spesa.title }), dire('eliminaS'), dire('elimina'), () => togliSpesa(spesa.id), (e) => e.status === 404, dire('eliminaOk'), ricarica);
+        await conferma({ domanda: dire('eliminaT', { nome: spesa.title }), detail: dire('eliminaS'), bottone: dire('elimina'), danger: true, invia: () => togliSpesa(spesa.id), giaFatto: (e) => e.status === 404, fatto: dire('eliminaOk'), ricarica });
       } },
       { id: 'coppia-modifica', label: dire('modifica'), variant: 'primary', onClick: async () => {
         await closeDetailView({ force: true });
@@ -310,7 +326,7 @@ export function apriVoceRimborso({ dati, ricarica }: Contesto, r: Rimborso): voi
     actions: r.can_reverse && !isNavModuleReadOnly('budget') ? [
       { id: 'coppia-annulla', label: dire('annulla'), icon: 'undo-2', variant: 'secondary', onClick: async () => {
         await closeDetailView({ force: true });
-        await conferma(dire('annullaT'), dire('annullaS'), dire('annulla'), () => annullaRimborso(dati.gruppo.id, r.id), (e) => e.status === 409 && /already reversed/.test(e.data?.error ?? ''), dire('annullatoOk'), ricarica);
+        await conferma({ domanda: dire('annullaT'), detail: dire('annullaS'), bottone: dire('annulla'), danger: false, invia: () => annullaRimborso(dati.gruppo.id, r.id), giaFatto: (e) => e.status === 409 && !e.data?.reason, fatto: dire('annullatoOk'), ricarica });
       } },
     ] : [],
   });

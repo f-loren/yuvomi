@@ -80,11 +80,16 @@ export const PAGINA_GRUPPI = `/budget?tab=split-expenses&${COMPLETA}=1`;
 
 /**
  * The balance has one page: tiles, notifications and old links that name the author's page open
- * Finanze. Any other tab, and any other parameter than the group, stays where it points.
+ * Finanze. Any other tab, and any other parameter than the group, stays where it points. With the new
+ * interface off, its own addresses (the history, a link from the other phone) lead to the author's.
  */
 export function deviato(path: string): string {
-  if (!vistaNuova()) return path;
   const [base, query = ''] = path.split('?');
+  if (!vistaNuova()) {
+    const gruppo = new URLSearchParams(query).get('group');
+    const altrove: Record<string, string> = { '/casa': '/', '/profilo': '/settings', '/finanze': `/budget?tab=split-expenses${gruppo ? `&group=${gruppo}` : ''}` };
+    return altrove[base] ?? path;
+  }
   if (base !== '/budget') return path;
   const q = new URLSearchParams(query);
   const altro = [...q.keys()].some((k) => k !== 'tab' && k !== 'group');

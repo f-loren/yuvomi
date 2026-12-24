@@ -30,6 +30,7 @@ const barra = await import('../public/coppia/barra.ts');
 const sezioni = await import('../public/coppia/sezioni.ts');
 const { FONDO } = await import('../public/coppia/tema.ts');
 const conto = await import('../public/coppia/finanze/conto.ts');
+const { buildSplits } = await import('../server/services/split-expenses.js');
 const { tentativo } = await import('../public/coppia/finanze/tentativo.ts');
 const { schedeSoldi } = await import('../public/coppia/soldi.ts');
 const { puntoPersona } = await import('../public/coppia/punto.ts');
@@ -152,6 +153,8 @@ test('new interface: every module of the author has its section', () => {
 
 test('new interface: only the bare address of the balance leads to Finanze', () => {
   assert.equal(sezioni.deviato('/budget'), '/budget');
+  const spenta = [['/finanze', '/budget?tab=split-expenses'], ['/finanze?group=4', '/budget?tab=split-expenses&group=4'], ['/profilo', '/settings'], ['/casa', '/'], ['/tasks?x=1', '/tasks?x=1']];
+  for (const [da, a] of spenta) assert.equal(sezioni.deviato(da), a, `off: ${da}`);
   accendi('nuova');
   const via = [['/budget', '/finanze'], ['/budget?tab=split-expenses', '/finanze'], ['/budget?tab=split-expenses&group=4', '/finanze?group=4'],
     ['/budget?tab=budget', '/budget?tab=budget'], ['/budget?tab=accounts', '/budget?tab=accounts'], ['/budget?month=2026-12', '/budget?month=2026-12'],
@@ -206,6 +209,7 @@ test('balance: paid - share + reimbursements = net, and the bar only where it sa
   assert.equal(con(199), null, 'just under two hundredths');
   assert.ok(con(200));
   assert.equal(conto.bilancia(righe.slice(1)), null);
+  assert.equal(conto.bilancia([{ ...righe[0], netto: 6000 }, { ...righe[1], netto: -3000 }]), null, 'a former member still owes');
   assert.equal(conto.parti(saldi, 'EUR'), 100);
   assert.equal(conto.parti({ ...saldi, balances: [{ user_id: 2, currency: 'JPY', net_minor: 5, net: '5' }] }, 'JPY'), 1);
 });
@@ -229,6 +233,53 @@ test('expense: the body of each choice', () => {
   const sessanta = { ...GRUPPO, default_split_method: 'percentage', default_split_config: '[{"user_id":2,"percentage":"60.00"},{"user_id":7,"percentage":"40.00"}]' };
   assert.equal(conto.sceltaDi(null, sessanta, membri), 'predefinita');
   assert.deepEqual(corpo({ scelta: 'predefinita' }, null, sessanta).splits, [{ user_id: 2, percentage: '60.00' }, { user_id: 7, percentage: '40.00' }]);
+  // A default that no longer fits the members is neither chosen nor offered.
+  const conEva = [...membri, { user_id: 9, display_name: 'Eva' }];
+  const manca = { ...sessanta, default_split_config: '[{"user_id":2,"percentage":"60.00"},{"user_id":7,"percentage":"39.99"}]' };
+  for (const [gruppo, chi] of /** @type {[any, any[]][]} */ ([[sessanta, conEva], [sessanta, [LUI]], [manca, membri]])) {
+    assert.equal(conto.sceltaDi(null, gruppo, chi), 'parti');
+    assert.equal(conto.predefinitaSuperata(gruppo, chi), true);
+  }
+  assert.equal(conto.predefinitaSuperata(sessanta, membri), false);
+  assert.equal(conto.predefinitaSuperata(GRUPPO, conEva), false);
+});
+
+test('expense: saved again with the same amount, no cent moves under the rule of the server', () => {
+  const persone = [LUI, LEI, { user_id: 9, display_name: 'Eva' }];
+  /** @type {[string, Record<string, unknown>[]][]} */
+  const casi = [['percentage', [{ percentage: '60' }, { percentage: '40' }]], ['percentage', [{ percentage: '33.34' }, { percentage: '33.33' }, { percentage: '33.33' }]], ['percentage', [{ percentage: '12.5' }, { percentage: '87.5' }]],
+    ['shares', [{ shares: 2 }, { shares: 1 }]], ['shares', [{ shares: 3 }, { shares: 5 }, { shares: 7 }]], ['shares', [{ shares: 1 }, { shares: 997 }]], ['equal', [{}, {}]], ['equal', [{}, {}, {}]]];
+  for (const [metodo, valori] of casi) {
+    const chi = persone.slice(0, valori.length);
+    for (const verso of [chi, [...chi].reverse()]) {
+      /** @type {any} */
+      const dati = verso.map((m, i) => ({ user_id: m.user_id, ...valori[i] }));
+      for (let minori = 1; minori < 4000; minori += 7) {
+        const salvate = buildSplits({ method: metodo, amountMinor: minori, currency: 'EUR', participants: verso.map((q) => q.user_id), splits: dati });
+        const righe = chi.map((m) => salvate.find((/** @type {any} */ r) => r.user_id === m.user_id)).map((/** @type {any} */ r) => ({ ...r, amount: (r.amount_minor / 100).toFixed(2) }));
+        // A share of nothing, on an expense of a few cents: the server refuses to take it back, nothing is booked.
+        if (righe.some((/** @type {any} */ r) => r.amount_minor === 0)) continue;
+        const importo = (minori / 100).toFixed(2);
+        const s = spesa({ amount: importo, split_method: metodo, splits: righe });
+        /** @type {any} */
+        const corpo = conto.corpoSpesa(campi({ importo, scelta: conto.sceltaDi(s, GRUPPO, chi) }), GRUPPO, chi, s);
+        const dopo = buildSplits({ method: corpo.split_method, amountMinor: minori, currency: 'EUR', participants: corpo.participants, splits: corpo.splits });
+        for (const r of righe) assert.equal(dopo.find((/** @type {any} */ x) => x.user_id === r.user_id).amount_minor, r.amount_minor, `${metodo} ${JSON.stringify(dati)} ${importo}`);
+      }
+    }
+  }
+});
+
+test('expense: a corrected amount is split by what was meant, not by the rounded cents', () => {
+  const quote = (/** @type {number} */ a, /** @type {number} */ b) => [{ user_id: 2, amount: '', amount_minor: a }, { user_id: 7, amount: '', amount_minor: b }];
+  const nuovo = (/** @type {any} */ s) => /** @type {any} */ (conto.corpoSpesa(campi({ importo: '1000.00', scelta: 'attuale' }), GRUPPO, [LUI, LEI], s)).splits;
+  const due = spesa({ split_method: 'shares', splits: quote(667, 333) });
+  assert.deepEqual(nuovo(due), [{ user_id: 2, shares: 2 }, { user_id: 7, shares: 1 }]);
+  assert.equal(conto.valoriAttuali(due, String), '2 : 1');
+  const meta = spesa({ split_method: 'percentage', amount: '10.01', splits: quote(501, 500) });
+  assert.deepEqual(nuovo(meta), [{ user_id: 2, percentage: '50.00' }, { user_id: 7, percentage: '50.00' }]);
+  assert.equal(conto.valoriAttuali(meta, String), '50% / 50%');
+  assert.equal(conto.valoriAttuali(spesa(), String), '');
 });
 
 test('expense: a change keeps the stored split, exact amounts only with the same sum', () => {
