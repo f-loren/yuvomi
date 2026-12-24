@@ -1,0 +1,159 @@
+/**
+ * Module: the page "Finanze" of the new interface (coppia)
+ * Purpose: The balance, the expenses with their reimbursements, the way to the author's pages.
+ * Dependencies: coppia/finanze/ (sums, data, dialogs), coppia/zona.ts (frame).
+ */
+import { html, nothing } from 'lit-html';
+import { initials } from '/utils/initials.ts';
+import { isNavModuleReadOnly } from '/permissions.ts';
+import { navigate } from '/shell/navigation.ts';
+import { dateText } from '/utils/date-format.ts';
+import { errorSentence } from '/utils/friendly-error.ts';
+import { draw } from '/utils/lit-draw.ts';
+import type { Markup } from '/utils/lit-draw.ts';
+import { formatMoney } from '/utils/money.ts';
+import { bilancia, cronologia, debitiMiei, parti, righeSaldo, tinta } from '/coppia/finanze/conto.ts';
+import type { Debito, Voce } from '/coppia/finanze/conto.ts';
+import { giornoDi, leggi, leggiGruppi, leggiOpzioni } from '/coppia/finanze/dati.ts';
+import type { Dati, Opzioni } from '/coppia/finanze/dati.ts';
+import { apriDettaglio, apriSalda, apriSpesa, apriVoceRimborso, apriVoceSpesa, parolaDivisione } from '/coppia/finanze/finestre.ts';
+import type { Contesto } from '/coppia/finanze/finestre.ts';
+import { dire } from '/coppia/parole.ts';
+import { gruppo as carta, telaio } from '/coppia/zona.ts';
+import { PAGINA_GRUPPI } from '/coppia/sezioni.ts';
+
+/** The group chosen last, for the visits without ?group= in the address. */
+const GRUPPO_KEY = 'yuvomi-coppia-gruppo';
+const PASSO = 30;
+
+function frase(d: Debito, io: number): Markup {
+  const importo = html`<strong>${formatMoney(d.amount, d.currency)}</strong>`;
+  if (d.to_user_id === io) return html`<p class="coppia-saldo__voce"><span>${dire('credito', { nome: d.from_name })}</span>${importo}</p>`;
+  if (d.from_user_id === io) return html`<p class="coppia-saldo__voce"><span>${dire('debito', { nome: d.to_name })}</span>${importo}</p>`;
+  return html`<p class="coppia-saldo__voce coppia-saldo__voce--altri"><span>${dire('altri', { da: d.from_name, a: d.to_name })}</span>${importo}</p>`;
+}
+
+function barra({ saldi, membri, gruppo }: Dati): Markup | typeof nothing {
+  const valuta = gruppo.default_currency;
+  // The first colour stands at the start on both phones, whoever reads.
+  const righe = righeSaldo(saldi, [...membri].sort((x, y) => x.user_id - y.user_id), valuta);
+  const b = bilancia(righe);
+  if (!b) return nothing;
+  const nome = (id: number) => membri.find((m) => m.user_id === id)!.display_name;
+  const euro = (minori: number) => formatMoney(minori / parti(saldi, valuta), valuta);
+  return html`<figure class="coppia-bilancia">
+    <div class="coppia-bilancia__asta" aria-hidden="true"><i data-tinta="a" style="inline-size:${(b.versato[0] * 100).toFixed(2)}%"></i
+      ><i data-tinta="b" style="inline-size:${(b.versato[1] * 100).toFixed(2)}%"></i><b style="inset-inline-start:${(b.quota * 100).toFixed(2)}%"></b></div>
+    <figcaption>${righe.map((r, i) => html`<div><span class="coppia-sigla" data-tinta=${i ? 'b' : 'a'} aria-hidden="true">${initials(nome(r.user_id))}</span>
+      <dl><dt class="coppia-nome">${nome(r.user_id)}</dt><dd>${dire('versato')} <b>${euro(r.netto + r.quota)}</b></dd><dd>${dire('quota')} ${euro(r.quota)}</dd></dl></div>`)}</figcaption>
+  </figure>`;
+}
+
+function voceMarkup(v: Voce, contesto: Contesto): Markup {
+  const { membri } = contesto.dati;
+  const due = membri.length === 2;
+  if (v.tipo === 'rimborso') {
+    const r = v.rimborso;
+    return html`<li><button type="button" class="coppia-mov" ?data-annullato=${Boolean(r.reversed_at)} @click=${() => apriVoceRimborso(contesto, r)}>
+      <span class="coppia-mov__cosa"><b>${dire('rimborso', { da: r.payer_name, a: r.payee_name })}</b><small>${r.reversed_at ? `${dire('annullato')}, ` : ''}${dateText(v.giorno)}</small></span>
+      <span class="coppia-mov__importo" data-tinta="n">${formatMoney(r.amount, r.currency)}</span></button></li>`;
+  }
+  const s = v.spesa;
+  return html`<li><button type="button" class="coppia-mov" @click=${() => apriVoceSpesa(contesto, s)}>
+    <span class="coppia-mov__cosa"><b>${s.title}</b><small>${parolaDivisione(s, membri)}, ${dateText(v.giorno)}</small
+      ><small class=${due ? 'sr-only' : nothing}>${dire('da')}: ${s.payer_name ?? '?'}</small></span>
+    <span class="coppia-mov__importo" data-tinta=${tinta(membri, s.payer_id)}>${formatMoney(s.amount, s.currency)}</span></button></li>`;
+}
+
+const funzioni = () => carta(dire('altreFunzioni'), [
+  { titolo: dire('movimenti'), icona: 'arrow-left-right', vai: '/budget?tab=budget' },
+  { titolo: dire('conti'), icona: 'landmark', vai: '/budget?tab=accounts' },
+  { titolo: dire('budgetMese'), icona: 'target', vai: '/budget?tab=plan' },
+  { titolo: dire('abbonamenti'), icona: 'repeat', vai: '/budget?tab=subscriptions' },
+  { titolo: dire('prestiti'), icona: 'hand-coins', vai: '/budget?tab=loans' },
+  { titolo: dire('resoconti'), icona: 'chart-pie', vai: '/budget?tab=reports' },
+  { titolo: dire('gruppi'), frase: dire('gruppiS'), icona: 'users', vai: PAGINA_GRUPPI },
+]);
+
+export async function render(container: HTMLElement, { user }: { user?: { id: number; role?: string } | null } = {}): Promise<void> {
+  const corpo = telaio(container, dire('finanze'));
+  corpo.classList.add('coppia-finanze');
+  const saldo = document.createElement('div');
+  const elenco = document.createElement('div');
+  const altre = document.createElement('div');
+  saldo.className = 'coppia-finanze__saldo';
+  elenco.className = 'coppia-finanze__elenco';
+  altre.className = 'coppia-finanze__altre';
+  altre.append(funzioni());
+  corpo.append(saldo, elenco, altre);
+  const io = { id: Number(user?.id), role: user?.role };
+  let opzioni: Opzioni = { valute: [], categorie: [] };
+  let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
+  let quante = PASSO;
+  let giro = 0;
+
+  function mostra(dati: Dati): void {
+    const contesto: Contesto = { dati, opzioni, io, ricarica };
+    const { gruppi, gruppo, membri } = dati;
+    const debiti = debitiMiei(dati.saldi, io.id);
+    const legge = isNavModuleReadOnly('budget');
+    draw(saldo, html`
+      ${gruppi.length > 1 ? html`<label class="form-field coppia-finanze__gruppo"><span class="form-label">${dire('gruppo')}</span>
+        <select class="form-input" @change=${(e: Event) => { scelto = Number((e.target as HTMLSelectElement).value); quante = PASSO; localStorage.setItem(GRUPPO_KEY, String(scelto)); void ricarica(); }}>
+          ${gruppi.map((g) => html`<option value="${g.id}" ?selected=${g.id === gruppo.id}>${g.name}</option>`)}</select></label>` : nothing}
+      ${dati.salvati ? html`<p class="coppia-avviso" role="status">${dire('nonAggiornati')}</p>` : nothing}
+      <section class="coppia-saldo" aria-label="${dire('saldo')}">
+        ${debiti.length ? debiti.map((d) => frase(d, io.id)) : html`<p class="coppia-saldo__voce coppia-saldo__voce--pari"><strong>${dire('pari')}</strong></p>`}
+        ${barra(dati)}
+      </section>
+      <div class="coppia-azioni">
+        ${legge ? html`<p class="coppia-nota">${dire('letturaS')}</p>` : html`<button type="button" class="btn btn--primary" @click=${() => apriSpesa(contesto)}><i data-lucide="plus" class="icon-md" aria-hidden="true"></i>${dire('registra')}</button>`}
+        ${debiti.length && !legge ? html`<button type="button" class="btn btn--secondary" @click=${() => apriSalda(contesto)}>${dire('salda')}</button>` : nothing}
+        ${dati.spese.length || dati.rimborsi.length ? html`<button type="button" class="btn btn--secondary" @click=${() => apriDettaglio(contesto)}>${dire('dettaglio')}</button>` : nothing}
+      </div>`);
+    const voci = cronologia(dati.spese, dati.rimborsi, dati.altre, giornoDi);
+    const due = membri.length === 2 ? [...membri].sort((x, y) => x.user_id - y.user_id) : [];
+    draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
+      ${voci.length ? html`<div class="coppia-gruppo__carta coppia-libro" ?data-due=${due.length === 2}>
+        ${due.length ? html`<div class="coppia-libro__testa" aria-hidden="true"><span></span>${due.map((m) => html`<span class="coppia-nome" data-tinta=${tinta(membri, m.user_id)}>${m.display_name}</span>`)}</div>` : nothing}
+        <ul>${voci.map((v) => voceMarkup(v, contesto))}</ul></div>
+        ${dati.altre ? html`<button type="button" class="btn btn--secondary coppia-mostra" @click=${() => { quante += PASSO; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`
+        : html`<p class="coppia-vuoto">${dire('nessunaSpesa')}</p>`}</section>`);
+  }
+
+  async function ricarica(): Promise<void> {
+    const mio = ++giro;
+    // A later call, or a page that is gone, takes the answer's place.
+    const vale = () => mio === giro && corpo.isConnected;
+    try {
+      const gruppi = await leggiGruppi();
+      const gruppo = gruppi.find((g) => g.id === scelto) ?? gruppi[0];
+      if (!gruppo) {
+        if (vale()) {
+          draw(elenco, nothing);
+          draw(saldo, html`<div class="coppia-vuoto"><p><strong>${dire('nessunGruppo')}</strong></p><p>${dire('nessunGruppoS')}</p>
+            <button type="button" class="btn btn--primary" @click=${() => navigate(PAGINA_GRUPPI)}>${dire('creaGruppo')}</button></div>`);
+        }
+        return;
+      }
+      const dati = await leggi(gruppi, gruppo, quante);
+      if (vale()) mostra(dati);
+    } catch (errore) {
+      if (!vale()) return;
+      draw(elenco, nothing);
+      draw(saldo, html`<div class="coppia-vuoto" role="alert"><p><strong>${dire('errore')}</strong></p><p>${errorSentence(errore)}</p>
+        <button type="button" class="btn btn--secondary" @click=${() => void ricarica()}>${dire('riprova')}</button></div>`);
+    }
+  }
+
+  // The other phone books too: coming back to the app shows the balance of now.
+  const torna = () => {
+    if (!corpo.isConnected) document.removeEventListener('visibilitychange', torna);
+    else if (document.visibilityState === 'visible') void ricarica();
+  };
+  document.addEventListener('visibilitychange', torna);
+
+  draw(saldo, html`<p class="coppia-vuoto" role="status">${dire('caricamento')}</p>`);
+  opzioni = await leggiOpzioni();
+  await ricarica();
+}

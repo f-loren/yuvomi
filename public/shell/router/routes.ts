@@ -3,6 +3,7 @@ import { HEALTH_ROUTES } from '/utils/health-tabs.ts';
 import { SCHEDULE_ROUTES } from '/utils/schedule-tabs.ts';
 import { shellState, routerState } from './state.ts';
 import type { ThirdPartyModule } from './state.ts';
+import { rotteNuove } from '/coppia/sezioni.ts'; // coppia
 import { vistaSemplice } from '/coppia/vista.ts'; // coppia
 
 /** One line of the route table. `module` names the theme colour and the style sheet. */
@@ -122,6 +123,7 @@ export function allRoutes(): ShellRoute[] {
     path, page: '/pages/settings/index.ts', requiresAuth: true, module: 'settings', titleKey: 'nav.settings',
   }));
   if (vistaSemplice()) settingsRoutes.push(ROTTA_ALTRO); // coppia
+  settingsRoutes.push(...rotteNuove()); // coppia
   return [...ROUTES, ...settingsRoutes, ...moduleRoutes];
 }
 

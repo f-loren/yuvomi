@@ -1,3 +1,5 @@
+import { FONDO } from '/coppia/tema.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import { moduleAccentToken } from '/utils/module-accent.ts';
 import { currentRoute } from './routes.ts';
 import type { ShellRoute } from './routes.ts';
@@ -104,6 +106,7 @@ export function updateThemeColorForRoute(route: Partial<ShellRoute> | null | und
     setThemeColor(route.thirdPartyModule.accent, route.thirdPartyModule.accent);
     return;
   }
+  if (vistaNuova()) return setThemeColor(...FONDO); // coppia
   setThemeColor('#F5F3ED', '#191816');
 }
 

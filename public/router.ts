@@ -13,6 +13,7 @@ import { showHelpModal } from '/shell/router/shortcuts.ts';
 import { renderAppShell } from '/shell/router/app-shell.ts';
 import { rebuildNavigation, updateNav, refreshCurrentRoute } from '/shell/router/nav-update.ts';
 import { createNavigate } from '/utils/router-navigate.ts';
+import { conDeviazioni } from '/coppia/sezioni.ts'; // coppia
 import { routerState, startHandoff, shellState, safeLocalStorage } from '/shell/router/state.ts';
 import { ROUTES, allRoutes, currentRoute } from '/shell/router/routes.ts';
 import type { ShellRoute } from '/shell/router/routes.ts';
@@ -60,7 +61,7 @@ import '/shell/router/global-events.ts';
 // registered here, before the first page (shell/router/ports.ts).
 registerRouterPorts({ rebuildNavigation, updateNav, refreshCurrentRoute, renderAppShell, endPage, renderError, showHelpModal, navItems, syncThirdPartyModules, confirmAndLogout, syncSidebarAccount, syncSidebarTools, refreshModuleCounts, buildMoreSheetBody, initSearch });
 
-const navigate = createNavigate(routerState, {
+const navigate = conDeviazioni(createNavigate(routerState, { // coppia: the wrapper
   ROUTES, allRoutes, unknownPathDetour, publicPathDetour, detourPaths, canAccessNavModule,
   location, history, window, document,
   hasLeaveGuard, mayLeave, whenHistorySettled, historyStepPending, consumeOverlayMarker, leaveModalRoute,
@@ -82,7 +83,7 @@ const navigate = createNavigate(routerState, {
   topLevelSection,
   syncWallMode, applyModuleAccentForRoute, updateThemeColorForRoute, updateBranding,
   focusMainContentAfterNavigation, showToast, t,
-});
+}));
 
 /* ES GIBT ZWEI ABGAENGE, UND SIE TEILEN SICH KEINEN CODE.
  *

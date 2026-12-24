@@ -264,25 +264,46 @@
                 </div>
               </section>
               <section class="settings-section">
-                <h2 class="settings-section__title">
-                  Simple view
+                <h2 class="settings-section__title" id="coppia-vista-titolo">
+                  Interface
                 </h2>
-                <div class="settings-card">
-                  <div class="form-switch">
-                    <label class="toggle-row toggle-row--switch">
-                      <span class="toggle-row__label">
+                <div aria-describedby="coppia-vista-hint" aria-labelledby="coppia-vista-titolo" class="coppia-scelte settings-card" role="radiogroup">
+                  <label class="coppia-scelta">
+                    <input :checked name="coppia-vista" type="radio" value>
+                    <span class="coppia-riga__testo">
+                      <span class="coppia-riga__titolo">
+                        Original
+                      </span>
+                      <span class="coppia-riga__frase">
+                        Standard Yuvomi interface
+                      </span>
+                    </span>
+                  </label>
+                  <label class="coppia-scelta">
+                    <input name="coppia-vista" type="radio" value="semplice">
+                    <span class="coppia-riga__testo">
+                      <span class="coppia-riga__titolo">
                         Simple view
                       </span>
-                      <span class="toggle">
-                        <input aria-describedby="coppia-vista-hint" id="coppia-vista" role="switch" type="checkbox">
-                        <span aria-hidden="true" class="toggle__track">
-                        </span>
+                      <span class="coppia-riga__frase">
+                        Five entries, finances in three tabs
                       </span>
-                    </label>
-                    <p class="form-hint form-switch__hint" id="coppia-vista-hint">
-                      Five entries at the bottom, money in three tabs, one place to discover the rest. Only on this device; the data stays the same.
-                    </p>
-                  </div>
+                    </span>
+                  </label>
+                  <label class="coppia-scelta">
+                    <input name="coppia-vista" type="radio" value="nuova">
+                    <span class="coppia-riga__testo">
+                      <span class="coppia-riga__titolo">
+                        New interface
+                      </span>
+                      <span class="coppia-riga__frase">
+                        Five sections, with the new Finances section
+                      </span>
+                    </span>
+                  </label>
+                  <p class="form-hint" id="coppia-vista-hint">
+                    The choice applies to this device only. The data stays the same.
+                  </p>
                 </div>
               </section>
             </div>
