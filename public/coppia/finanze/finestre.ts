@@ -208,11 +208,16 @@ export function apriSpesa(contesto: Contesto, spesa: Spesa | null = null): void 
       if (persone.some((id) => !membri.some((m) => m.user_id === id))) { avvisa(dire('exMembro')); return null; }
       // The fields are read: what is typed while the photo is on its way would be lost.
       const blocco = form.querySelector<HTMLElement>('.coppia-modulo__campi')!;
+      const attivo = document.activeElement as HTMLElement | null;
       blocco.inert = true;
       try {
-        const ids = await allegati.carica(campi.titolo);
+        const ids = await allegati.carica(campi.titolo, form);
+        if (ids === null) return null;
         return ids ? { ...corpo, attachment_document_ids: ids } : corpo;
-      } finally { blocco.inert = false; }
+      } finally {
+        blocco.inert = false;
+        if (document.activeElement === document.body) attivo?.focus();
+      }
     },
     invia: spesa ? cambiaSpesa(spesa.id) : creaSpesa(gruppo.id),
   });

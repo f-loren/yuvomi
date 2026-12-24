@@ -96,7 +96,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
   let quante = 1;
   let giro = 0;
-  let fisseAperte = false;
+  let fisseAperte: boolean | null = null;
 
   function scegli(id: number): void {
     scelto = id;
@@ -141,7 +141,10 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         : html`<p class="coppia-vuoto">${dire('nessunaSpesa')}</p>`}</section>`);
     if (!fuoco) return;
     const nuova = fuoco === 'mostra' ? elenco.querySelectorAll<HTMLElement>('.coppia-mov')[righe] : null;
-    (nuova ?? corpo.querySelector<HTMLElement>(`[data-fuoco="${fuoco}"]`))?.focus({ preventScroll: !nuova });
+    // The entry may be gone, deleted: then the control above its list.
+    const stesso = corpo.querySelector<HTMLElement>(`[data-fuoco="${fuoco}"]`)
+      ?? corpo.querySelector<HTMLElement>(`[data-fuoco="${/^f\d/.test(fuoco) ? 'fisse' : 'registra'}"]`);
+    (nuova ?? stesso)?.focus({ preventScroll: !nuova });
   }
 
   async function ricarica(): Promise<void> {

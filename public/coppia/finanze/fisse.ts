@@ -41,15 +41,15 @@ function valori(f: Fissa, membri: Membro[]): string {
   }).join(', ');
 }
 
-/** The closed fold says how many are active and the next date; it opens by itself on the first fault. */
-export function fisseMarkup(contesto: Contesto, aperta: boolean, segna: (aperta: boolean) => void): Markup {
+/** The closed fold says how many are active and the next date; it opens by itself on a fault, until it is closed by hand. */
+export function fisseMarkup(contesto: Contesto, aperta: boolean | null, segna: (aperta: boolean) => void): Markup {
   const { fisse, membri } = contesto.dati;
   const attive = (fisse ?? []).filter((f) => !f.paused_at);
   const prossima = attive.map((f) => f.next_run_date).sort()[0];
   const guasta = (fisse ?? []).some(guasto);
   const stato = !fisse ? dire('errore') : !fisse.length ? dire('nessunaFissa')
     : [guasta ? dire('daVerificare') : '', dire('attive', { n: String(attive.length) }), prossima ? dire('prossima', { data: dateText(prossima) }) : ''].filter(Boolean).join(', ');
-  return html`<details class="coppia-gruppo__carta coppia-fisse" ?open=${aperta || guasta} @toggle=${(e: Event) => segna((e.target as HTMLDetailsElement).open)}>
+  return html`<details class="coppia-gruppo__carta coppia-fisse" ?open=${aperta ?? guasta} @toggle=${(e: Event) => segna((e.target as HTMLDetailsElement).open)}>
     <summary data-fuoco="fisse"><span><b>${dire('fisse')}</b><small ?data-guasto=${guasta}>${stato}</small></span></summary>
     ${fisse?.length ? html`<ul>${fisse.map((f) => html`<li><button type="button" class="coppia-mov" data-fuoco="f${f.id}" @click=${() => apriVoceFissa(contesto, f)}>
       <span class="coppia-mov__cosa"><b>${f.title}</b><small>${f.paused_at ? dire('sospesa') : `${dire(f.frequency)}, ${quando(f)}`}</small>
@@ -63,7 +63,7 @@ export function fisseMarkup(contesto: Contesto, aperta: boolean, segna: (aperta:
 /** How many dates before today a series from `data` has; the server counts with the same file. */
 const arretrate = (data: string, frequenza: string) => nextRunNotBefore(data, frequenza, todayKey(), Number(data.slice(8, 10))).skipped;
 
-const sceltaArretrati = (n: number): Markup => pillole('missed', dire('arretrati', { n: String(n) }), [['skip', dire('nonRegistrare')], ['book', dire('registraTutte')]], 'skip');
+const sceltaArretrati = (n: number, scelta = 'skip'): Markup => pillole('missed', dire('arretrati', { n: String(n) }), [['skip', dire('nonRegistrare')], ['book', dire('registraTutte')]], scelta);
 
 function apriFissa(contesto: Contesto, fissa: Fissa | null = null): void {
   if (isNavModuleReadOnly('budget')) return;
@@ -72,7 +72,22 @@ function apriFissa(contesto: Contesto, fissa: Fissa | null = null): void {
   const scelta = sceltaDi(spesa, gruppo, membri);
   // A paused series asks about its past dates when it is resumed.
   const passate = (campi: { date: string; frequency: string }) => (fissa && (fissa.paused_at || campi.date === fissa.next_run_date) ? 0 : arretrate(campi.date, campi.frequency));
-  const lettura = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as { date: string; frequency: Frequenza; missed: string };
+  const lettura = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as { date: string; frequency: Frequenza; missed?: string };
+  let contate = 0;
+  let risposta: string | undefined;
+  /** Draws the question when the number changes; an answer already given stays. */
+  const chiedi = (form: HTMLFormElement): number => {
+    const posto = form.querySelector<HTMLElement>('.coppia-arretrati')!;
+    const campi = lettura(form);
+    const n = passate(campi);
+    risposta = campi.missed ?? risposta;
+    if (n !== contate) {
+      contate = n;
+      posto.hidden = !n;
+      draw(posto, n ? sceltaArretrati(n, risposta) : nothing);
+    }
+    return n;
+  };
   apriModulo({
     titolo: dire(fissa ? 'modificaFissa' : 'nuovaFissa'),
     conferma: dire('salva'),
@@ -86,23 +101,27 @@ function apriFissa(contesto: Contesto, fissa: Fissa | null = null): void {
         <p class="form-hint">${dire('scadenzaS')}</p>`,
     }),
     pronto(form) {
-      const posto = form.querySelector<HTMLElement>('.coppia-arretrati')!;
       form.addEventListener('change', (e) => {
-        if (!['date', 'frequency'].includes((e.target as HTMLElement).getAttribute('name') ?? '')) return;
-        const n = passate(lettura(form));
-        posto.hidden = !n;
-        draw(posto, n ? sceltaArretrati(n) : nothing);
+        if (['date', 'frequency'].includes((e.target as HTMLElement).getAttribute('name') ?? '')) chiedi(form);
       });
     },
     corpo(form, avvisa) {
       const campi = leggiVoce(form, spesa);
       if (!campi) return null;
-      const { date, frequency, missed } = lettura(form);
+      const { frequency, missed } = lettura(form);
       const corpo = corpoFissa(campi, frequency, gruppo, membri, fissa);
       if (!corpo) { avvisa(dire('esatti')); return null; }
       const chi = [campi.pagatore, ...(corpo.participants ?? fissa?.participants ?? []) as number[]];
       if (chi.some((id) => !membri.some((m) => m.user_id === id))) { avvisa(dire('exMembro')); return null; }
-      return passate({ date, frequency }) ? { ...corpo, missed: missed ?? 'skip' } : corpo;
+      const n = chiedi(form);
+      if (!n) return corpo;
+      // Midnight passed with the dialog open: the date is of yesterday and nobody has been asked.
+      if (!missed) {
+        avvisa(dire('arretrati', { n: String(n) }));
+        form.querySelector<HTMLElement>('[name="missed"]')?.focus();
+        return null;
+      }
+      return { ...corpo, missed };
     },
     rifiuto: (errore) => {
       const { reason, last_booked } = (errore as { data?: { reason?: string; last_booked?: string } }).data ?? {};
@@ -119,25 +138,39 @@ const cambiaStato = (contesto: Contesto, fissa: Fissa) => async (corpo: unknown,
   return Boolean(ora.paused_at) === Boolean(fissa.paused_at) ? sospendi(fissa.id)(corpo, chiave) : { data: ora };
 };
 
+/** The series with a request on its way: a second tap would turn the state back. */
+const inCorso = new Set<number>();
+
 async function sospendiRiprendi(contesto: Contesto, fissa: Fissa): Promise<void> {
+  if (inCorso.has(fissa.id)) return;
+  inCorso.add(fissa.id);
+  try {
+    await girare(contesto, fissa);
+  } catch (errore) {
+    showToast(errorSentence(errore), 'danger');
+    await contesto.ricarica();
+  } finally {
+    inCorso.delete(fissa.id);
+  }
+}
+
+async function girare(contesto: Contesto, fissa: Fissa): Promise<void> {
   const { ricarica } = contesto;
   const invia = cambiaStato(contesto, fissa);
   const fatto = dire(fissa.paused_at ? 'ripresaOk' : 'sospesaOk');
-  if (fissa.paused_at && fissa.missed_count) {
+  // How many dates have passed is a matter of today, not of when the page was loaded.
+  const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : null;
+  if (ora?.paused_at && ora.missed_count) {
     apriModulo({
       titolo: dire('riprendiT'), conferma: dire('riprendi'), fatto, ricarica, invia,
-      campi: html`<p class="coppia-modulo__frase">${fissa.title}</p>${sceltaArretrati(fissa.missed_count)}
-        <p class="form-hint">${dire('riprendiS', { data: dateText(fissa.resume_date, { year: true }) })}</p>`,
+      campi: html`<p class="coppia-modulo__frase">${fissa.title}</p>${sceltaArretrati(ora.missed_count)}
+        <p class="form-hint">${dire('riprendiS', { data: dateText(ora.resume_date, { year: true }) })}</p>`,
       corpo: (form) => ({ missed: new FormData(form).get('missed') }),
     });
     return;
   }
-  try {
-    await invia({}, randomIdempotencyKey());
-    showToast(fatto, 'success');
-  } catch (errore) {
-    showToast(errorSentence(errore), 'danger');
-  }
+  await invia({}, randomIdempotencyKey());
+  showToast(fatto, 'success');
   await ricarica();
 }
 
