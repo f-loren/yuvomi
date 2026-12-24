@@ -141,25 +141,30 @@ const cambiaStato = (contesto: Contesto, fissa: Fissa) => async (corpo: unknown,
 /** The series with a request on its way: a second tap would turn the state back. */
 const inCorso = new Set<number>();
 
-async function sospendiRiprendi(contesto: Contesto, fissa: Fissa): Promise<void> {
-  if (inCorso.has(fissa.id)) return;
+async function sospendiRiprendi(contesto: Contesto, fissa: Fissa, bottone: HTMLElement): Promise<void> {
+  if (inCorso.has(fissa.id)) { await closeDetailView({ force: true }); return; }
   inCorso.add(fissa.id);
   try {
-    await girare(contesto, fissa);
+    // How many dates have passed is a matter of today, not of when the page was loaded. Read with the
+    // entry still open: a dialog arriving late would close the one opened meanwhile.
+    bottone.setAttribute('aria-busy', 'true');
+    const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : undefined;
+    if (!bottone.isConnected) return;
+    await closeDetailView({ force: true });
+    await girare(contesto, fissa, ora);
   } catch (errore) {
     showToast(errorSentence(errore), 'danger');
     await contesto.ricarica();
   } finally {
+    bottone.removeAttribute('aria-busy');
     inCorso.delete(fissa.id);
   }
 }
 
-async function girare(contesto: Contesto, fissa: Fissa): Promise<void> {
+async function girare(contesto: Contesto, fissa: Fissa, ora: Fissa | undefined): Promise<void> {
   const { ricarica } = contesto;
   const invia = cambiaStato(contesto, fissa);
   const fatto = dire(fissa.paused_at ? 'ripresaOk' : 'sospesaOk');
-  // How many dates have passed is a matter of today, not of when the page was loaded.
-  const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : null;
   if (ora?.paused_at && ora.missed_count) {
     apriModulo({
       titolo: dire('riprendiT'), conferma: dire('riprendi'), fatto, ricarica, invia,
@@ -196,7 +201,7 @@ function apriVoceFissa(contesto: Contesto, fissa: Fissa): void {
         domanda: dire('eliminaF', { nome: fissa.title }), detail: dire('eliminaFS'), bottone: dire('elimina'), danger: true,
         invia: () => togliFissa(fissa.id), giaFatto: (e) => e.status === 404, fatto: dire('eliminaFOk'), ricarica,
       })) },
-      { id: 'coppia-stato', label: dire(fissa.paused_at ? 'riprendi' : 'sospendi'), icon: fissa.paused_at ? 'play' : 'pause', variant: 'secondary', onClick: dopo(() => sospendiRiprendi(contesto, fissa)) },
+      { id: 'coppia-stato', label: dire(fissa.paused_at ? 'riprendi' : 'sospendi'), icon: fissa.paused_at ? 'play' : 'pause', variant: 'secondary', onClick: ({ button }) => sospendiRiprendi(contesto, fissa, button) },
       { id: 'coppia-modifica', label: dire('modifica'), variant: 'primary', onClick: dopo(() => apriFissa(contesto, fissa)) },
     ] : [],
   });
