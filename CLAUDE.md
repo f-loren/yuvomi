@@ -1,0 +1,41 @@
+# Fork di Yuvomi: come si lavora qui
+
+Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene la «Vista semplice», una vista più corta per l'uso in due, dietro un interruttore spento di partenza. Con il proprietario si parla in italiano; codice, commit e testi per l'autore sono in inglese.
+
+**Questo repository è pubblico**: niente nomi, dati, indirizzi o dettagli del server su cui gira l'app. Quelli stanno nei file del progetto Claude.
+
+## Progetto
+- Skill: secondo la carta (plugin carta-skill) · Stato, decisioni e consegna: `coppia/STATO.md`
+- Sessioni: chiudere verso 200k con consegna; dopo un'ora di pausa, sopra 150k sessione nuova
+- Stack: web, JS/TS senza framework, Vite, lit-html, Node 24 · Uso: telefono (Android e iPhone) e computer
+- Avvio: `npm ci && npm run build && bash coppia/prova/avvia.sh` · Controllo della vista: `node coppia/prova/controllo.cjs 3180` (vuole Playwright) · Test veloce: `npm run test:coppia`
+
+## Rami
+- `vista-semplice`: il ramo del fork. Qui stanno la vista, questo file e `coppia/`. Le sessioni partono da qui.
+- `main`: copia del main dell'autore, senza commit nostri.
+- Una correzione per l'autore nasce da `main` dell'autore aggiornato, mai da `vista-semplice`: un ramo, un difetto, un test. Questo file e `coppia/` non devono mai finire in una PR.
+
+## Regole del fork
+- Interruttore spento: l'app resta quella dell'autore, e i suoi test passano senza cambiarli.
+- Il codice nostro sta in `public/coppia/` e `public/pages/altro/index.ts`. Nei file dell'autore solo agganci di poche righe, con il commento «coppia» (`grep -rn coppia public`).
+- Mai toccare server, database, dipendenze, `budget/tabs.ts`, `settings/registry.ts` o gli indirizzi `?tab=`.
+- Il CSS nostro sta in `@layer extensions`, sotto `html[data-vista="semplice"]` o con classi `.coppia-*`. Le parole stanno in `public/coppia/vista.ts`, in italiano, russo e inglese.
+- Le pagine non importano il router in modo statico: si usa `import()`.
+- Una suite nuova va in `package.json`, `docs/test-suites.md` e `test/text-reader-inventory.json`. Alcune prove leggono il testo dei file: `kitchenGroup: true` in `nav-items.ts` resta scritto così.
+- Nei testi trattini semplici, mai quelli lunghi (regola dell'autore). Commit in stile Conventional Commits.
+
+## Verso l'autore
+- Le migliorie utili a tutti si propongono prima a lui; il resto rimane qui.
+- Niente parte senza il sì del proprietario. Le PR si aprono a mano da un link già compilato, e anche le risposte su GitHub restano al proprietario.
+- Leggere `CONTRIBUTING.md`: issue prima dei lavori non banali, e una riga che dica che il testo o il codice è scritto con Claude Code.
+
+## Prove
+- `npm run test-parallel -- --jobs 3`: tutta la catena, circa 25 minuti. Conta l'elenco «Rot» alla fine, non il codice d'uscita. `test:system-diagnostics` è rosso se il nome della macchina è troppo corto.
+- Le prove nel browser (`test:document-guards` e le altre `*-browser`) usano un'altra compilazione, `npm run build:browser-tests`: mai insieme a quelle che usano `npm run build`. Dopo, rifare `npm run build`.
+- Se una prova è rossa, rifarla da sola e poi sul codice pulito dell'autore prima di cercare il difetto da noi.
+- Pagina delle impostazioni cambiata di proposito: `UPDATE_GOLDEN=1 PAGE_GOLDEN_PAGES=settings-personal-device node --test test/test-page-golden.js`, dopo `build:browser-tests`. Se il browser scrive `flow-start` o `flow-end` nei `.styles`, rimettere `flex-start` e `flex-end`.
+
+## Installare
+- Prima una copia dei dati, sempre: una versione più vecchia non riapre un database aggiornato.
+- Ogni immagine Docker ha un nome nuovo, così si può tornare indietro.
+- I comandi con sudo li lancia il proprietario.
