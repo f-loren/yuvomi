@@ -92,6 +92,13 @@ test('one interface: every page is marked before the first paint, whatever a pho
   assert.doesNotMatch(avvio, /yuvomi-vista/);
 });
 
+test('the installed app: the author\'s manifest with dark system bars, linked from the page', () => {
+  const autore = JSON.parse(file('manifest.json'));
+  assert.deepEqual(JSON.parse(file('coppia/manifest.webmanifest')),
+    { ...autore, theme_color: FONDO[1], background_color: FONDO[1] });
+  assert.match(file('index.html'), /rel="manifest" href="\/coppia\/manifest\.webmanifest"/);
+});
+
 test('a new entry still means the ledger', () => {
   assert.equal(vista.rottaNuova('/budget'), '/budget', 'unmarked: the author\'s');
   accendi(true);
