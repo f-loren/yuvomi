@@ -150,6 +150,6 @@
   var metas = document.querySelectorAll('meta[name="theme-color"]');
   for (var i = 0; i < metas.length; i++) {
     var scuro = scelto ? scelto === 'dark' : i === 1;
-    metas[i].setAttribute('content', scuro ? '#0F1613' : '#EFF3F0');
+    metas[i].setAttribute('content', scuro ? '#161617' : '#F7F5F0');
   }
 })();

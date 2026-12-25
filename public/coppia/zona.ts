@@ -19,14 +19,14 @@ import type { Sezione } from './sezioni.ts';
 /** The frame every page of the new interface stands in. */
 export function telaio(container: HTMLElement, titolo: string, { mode, corpo = nothing }: { mode: 'reading'; corpo?: unknown }): HTMLElement {
   draw(container, html`
-    <div class="app-page app-page--${mode} page-measure--narrow coppia-altro coppia-nuova" data-composition="${mode}">
+    <div class="app-page app-page--${mode} page-measure--narrow coppia-altro coppia-nuova pz" data-composition="${mode}">
       <div class="page-toolbar page-toolbar--narrow"><h1 class="page-toolbar__title">${titolo}</h1></div>
       <div class="coppia-altro__corpo">${corpo}</div>
     </div>`);
   return container.querySelector<HTMLElement>('.coppia-altro__corpo')!;
 }
 
-export const cerca = () => html`<button type="button" class="coppia-cerca" @click=${() => openSearch()}>
+export const cerca = () => html`<button type="button" class="coppia-cerca inp" @click=${() => openSearch()}>
   <i data-lucide="search" aria-hidden="true"></i><span>${dire('cerca')}</span></button>`;
 
 export function righeFunzioni(sezione: Sezione): Riga[] {

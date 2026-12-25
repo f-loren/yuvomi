@@ -6,6 +6,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 
 const PUBLIC = new URL('../public/', import.meta.url);
@@ -119,6 +120,19 @@ for (const [nome, radice] of [['coppia.css', 'html\\[data-vista(="semplice")?\\]
     }
   });
 }
+
+test('new interface: the pieces of PindotUI are generated from the untouched copy and stay on our pages', async () => {
+  const { pagine } = await import('../coppia/pindot-pagine.mjs');
+  const css = file('coppia/pindot-pagine.css');
+  assert.equal(css, pagine(), 'run node coppia/pindot-pagine.mjs after a new copy');
+  const nomi = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{(?:[^{}]+\{[^{}]*\})+\s*\}/g, '');
+  for (const [, testa] of nomi.matchAll(/(?:^|[{}])\s*([^{}@;]+)\{/g)) assert.match(testa.trim(), /^html\[data-vista="nuova"\]/, testa.trim());
+  // A hand change in the copy would be lost at the next one.
+  for (const riga of file('coppia/pindot/IMPRONTE').trim().split('\n')) {
+    const [impronta, nome] = riga.split('  ');
+    assert.equal(createHash('sha256').update(readFileSync(new URL(`../public/coppia/pindot/${nome}`, import.meta.url))).digest('hex'), impronta, nome);
+  }
+});
 
 test('new interface: the author\'s tabs and kitchen, and a new entry still means the ledger', () => {
   accendi('nuova');

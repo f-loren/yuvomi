@@ -28,7 +28,7 @@
     "tools/**/*.{js,mjs}",
     "test/**/*.{js,mjs}"
   ],
-  "ignore": ["public/vendor/**", "test/fixtures/lint/**"],
+  "ignore": ["public/vendor/**", "public/coppia/pindot/**", "test/fixtures/lint/**"],
   "ignoreDependencies": ["oxlint", "dependency-cruiser", "@swc/core", "knip"],
   "ignoreBinaries": ["jq"]
 }
