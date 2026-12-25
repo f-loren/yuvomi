@@ -381,6 +381,14 @@ html[data-vista="nuova"] .nav-bottom__items {
   box-shadow: var(--ombra-alta);
 }
 
+/* One flat shape marks the current place: the author's inner sheen read as a second button on it.
+   With more contrast asked for, the author's ring stays. */
+@media (prefers-contrast: no-preference) {
+  html[data-vista="nuova"] .nav-bottom__indicator::before {
+    content: none;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static):hover,
   html[data-vista="nuova"] .pz .btn.pri:hover {
