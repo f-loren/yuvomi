@@ -405,7 +405,7 @@ html[data-vista="nuova"] .nav-bottom__items {
 /* The author's row lists are a column with a gap; ours are PindotUI cards. */
 html[data-vista="nuova"] .coppia-nuova .page-toolbar {
   border: 0;
-  background: none;
+  background: var(--color-bg); /* it stays on top while the rows scroll under it */
 }
 
 html[data-vista="nuova"] .coppia-cerca.inp {
