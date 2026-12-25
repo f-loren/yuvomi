@@ -14,7 +14,6 @@ import { categoryDot, categoryLabel, isArchivedView, money, readOnly } from '../
 import { EXPENSE_PAGE, expensesKeyOf, expensesPath, nextExpenseCursor } from '../data.ts';
 import { openExpenseReadView } from '../dialogs/expense.ts';
 import type { SplitExpense } from '../types.ts';
-import { puntoPersona } from '/coppia/punto.ts'; // coppia
 
 /**
  * "Mehr laden" unter den Ausgaben (#2108), dasselbe Verhalten wie im Verlauf:
@@ -92,7 +91,7 @@ export function renderExpenses(asList = false): Markup {
       : nothing;
     const categoryMeta = expense.budget_category ? ` · ${categoryLabel(expense.budget_category)}` : '';
     const body = html`
-      ${puntoPersona(expense, state.groupMembers) ?? html`${categoryDot(expense.budget_category)}`}
+      ${categoryDot(expense.budget_category)}
       <div class="split-expense__body">
         <strong>${expense.title}</strong>
         <span>${t('splitExpenses.paidBy')}: ${expense.payer_name || ''} · ${dateText(expense.expense_date)}${categoryMeta}${receiptMark}</span>

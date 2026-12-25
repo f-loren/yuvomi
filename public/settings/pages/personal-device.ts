@@ -4,7 +4,6 @@ import { draw } from '/utils/lit-draw.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { getPwaInstallState, onPwaInstallStateChanged, promptPwaInstall } from '/utils/pwa-install.ts';
 import type { SettingsRenderParams } from '/settings/registry.ts';
-import { interruttore } from '/coppia/interruttore.ts'; // coppia
 
 function renderPage(container: HTMLElement) {
   draw(container, html`
@@ -141,7 +140,6 @@ export async function render(container: HTMLElement, { user }: SettingsRenderPar
   void user;
   try {
     renderPage(container);
-    container.append(interruttore()); // coppia
     bindPwaInstall(container);
   } catch (error) {
     container.replaceChildren();

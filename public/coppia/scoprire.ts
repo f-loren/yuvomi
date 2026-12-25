@@ -1,7 +1,7 @@
 /**
  * Module: switching a space on (coppia)
- * Purpose: One small dialog that says what a space is for and turns it on, from Altro and from
- *          the hints. What is hidden is a personal choice; what is off for the household only an
+ * Purpose: Which spaces are off, and one small dialog that says what a space is for and turns it
+ *          on, from Profilo. What is hidden is a personal choice; what is off for the household only an
  *          admin can turn on, exactly as in Settings (Navigation, Active modules).
  * Dependencies: modal.js, preferences-cache.ts, router state.
  */
@@ -10,19 +10,47 @@ import { closeModal, confirmModal, openModal } from '/components/modal.js';
 import { getPreferences, resetPreferencesCache, savePreferences } from '/settings/preferences-cache.ts';
 import { setDisabledModules, setHiddenModules } from '/shell/modules.ts';
 import { navigate } from '/shell/navigation.ts';
-import { routerState } from '/shell/router/state.ts';
+import { navCatalog } from '/shell/router/nav-items.ts';
+import { routerState, shellState } from '/shell/router/state.ts';
+import type { NavItem } from '/shell/router/state.ts';
+import { canAccessNavModule } from '/permissions.ts';
+import { MODULE_ICON } from '/nav-icons.ts';
+import { t } from '/i18n.js';
 import { elementsOf } from '/utils/lit-draw.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from './parole.ts';
 import type { Voce } from './parole.ts';
-import { parola, vistaNuova } from './vista.ts';
-import type { Parola } from './vista.ts';
-import type { DaScoprire } from './barra.ts';
 
-/** The words of the view that is on; both have these keys. */
-const detto = (chiave: Parola & Voce, valori?: Record<string, string>) => (vistaNuova() ? dire : parola)(chiave, valori);
+const CUCINA = ['meals', 'recipes', 'pantry'];
+/** What works with calendar, lists and money comes first. */
+const VICINI = ['tasks', 'notes', 'kitchen', 'birthdays', 'documents'];
 
-export const frase = (x: DaScoprire) => detto((x.voce.navId ?? x.voce.module) as Parola & Voce);
+export interface DaScoprire { voce: NavItem; moduli: string[]; vicino: boolean }
+
+/** What this person could use and does not: hidden for themselves, or off for the household. */
+export function daScoprire(items: NavItem[]): DaScoprire[] {
+  const spento = (mod: string) => routerState._disabledModules.has(mod) || shellState._hiddenModules.has(mod);
+  const catalogo = navCatalog().filter((item) => item.module !== 'settings' && item.module !== 'dashboard'
+    && !item.module.startsWith('third-party-') && canAccessNavModule(item.module));
+  const out: DaScoprire[] = catalogo
+    .filter((item) => !item.kitchenGroup && spento(item.module))
+    .map((voce) => ({ voce, moduli: [voce.module], vicino: VICINI.includes(voce.module) }));
+  // The kitchen is offered only while all three parts are off; single parts: Settings, Active modules.
+  if (!items.some((item) => CUCINA.includes(item.module))) {
+    const parti = catalogo.filter((item) => CUCINA.includes(item.module));
+    if (parti.length) {
+      out.push({
+        voce: { ...parti[0], navId: 'kitchen', label: t('nav.kitchen'), icon: MODULE_ICON.kitchen },
+        moduli: parti.map((item) => item.module),
+        vicino: true,
+      });
+    }
+  }
+  const posto = ({ voce }: DaScoprire) => (VICINI.indexOf(voce.navId ?? voce.module) + 1) || VICINI.length + 1;
+  return out.sort((a, b) => posto(a) - posto(b));
+}
+
+export const frase = (x: DaScoprire) => dire((x.voce.navId ?? x.voce.module) as Voce);
 
 /** Fresh from the server: the other one may have changed the list in the meantime. */
 function fresche() {
@@ -47,7 +75,7 @@ export async function offri(x: DaScoprire): Promise<void> {
   const nome = x.voce.label;
   const usalo = async (mod: string) => {
     await navigate(`/${mod}`);
-    showToast(detto('fatto', { nome }), 'success');
+    showToast(dire('fatto', { nome }), 'success');
   };
   let acceso: string | undefined;
   const qui = location.pathname;
@@ -70,15 +98,15 @@ export async function offri(x: DaScoprire): Promise<void> {
       content: '',
       onSave(panel: HTMLElement) {
         panel.querySelector('.modal-panel__body')?.replaceChildren(...elementsOf(html`<p class="modal-confirm__detail">${frase(x)}.</p>
-          <p class="modal-confirm__detail">${detto('chiedi')}</p>
-          <div class="modal-panel__footer"><button type="button" class="btn btn--primary" @click=${() => closeModal({ force: true })}>${detto('capito')}</button></div>`));
+          <p class="modal-confirm__detail">${dire('chiedi')}</p>
+          <div class="modal-panel__footer"><button type="button" class="btn btn--primary" @click=${() => closeModal({ force: true })}>${dire('capito')}</button></div>`));
       },
     });
     return;
   }
   const usa = await confirmModal(nome, {
     detail: `${frase(x)}.`,
-    confirmLabel: detto('usa', { nome }),
+    confirmLabel: dire('usa', { nome }),
     onConfirm: () => accendi(moduli, admin),
   });
   if (usa) await usalo(moduli[0]);

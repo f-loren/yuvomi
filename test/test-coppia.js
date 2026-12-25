@@ -1,11 +1,13 @@
 /**
- * Tests: the simple view of the fork (public/coppia/).
- * With the switch off the author's lists come back untouched; on, the few rules that are ours.
+ * Tests: the interface of the fork (public/coppia/).
+ * theme-init.js always marks the page; without the mark, as in the author's Node tests, the hooks
+ * answer as the author wrote them.
  * The real modules, not the stubs of test-browser-loader.mjs: the navigation is what is tested.
  */
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 
 const PUBLIC = new URL('../public/', import.meta.url);
@@ -26,104 +28,73 @@ g.window = Object.assign(g.window ?? {}, { yuvomi: null, addEventListener() {}, 
 g.document = { documentElement: { dataset: {}, lang: 'it' }, createElement: el, createTreeWalker: () => ({}), createComment: el, importNode: (/** @type {unknown} */ n) => n, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
 const vista = await import('../public/coppia/vista.ts');
-const barra = await import('../public/coppia/barra.ts');
 const sezioni = await import('../public/coppia/sezioni.ts');
+const { daScoprire } = await import('../public/coppia/scoprire.ts');
 const { FONDO } = await import('../public/coppia/tema.ts');
 const conto = await import('../public/coppia/finanze/conto.ts');
 const { buildSplits } = await import('../server/services/split-expenses.js');
 const { tentativo } = await import('../public/coppia/finanze/tentativo.ts');
-const { schedeSoldi } = await import('../public/coppia/soldi.ts');
-const { puntoPersona } = await import('../public/coppia/punto.ts');
-const { isKitchenRoute, getLastKitchenRoute } = await import('../public/utils/kitchen-tabs.ts');
 const { navCatalog } = await import('../public/shell/router/nav-items.ts');
 const { routerState, shellState } = await import('../public/shell/router/state.ts');
 
-const accendi = (/** @type {boolean | 'nuova'} */ on) => { if (on) document.documentElement.dataset.vista = on === 'nuova' ? 'nuova' : 'semplice'; else delete document.documentElement.dataset.vista; };
+const accendi = (/** @type {boolean} */ on) => { if (on) document.documentElement.dataset.vista = 'nuova'; else delete document.documentElement.dataset.vista; };
 const file = (/** @type {string} */ nome) => readFileSync(new URL(nome, PUBLIC), 'utf8');
 const voce = (/** @type {string} */ module, extra = {}) => ({ path: module === 'dashboard' ? '/' : `/${module}`, label: module, icon: module, module, ...extra });
 const nomi = (/** @type {{ navId?: string, module: string }[]} */ items) => items.map((x) => x.navId ?? x.module);
-const TAB = [['budget', 'B'], ['accounts', 'A'], ['plan', 'P'], ['subscriptions', 'S'], ['loans', 'L'], ['reports', 'R'], ['split-expenses', 'T']];
 
 beforeEach(() => { accendi(false); routerState._disabledModules = new Set(); shellState._hiddenModules = new Set(); });
 
-for (const nome of ['vista.ts', 'parole.ts']) {
-  test(`every language has the same words and the same placeholders: ${nome}`, () => {
-    const testo = file(`coppia/${nome}`);
-    const lingue = ['it', 'ru', 'en'].map((l) => testo.split(`\n  ${l}: {`)[1].split('\n  },')[0].replace(/\\'/g, ''));
-    const parole = lingue.map((l) => [...l.matchAll(/(\w+): '([^']*)'/g)].map(([, k, v]) => `${k}${(v.match(/\{\w+\}/g) ?? []).sort().join('')}`));
-    assert.ok(parole[0].length > 60);
-    assert.deepEqual(parole[1], parole[0]);
-    assert.deepEqual(parole[2], parole[0]);
-    assert.doesNotMatch(lingue.join(''), /[\u2013\u2014]/, 'plain hyphens only');
-  });
-}
-
-test('off: tabs, first tab, payer dot and kitchen are the author\'s', () => {
-  assert.equal(schedeSoldi(TAB), TAB);
-  assert.equal(vista.primaScheda(), 'budget');
-  assert.equal(vista.rottaNuova('/budget'), '/budget');
-  assert.equal(puntoPersona({ payer_id: 1 }, [{ user_id: 1, avatar_color: '#112233' }]), null);
-  assert.equal(isKitchenRoute('/shopping'), true);
-});
-
-test('on: three tabs show, the other four stay in the page but hidden', () => {
-  accendi(true);
-  const out = schedeSoldi(TAB);
-  assert.deepEqual(out.filter((x) => !x[2]).map(([id]) => id), ['split-expenses', 'budget', 'reports']);
-  assert.deepEqual(out.filter((x) => x[2]).map(([id]) => id), ['accounts', 'plan', 'subscriptions', 'loans']);
-  assert.equal(vista.primaScheda(), 'split-expenses');
-  assert.equal(vista.rottaNuova('/budget'), '/budget?tab=budget', 'a new entry of the search is one of the ledger');
-  const ospite = [['split-expenses', 'T']];
-  assert.equal(schedeSoldi(ospite), ospite, 'a guest has one tab and keeps it');
-});
-
-test('on: shopping belongs to the lists, not to the kitchen', () => {
-  accendi(true);
-  assert.equal(isKitchenRoute('/shopping'), false);
-  assert.equal(isKitchenRoute('/pantry'), true);
-  sessionStorage.setItem('yuvomi-kitchen-tab', '/shopping');
-  assert.notEqual(getLastKitchenRoute(), '/shopping');
-});
-
-test('the bar: one entry for all lists, and what is off leaves no hole', () => {
-  const tutte = ['dashboard', 'calendar', 'tasks', 'budget', 'shopping', 'notes', 'contacts', 'settings'].map((m) => voce(m));
-  assert.deepEqual(nomi(barra.vociBarra(tutte)), ['dashboard', 'calendar', 'liste', 'budget']);
-  assert.deepEqual(barra.vociListe(tutte).map((x) => x.path), ['/shopping', '/tasks', '/notes']);
-  const liste = barra.vociBarra(tutte)[2];
-  assert.deepEqual([liste.path, liste.navHref], ['/liste', '/shopping'], 'counts are painted by path: the entry carries none');
-  const una = barra.vociBarra([voce('dashboard'), voce('shopping')]);
-  assert.deepEqual(una.map((x) => x.label).slice(1), ['shopping'], 'a single list carries its own name');
-  assert.deepEqual(nomi(barra.vociBarra([voce('dashboard'), voce('contacts')])), ['dashboard']);
-});
-
-test('your spaces: what is on and not in the bar, the kitchen once', () => {
-  const items = [voce('dashboard'), voce('contacts'), voce('meals', { kitchenGroup: true }), voce('recipes', { kitchenGroup: true }), voce('settings')];
-  assert.deepEqual(nomi(barra.vociSpazi(items)), ['contacts', 'kitchen']);
+test('every language has the same words and the same placeholders', () => {
+  const testo = file('coppia/parole.ts');
+  const lingue = ['it', 'ru', 'en'].map((l) => testo.split(`\n  ${l}: {`)[1].split('\n  },')[0].replace(/\\'/g, ''));
+  const parole = lingue.map((l) => [...l.matchAll(/(\w+): '([^']*)'/g)].map(([, k, v]) => `${k}${(v.match(/\{\w+\}/g) ?? []).sort().join('')}`));
+  assert.ok(parole[0].length > 60);
+  assert.deepEqual(parole[1], parole[0]);
+  assert.deepEqual(parole[2], parole[0]);
+  assert.doesNotMatch(lingue.join(''), /[\u2013\u2014]/, 'plain hyphens only');
 });
 
 test('to discover: hidden for me or off at home, what works with ours first, the kitchen only when all of it is off', () => {
   shellState._hiddenModules = new Set(['notes', 'contacts', 'recipes', 'pantry']);
   routerState._disabledModules = new Set(['meals']);
-  const senza = barra.daScoprire([voce('dashboard')]);
+  const senza = daScoprire([voce('dashboard')]);
   assert.deepEqual(nomi(senza.map((x) => x.voce)), ['notes', 'kitchen', 'contacts']);
   assert.deepEqual(senza[1].moduli.sort(), ['meals', 'pantry', 'recipes']);
-  assert.deepEqual(nomi(barra.daScoprire([voce('pantry')]).map((x) => x.voce)), ['notes', 'contacts']);
+  assert.deepEqual(nomi(daScoprire([voce('pantry')]).map((x) => x.voce)), ['notes', 'contacts']);
 });
 
-for (const [nome, radice] of [['coppia.css', 'html\\[data-vista(="semplice")?\\]'], ['nuova.css', 'html\\[data-vista="nuova"\\]']]) {
-  test(`the stylesheet does nothing while the switch is off: ${nome}`, () => {
-    const css = file(`coppia/${nome}`).replace(/\/\*[\s\S]*?\*\//g, '');
-    const ammesso = new RegExp(`^(${radice}|(\\[dir="rtl"\\] )?\\.coppia-)`);
-    for (const [, testa] of css.matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
-      for (const s of testa.split(/,\s*\n/)) assert.match(s.trim(), ammesso, s.trim());
-    }
-  });
-}
+test('our stylesheet reaches only the marked page and our own classes', () => {
+  const css = file('coppia/nuova.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const ammesso = /^(html\[data-vista="nuova"\]|(\[dir="rtl"\] )?\.coppia-)/;
+  for (const [, testa] of css.matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
+    for (const s of testa.split(/,\s*\n/)) assert.match(s.trim(), ammesso, s.trim());
+  }
+});
 
-test('new interface: the author\'s tabs and kitchen, and a new entry still means the ledger', () => {
-  accendi('nuova');
-  assert.equal(schedeSoldi(TAB), TAB);
-  assert.equal(isKitchenRoute('/shopping'), true);
+test('new interface: the pieces of PindotUI are generated from the untouched copy and stay on our pages', async () => {
+  const { pagine, COPIATI } = await import('../coppia/pindot-pagine.mjs');
+  const css = file('coppia/pindot-pagine.css');
+  assert.equal(css, pagine(), 'run node coppia/pindot-pagine.mjs after a new copy');
+  const nomi = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{(?:[^{}]+\{[^{}]*\})+\s*\}/g, '');
+  for (const [, testa] of nomi.matchAll(/(?:^|[{}])\s*([^{}@;]+)\{/g)) assert.match(testa.trim(), /^html\[data-vista="nuova"\]/, testa.trim());
+  // A hand change in the copy would be lost at the next one.
+  const copia = (/** @type {string} */ nome) => readFileSync(new URL(`../coppia/pindot/${nome}`, import.meta.url));
+  for (const riga of String(copia('IMPRONTE')).trim().split('\n')) {
+    const [impronta, nome] = riga.split('  ');
+    assert.equal(createHash('sha256').update(copia(nome)).digest('hex'), impronta, nome);
+  }
+  for (const nome of COPIATI) assert.deepEqual(readFileSync(new URL(`coppia/pindot/${nome}`, PUBLIC)), copia(nome), nome);
+});
+
+test('one interface: every page is marked before the first paint, whatever a phone had chosen', () => {
+  const avvio = file('theme-init.js');
+  assert.match(avvio, /setAttribute\('data-vista', 'nuova'\)/);
+  assert.doesNotMatch(avvio, /yuvomi-vista/);
+});
+
+test('a new entry still means the ledger', () => {
+  assert.equal(vista.rottaNuova('/budget'), '/budget', 'unmarked: the author\'s');
+  accendi(true);
   assert.equal(vista.rottaNuova('/budget'), '/budget?tab=budget');
 });
 
@@ -131,7 +102,7 @@ test('new interface: five sections, nothing lost, what is off leaves no hole', (
   const tutte = ['dashboard', 'calendar', 'tasks', 'budget', 'health', 'contacts', 'third-party-x', 'settings'].map((m) => voce(m));
   assert.equal(sezioni.conSezioni(tutte), false, 'off: the author\'s navigation');
   assert.deepEqual(sezioni.rotteNuove(), []);
-  accendi('nuova');
+  accendi(true);
   assert.equal(sezioni.conSezioni(tutte), true);
   assert.equal(sezioni.conSezioni(tutte.slice(0, -1)), false, 'a guest or a wall display has no settings and keeps its list');
   assert.deepEqual(nomi(sezioni.vociSezioni(tutte)), ['oggi', 'calendario', 'casa', 'finanze', 'profilo']);
@@ -152,10 +123,8 @@ test('new interface: every module of the author has its section', () => {
 });
 
 test('new interface: only the bare address of the balance leads to Finanze', () => {
-  assert.equal(sezioni.deviato('/budget'), '/budget');
-  const spenta = [['/finanze', '/budget?tab=split-expenses'], ['/finanze?group=4', '/budget?tab=split-expenses&group=4'], ['/profilo', '/settings'], ['/casa', '/'], ['/tasks?x=1', '/tasks?x=1']];
-  for (const [da, a] of spenta) assert.equal(sezioni.deviato(da), a, `off: ${da}`);
-  accendi('nuova');
+  assert.equal(sezioni.deviato('/budget'), '/budget', 'unmarked: the author\'s');
+  accendi(true);
   const via = [['/budget', '/finanze'], ['/budget?tab=split-expenses', '/finanze'], ['/budget?tab=split-expenses&group=4', '/finanze?group=4'],
     ['/budget?tab=budget', '/budget?tab=budget'], ['/budget?tab=accounts', '/budget?tab=accounts'], ['/budget?month=2026-12', '/budget?month=2026-12'],
     [sezioni.PAGINA_GRUPPI, sezioni.PAGINA_GRUPPI], ['/budgets', '/budgets'], ['/', '/']];
@@ -163,7 +132,7 @@ test('new interface: only the bare address of the balance leads to Finanze', () 
 });
 
 test('new interface: at the start the tab in the address counts, and the address follows the page', async () => {
-  accendi('nuova');
+  accendi(true);
   /** @type {unknown[][]} */
   const andate = [];
   /** @type {string[]} */

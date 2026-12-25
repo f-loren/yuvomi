@@ -7,26 +7,25 @@ import { html, nothing } from 'lit-html';
 import { openSearch } from '/shell/navigation.ts';
 import { navItems } from '/shell/router/nav-items.ts';
 import { draw } from '/utils/lit-draw.ts';
-import { daScoprire } from './barra.ts';
 import { dire } from './parole.ts';
 import type { Voce } from './parole.ts';
 import { gruppo } from './pezzi.ts';
 import type { Riga } from './pezzi.ts';
-import { frase, offri } from './scoprire.ts';
+import { daScoprire, frase, offri } from './scoprire.ts';
 import { funzioni } from './sezioni.ts';
 import type { Sezione } from './sezioni.ts';
 
 /** The frame every page of the new interface stands in. */
 export function telaio(container: HTMLElement, titolo: string, { mode, corpo = nothing }: { mode: 'reading'; corpo?: unknown }): HTMLElement {
   draw(container, html`
-    <div class="app-page app-page--${mode} page-measure--narrow coppia-altro coppia-nuova" data-composition="${mode}">
+    <div class="app-page app-page--${mode} page-measure--narrow coppia-altro coppia-nuova pz" data-composition="${mode}">
       <div class="page-toolbar page-toolbar--narrow"><h1 class="page-toolbar__title">${titolo}</h1></div>
       <div class="coppia-altro__corpo">${corpo}</div>
     </div>`);
   return container.querySelector<HTMLElement>('.coppia-altro__corpo')!;
 }
 
-export const cerca = () => html`<button type="button" class="coppia-cerca" @click=${() => openSearch()}>
+export const cerca = () => html`<button type="button" class="coppia-cerca inp" @click=${() => openSearch()}>
   <i data-lucide="search" aria-hidden="true"></i><span>${dire('cerca')}</span></button>`;
 
 export function righeFunzioni(sezione: Sezione): Riga[] {
