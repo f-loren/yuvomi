@@ -829,10 +829,6 @@ html[data-vista="nuova"] .modal-panel__title {
   overflow-wrap: anywhere;
 }
 
-.coppia-altri > .form-field {
-  margin-block-start: var(--space-4);
-}
-
 .coppia-modulo,
 .coppia-modulo__campi {
   display: flex;
@@ -935,15 +931,6 @@ html[data-vista="nuova"] .modal-panel__title {
 .coppia-pillola input:focus-visible + span {
   outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
-}
-
-.coppia-altri summary {
-  display: flex;
-  align-items: center;
-  min-block-size: 48px;
-  color: var(--color-accent);
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .coppia-dettaglio + .coppia-dettaglio {

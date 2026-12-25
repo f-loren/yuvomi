@@ -14,6 +14,7 @@ import { todayKey } from '/shared/date.ts';
 import { amountFieldError, amountFieldHtml, setAmountUnit } from '/utils/amount-field.ts';
 import { budgetCategoryLabel } from '/utils/category-labels.ts';
 import { dateText } from '/utils/date-format.ts';
+import { advancedSectionMarkup } from '/utils/fold-markup.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw, fieldDefault, foreign } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
@@ -170,8 +171,7 @@ export function campiVoce({ dati, opzioni, io }: Contesto, { voce, scelta, valor
         <yuvomi-datepicker name="date" type="date" value="${voce?.expense_date ?? todayKey()}"></yuvomi-datepicker></label>
       ${dopoData ?? nothing}
       ${allegati ?? nothing}
-      <details class="coppia-altri" ?open=${Boolean(voce?.budget_category || voce?.description)}>
-        <summary>${dire('altriDati')}</summary>
+      ${advancedSectionMarkup(html`
         <label class="form-field"><span class="form-label">${dire('categoria')}</span><select class="form-input" name="category">
           <option value="">${dire('senzaCategoria')}</option>
           ${categorie.map((c) => html`<option value="${c}" ?selected=${c === voce?.budget_category}>${categoriaDi(c, opzioni)}</option>`)}</select></label>
@@ -179,7 +179,7 @@ export function campiVoce({ dati, opzioni, io }: Contesto, { voce, scelta, valor
           ${valute.map((v) => html`<option value="${v}" ?selected=${v === valuta}>${v}</option>`)}</select></label>
         <label class="form-field"><span class="form-label">${dire('nota')}</span>
           <textarea class="form-input" name="note" rows="3" maxlength="5000" .defaultValue=${voce?.description ?? ''}></textarea></label>
-      </details>`;
+      `, { label: dire('altriDati'), open: Boolean(voce?.budget_category || voce?.description) })}`;
 }
 
 /** What campiVoce() asked for; null when the amount was reported at its field. */
