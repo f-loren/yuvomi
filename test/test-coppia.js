@@ -37,7 +37,7 @@ const { tentativo } = await import('../public/coppia/finanze/tentativo.ts');
 const { navCatalog } = await import('../public/shell/router/nav-items.ts');
 const { routerState, shellState } = await import('../public/shell/router/state.ts');
 const { SETTINGS_SECTIONS, RENAMED_SETTINGS_SOURCE_PATHS } = await import('../public/settings/registry.ts');
-const impostazioni = await import('../public/coppia/impostazioni.ts');
+const impostazioni = await import('../public/coppia/albero.ts');
 
 const accendi = (/** @type {boolean} */ on) => { if (on) document.documentElement.dataset.vista = 'nuova'; else delete document.documentElement.dataset.vista; };
 const file = (/** @type {string} */ nome) => readFileSync(new URL(nome, PUBLIC), 'utf8');

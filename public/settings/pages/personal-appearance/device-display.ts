@@ -23,6 +23,7 @@ import {
 } from '/utils/screensaver-idle.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { isWallModeEnabled, setWallModeEnabled } from '/utils/wall-mode.ts';
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 
 // Minutes in the UI language (CLDR via formatUnit), so the five steps need no
 // plural keys of their own in 26 locales.
@@ -223,7 +224,7 @@ function bindDeviceDisplay(container: HTMLElement) {
   container.querySelector<HTMLElement>('#screensaver-connect')?.addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    void navigate('/settings/admin/integrations');
+    void navigate(vistaNuova() ? '/settings/admin/integrations?section=admin-immich' : '/settings/admin/integrations'); // coppia
   });
 
   bindNightHoursSelects(container.querySelector<HTMLSelectElement>('#night-hours-from'), container.querySelector<HTMLSelectElement>('#night-hours-until'));

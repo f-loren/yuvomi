@@ -13,6 +13,8 @@ import { dateText } from '/utils/date-format.ts';
 import { zonedDateKey } from '/shared/timezone.ts';
 import { localizeBirthdayEvent } from '/utils/birthday-event.ts';
 import { triggerPageFab } from '/utils/fab.ts';
+import { recenteImpostazioni } from '/coppia/albero.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import type { paletteCommands } from '/utils/search-sections.ts';
 import type { NavItem } from './state.ts';
 import type { ShellRoute } from './routes.ts';
@@ -58,6 +60,7 @@ export function recentPlace(targets: NavItem[]) {
     const place = byRoute.get(route);
     if (place) return { label: place.label };
     if (module !== 'settings') return null;
+    if (vistaNuova()) return recenteImpostazioni(route, routerState.currentUser); // coppia
     const leaf = findSettingsLeaf(route.split(/[?#]/)[0]!, routerState.currentUser);
     return leaf ? { label: settingsLeafLabel(leaf, t), context: t('nav.settings') } : null;
   };

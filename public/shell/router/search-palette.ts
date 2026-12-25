@@ -2,7 +2,8 @@ import { navItems, showHelpModal } from './ports.ts';
 import { routerState, safeLocalStorage } from './state.ts';
 import { searchSettings, settingsLeafLabel, settingsSectionUrl, settingsOptionUrl } from '/settings/registry.ts';
 import { t } from '/i18n.js';
-import { rottaNuova } from '/coppia/vista.ts'; // coppia
+import { rottaNuova, vistaNuova } from '/coppia/vista.ts'; // coppia
+import { cercaImpostazioni } from '/coppia/albero.ts'; // coppia
 import { NEW_ACTIONS, paletteCommands, visibleRecent, readRecent, RECENT_MAX, paletteStatusText } from '/utils/search-sections.ts';
 import { navModuleAccess } from '/permissions.ts';
 import { showChangelogModal } from './changelog.ts';
@@ -34,17 +35,21 @@ function paletteLocal(q: string) {
   }));
   const settings: PaletteItem[] = [];
   if (routerState.currentUser && targets.some((item) => item.module === 'settings')) {
-    const found = searchSettings(q, { user: routerState.currentUser, translate: t });
-    const settingsLabel = t('nav.settings');
-    found.leaves.forEach((leaf) => settings.push({
-      label: settingsLeafLabel(leaf, t), route: leaf.path, context: settingsLabel, module: 'settings',
-    }));
-    found.sections.forEach(({ leaf, section, label }) => settings.push({
-      label, route: settingsSectionUrl(leaf, section.id), context: settingsLeafLabel(leaf, t), module: 'settings',
-    }));
-    found.options.forEach(({ leaf, key, label }) => settings.push({
-      label, route: settingsOptionUrl(leaf, key), context: settingsLeafLabel(leaf, t), module: 'settings',
-    }));
+    if (vistaNuova()) {
+      settings.push(...cercaImpostazioni(q, routerState.currentUser)); // coppia
+    } else {
+      const found = searchSettings(q, { user: routerState.currentUser, translate: t });
+      const settingsLabel = t('nav.settings');
+      found.leaves.forEach((leaf) => settings.push({
+        label: settingsLeafLabel(leaf, t), route: leaf.path, context: settingsLabel, module: 'settings',
+      }));
+      found.sections.forEach(({ leaf, section, label }) => settings.push({
+        label, route: settingsSectionUrl(leaf, section.id), context: settingsLeafLabel(leaf, t), module: 'settings',
+      }));
+      found.options.forEach(({ leaf, key, label }) => settings.push({
+        label, route: settingsOptionUrl(leaf, key), context: settingsLeafLabel(leaf, t), module: 'settings',
+      }));
+    }
   }
   const visible = new Set(targets.map((item) => item.module));
   const verb = t('search.newSection');

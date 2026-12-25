@@ -183,7 +183,11 @@ export function mountFirstSteps(host: Element | null, { user, wall = false, befo
     card.querySelectorAll<HTMLElement>('[data-first-step]').forEach((link) => link.addEventListener('click', (event) => {
       event.preventDefault();
       markFirstStep(link.dataset.firstStep!);
-      navigate?.(link.getAttribute('href'));
+      const href = link.getAttribute('href');
+      const target = globalThis.document?.documentElement?.dataset?.vista === 'nuova' && link.dataset.firstStep === 'region' // coppia
+        ? '/settings/personal/appearance?voce=regione'
+        : href;
+      navigate?.(target);
     }));
   };
   if (host) draw(null);
