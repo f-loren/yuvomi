@@ -1,4 +1,6 @@
 import { api } from '/api.js';
+import { indizioChiave, montaBackupCloud } from '/coppia/backup-cloud.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import { t } from '/i18n.js';
 import { dateTimeText } from '/utils/date-format.ts';
 import { confirmModal, whenModalClosed } from '/components/modal.js';
@@ -350,7 +352,7 @@ function renderPage(container: HTMLElement) {
               <span><span class="u-pointer-only">${t('settings.backupDropzoneTitle')}</span><span class="u-touch-only">${t('settings.backupDropzoneTitleTouch')}</span></span>
               <small>${t('settings.backupDropzoneHint')}</small>
             </label>
-            <input class="sr-only" type="file" id="backup-restore-file" accept=".db,.sqlite,.sqlite3,application/octet-stream" />
+            <input class="sr-only" type="file" id="backup-restore-file" accept=".db,.age,.sqlite,.sqlite3,application/octet-stream" />
             <div class="settings-backup-file" id="backup-selected-file" hidden></div>
             ${backupKeyFieldHtml(window.location.protocol)}
             <div id="backup-restore-error" class="form-error" role="alert" hidden></div>
@@ -615,7 +617,7 @@ export function renderDatabaseKeyCard(container: HTMLElement, status: BackupData
   });
 }
 
-function buildDatabaseKeyOutput(key: string, path: string | null | undefined) {
+function buildDatabaseKeyOutput(key: string, path: string | null | undefined, labelledBy = 'backup-db-key-title') {
   const fragment = document.createDocumentFragment();
   const row = document.createElement('div');
   row.className = 'settings-token-output__row';
@@ -626,7 +628,7 @@ function buildDatabaseKeyOutput(key: string, path: string | null | undefined) {
   input.value = key;
   input.spellcheck = false;
   input.autocomplete = 'off';
-  input.setAttribute('aria-labelledby', 'backup-db-key-title');
+  input.setAttribute('aria-labelledby', labelledBy);
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'btn btn--secondary btn--sm';
@@ -900,8 +902,10 @@ export function bindRestoreEvents(container: HTMLElement) {
   // Das Feld erscheint erst, wenn der Server sagt, dass es gebraucht wird: ein
   // Backup DIESER Installation oeffnet der eigene Schluessel, und ein Feld, das
   // immer dasteht, fragt nach einem Geheimnis, das niemand eingeben muss.
-  function showKeyField() {
+  function showKeyField(reason?: string) {
     if (!keyGroup || !keyInput) return;
+    const hint = container.querySelector('#backup-restore-key-hint');
+    if (hint) hint.textContent = indizioChiave(reason) ?? t('settings.backupRestoreKeyHint'); // coppia
     keyGroup.hidden = false;
     // Ueber HTTP geht der Schluessel im Klartext uebers Netz - sagen, nicht sperren.
     const { protocol } = window.location;
@@ -1014,10 +1018,10 @@ export function bindRestoreEvents(container: HTMLElement) {
     } catch (err) {
       const reason = (err as BackupRestoreError)?.data?.reason;
       const action = keyFieldAfterError(reason);
-      if (action === 'show') showKeyField();
+      if (action === 'show') showKeyField(reason);
       else if (action === 'reset') resetKeyField();
       // Nur ein widerlegter Schluessel ist ein ungueltiger Eintrag.
-      if (reason === 'backup_key_wrong') keyInput?.setAttribute('aria-invalid', 'true');
+      if (reason === 'backup_key_wrong' || reason === 'recovery_key_wrong') keyInput?.setAttribute('aria-invalid', 'true');
       else keyInput?.removeAttribute('aria-invalid');
       showError(errorEl, restoreErrorText(err as BackupRestoreError | undefined));
       describeKeyField();
@@ -1044,5 +1048,6 @@ export async function render(container: HTMLElement, { user }: SettingsRenderPar
   bindRestoreEvents(container);
   await loadBackupSchedulerStatus(container);
   bindWebdavBackupEvents(container);
+  if (vistaNuova()) await montaBackupCloud(container, buildDatabaseKeyOutput); // coppia
   window.lucide?.createIcons({ el: container });
 }

@@ -22174,6 +22174,7 @@ const ERROR_MESSAGE_OPEN = new Map([]);
 // "Insufficient permissions"). Solche Texte kommen vom fremden Dienst oder
 // nennen die Einstellung und haben keine endliche Liste von Faellen.
 const TECHNICAL_DETAIL_SITES = new Map([
+  ['coppia/backup-cloud.ts', [1, 'Upload to Google Drive by hand: the class of the answer of Google']],
   ['settings/pages/admin-backup.ts', [2, 'Verbindungstest und Handlauf des WebDAV-Backups: Antwort des fremden Servers']],
   ['settings/pages/documents-storage.ts', [5, 'WebDAV/Google Drive: Verbindungstest, Speichern und Trennen pruefen gegen den fremden Speicher und bestehende Dokumente']],
   ['settings/pages/sync-calendar.ts', [5, 'Aktualisieren und Abgleich von CalDAV, Outlook, Apple, dazu das Verbinden eines CalDAV- oder Apple-Kontos (connectErrorSentence, ausser den Faellen aus CASE_MESSAGES): Antwort des fremden Servers']],

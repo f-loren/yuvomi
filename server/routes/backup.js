@@ -16,6 +16,7 @@ import { createLogger } from '../logger.js';
 import { secretOrigin, storedSecretPath } from '../utils/auto-secrets.js';
 import { createLocalBackup, getStatus as getSchedulerStatus, triggerBackup } from '../services/backup-scheduler.js';
 import * as webdavBackup from '../services/backup-webdav.js';
+import { isSealedBackup, openSealedBackup } from '../services/backup-recovery.js';
 import { isLocalFailure, remoteFailure } from '../utils/http.js';
 import { validateRequest } from '../api/validate-request.ts';
 import { HttpError } from '../utils/http-error.js';
@@ -212,7 +213,15 @@ router.post(
 
       dir = await fs.mkdtemp(path.join(os.tmpdir(), 'yuvomi-restore-'));
       const uploadPath = path.join(dir, 'restore.db');
-      await fs.writeFile(uploadPath, req.body);
+      let content = req.body;
+      if (isSealedBackup(content)) {
+        // A cloud copy: the header carries the recovery key, the file its database key.
+        const opened = await openSealedBackup(content, backupKey?.toString('utf8') ?? null);
+        backupKey?.fill(0);
+        backupKey = opened.databaseKey;
+        content = opened.database;
+      }
+      await fs.writeFile(uploadPath, content);
       const result = await restoreFromFile(uploadPath, { backupKey });
 
       res.json({

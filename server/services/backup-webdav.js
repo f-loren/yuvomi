@@ -12,6 +12,7 @@ import { createLogger } from '../logger.js';
 import { sameCredentialOrigin } from '../utils/credential-origin.js';
 import { remoteFailure, safeRequest } from '../utils/http.js';
 import { homeTargetLookup } from '../utils/ssrf.js';
+import { sealBackup } from './backup-recovery.js';
 
 const log = createLogger('BackupWebDAV');
 
@@ -47,12 +48,12 @@ const UPLOAD_IDLE_TIMEOUT_MS = 300_000;
 // orphaned (never rotated, invisible to the UI) after the rename.
 const BACKUP_FILE_PREFIX = 'yuvomi-backup-';
 const LEGACY_FILE_PREFIX = 'oikos-backup-';
-const BACKUP_FILE_SUFFIX = '.db';
+const BACKUP_FILE_SUFFIX = /\.db(?:\.age)?$/; // .age: sealed with the recovery key
 
 /** Whether a basename is a backup file (new or legacy naming). */
 function isBackupFile(name) {
   return (name.startsWith(BACKUP_FILE_PREFIX) || name.startsWith(LEGACY_FILE_PREFIX))
-    && name.endsWith(BACKUP_FILE_SUFFIX);
+    && BACKUP_FILE_SUFFIX.test(name);
 }
 
 // backupFileName() in backup-scheduler.js baut den Namen aus
@@ -62,7 +63,7 @@ function isBackupFile(name) {
 // Kopieren und haengt an keiner Server-Eigenheit. `getlastmodified` ist nur der
 // Rueckfall fuer Dateien, deren Namen wir nicht gebaut haben.
 const BACKUP_NAME_STAMP_RE =
-  /^(?:yuvomi|oikos)-backup-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$/;
+  /^(?:yuvomi|oikos)-backup-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db(?:\.age)?$/;
 
 /** Zeitpunkt (ms) aus dem Dateinamen, oder null wenn der Name keinen traegt. */
 function timestampFromName(name) {
@@ -436,14 +437,15 @@ export async function uploadBackup(db, localFilePath) {
     return;
   }
 
-  const fileName   = path.basename(localFilePath);
-  const remoteFile = `${cfg.remotePath}${fileName}`;
-  log.info(`Uploading ${fileName} → ${cfg.url}${remoteFile}`);
-
   try {
     await ensureRemoteDir(cfg);
 
-    const buffer = await fs.readFile(localFilePath);
+    // With a recovery key every copy that leaves the server is sealed with it.
+    const { name: fileName, buffer } = await sealBackup(db, localFilePath)
+      ?? { name: path.basename(localFilePath), buffer: await fs.readFile(localFilePath) };
+    const remoteFile = `${cfg.remotePath}${fileName}`;
+    log.info(`Uploading ${fileName} → ${cfg.url}${remoteFile}`);
+
     const putUrl = joinUrl(cfg.url, remoteFile);
     const putRes = await davFetch('PUT', putUrl, {
       username: cfg.username,

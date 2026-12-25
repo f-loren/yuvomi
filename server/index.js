@@ -92,6 +92,7 @@ import { splitGuestMayReach } from './split-guest-scope.js';
 import { actorFromRequest } from './authorize/index.ts';
 import { DISPLAY_PASSWORD_SENTINEL } from './services/display-accounts.js';
 import backupRouter from './routes/backup.js';
+import backupCloudRouter from './routes/backup-cloud.ts';
 import housekeepingRouter from './routes/housekeeping/index.ts';
 import wasteRouter from './routes/waste/index.js';
 import modulesRouter from './routes/modules.js';
@@ -757,6 +758,7 @@ app.use('/api/v1/people', personAvatarsRouter);
 // faellt durch in den Administrator-Router dahinter.
 app.use('/api/v1/displays', peopleRouter);
 app.use('/api/v1/displays', displaysRouter);
+app.use('/api/v1/backup/cloud', backupCloudRouter);
 app.use('/api/v1/backup', backupRouter);
 app.use('/api/v1/system', systemRouter);
 app.use('/api/v1/housekeeping', housekeepingRouter);

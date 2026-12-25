@@ -6,6 +6,7 @@
  * Dependencies: /i18n.js, /settings/components.ts, /utils/friendly-error.ts.
  */
 
+import { MOTIVI_RECUPERO } from '/coppia/backup-cloud.ts'; // coppia
 import { t } from '/i18n.js';
 import { settingRowHtml } from '/settings/components.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
@@ -55,7 +56,7 @@ export function backupKeyFieldHtml(protocol = '') {
 }
 
 /** Reasons where the backup's key helps: show the field. */
-const SHOW_REASONS = new Set(['backup_key_required', 'backup_key_wrong', 'backup_key_invalid']);
+const SHOW_REASONS = new Set(['backup_key_required', 'backup_key_wrong', 'backup_key_invalid', ...Object.keys(MOTIVI_RECUPERO)]); // coppia: the last two
 /**
  * Reasons where the file is the problem and not the key: `backup_damaged` only
  * occurs with a key that has been proven correct, `backup_unreadable` also
@@ -97,6 +98,7 @@ type RestoreError = {
  * written out in full, so that the i18n guards find them as a call.
  */
 export const REASON_TEXT: Readonly<Record<string, (err: RestoreError | undefined) => string>> = Object.freeze({
+  ...MOTIVI_RECUPERO, // coppia
   // The limit is set in the installation's env; without a readable value the
   // general sentence is preferred over one with a gap.
   backup_file_too_large: (err: RestoreError | undefined) => {

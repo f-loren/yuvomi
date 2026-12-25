@@ -1,5 +1,13 @@
 # Stato del fork
 
+## Consegna 2026-12-25 (thread «Aggiungere il backup cifrato su cloud») · IN CORSO
+- Stato: ramo `claude/project-thread-w2anxa`. In «Backup e ripristino» una scheda nuova: chiave di recupero, copia cifrata su Google Drive dopo ogni backup automatico (30 copie), ripristino dall'app con la sola chiave di recupero. Tocca il server e aggiunge la dipendenza `age-encryption`: eccezione scelta dal proprietario (decisione 12).
+- Come è fatto: `server/services/backup-recovery.js` cifra e apre (age, ML-KEM-768 + X25519; sul server resta solo la chiave pubblica, la chiave del database viaggia nel file); `backup-google-drive.js` carica, confronta l'MD5 e toglie le copie oltre la trentesima; indirizzi in `server/routes/backup-cloud.ts`; schermata in `public/coppia/backup-cloud.ts`. Con una chiave di recupero anche le copie WebDAV partono cifrate. L'accesso a Google è quello dei Documenti.
+- Aprire una copia senza Yuvomi: `age -d -i chiave.txt FILE.db.age | tail -n +2 > yuvomi.db` (age 1.3 o più recente); la prima riga del file aperto porta la chiave del database (`databaseKey`).
+- Per accenderlo: `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REDIRECT_URI` sul server e `BACKUP_ENABLED=true`; l'app Google va messa «In produzione», in «Testing» l'accesso scade dopo 7 giorni.
+- Limiti: il ripristino parte da un file scaricato da Drive, non direttamente da Drive; `server/check-backup.js` e il ripristino da riga di comando non leggono i `.age`; una copia precedente alla sostituzione della chiave vuole la chiave precedente. ATTENZIONE: una copia ripristinata su un'installazione di prova porta con sé l'accesso a Drive e l'interruttore acceso; se lì ci sono le credenziali Google, spegnerlo subito o carica nella stessa cartella.
+- Prossimo passo: unione, installazione con FrameClub tecnico, collegamento a Google e un ripristino vero su un'installazione di prova; la proposta all'autore solo con il sì del proprietario.
+
 ## Consegna 2026-12-25 (thread «Rifare l'interfaccia con PindotUI») · IN CORSO
 - Stato: ramo `claude/project-thread-inighy`, sopra `claude/project-thread-p25vi6` (`e65fb9a3`). La «Nuova interfaccia» usa PindotUI 2026.12.7 (`033704c`, prima 2026.12.6) al posto di «Due colori» ed è l'unica: il 25/12 il proprietario ha chiesto di togliere interruttore e Vista semplice (file dell'autore tornati com'erano dove servivano solo a quelli). PR 2 del fork verso `vista-semplice`: unendola l'immagine si pubblica da sola; poi si avvisa FrameClub tecnico con il numero di versione. Decisione del proprietario: cinque sezioni e barra rifatte, le pagine dell'autore con colori, carattere e forme, stessa struttura.
 - Come è fatto: `coppia/pindot/` è la copia di `strumenti/copia.sh` (mai modificata a mano, fuori da `public/` perché le prove dell'autore non la accettano così com'è); `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css`, valido solo con la vista nuova (pezzi solo dentro `.pz`), e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
@@ -66,6 +74,7 @@
 | 9 | 2026-12-24 | ordine | Prima struttura e Finanze | |
 | 10 | 2026-12-25 | aspetto | PindotUI al posto di «Due colori» | scelta del proprietario |
 | 11 | 2026-12-25 | interfaccia | Una sola interfaccia, quella nuova, anche nel fork; proporla all'autore | parole del proprietario; supera la 4 per l'interruttore |
+| 12 | 2026-12-25 | backup | Backup cifrato su cloud prima nel fork, poi proposta all'autore; Google Drive per primo | eccezione alla regola di non toccare server e dipendenze, solo per questa funzione |
 
 ## PR aperte all'autore
 | PR | che cosa | ramo |

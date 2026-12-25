@@ -12,6 +12,7 @@ import * as db from '../db.js';
 import { withTx } from '../db/tx.ts';
 import { createLogger } from '../logger.js';
 import * as webdav from './backup-webdav.js';
+import * as googleDrive from './backup-google-drive.js';
 import { remoteFailure } from '../utils/http.js';
 import {
   BACKUP_FAILURE_SENTENCES, BACKUP_STATUS_KEYS, backupFailureReason, knownBackupFailureReason,
@@ -275,6 +276,16 @@ async function performBackup(db, { pushService, notify = false } = {}) {
         // Shown on the backup page: the class of the WebDAV failure, never the
         // server's or fetch's text with its URL (Phase 0 section H).
         lastBackup.webdav = { success: false, error: remoteFailure(webdavErr)?.detail ?? 'WebDAV upload failed.' };
+      }
+    }
+
+    // ── Google Drive upload (optional, non-fatal) ────────────────────────────
+    if (googleDrive.isEnabled(db)) {
+      try {
+        await googleDrive.uploadBackup(db, filePath);
+      } catch {
+        // Logged and stored for the backup page by uploadBackup().
+        if (notify) await notifyAdminsOfBackupFailure(db, { pushService, body: googleDrive.failurePushBody });
       }
     }
   } catch (err) {
