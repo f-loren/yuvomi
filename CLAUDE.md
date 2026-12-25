@@ -40,4 +40,5 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene due
 ## Installare
 - Prima una copia dei dati, sempre: una versione più vecchia non riapre un database aggiornato.
 - Ogni immagine Docker ha un nome nuovo, così si può tornare indietro.
+- L'immagine la pubblica GitHub Actions a ogni unione in `vista-semplice` che cambia l'app (`.github/workflows/coppia-image.yml`): `ghcr.io/f-loren/yuvomi-vista-semplice:<versione>-<data>-<ora UTC>`, più `stabile` sull'ultima. Quindi si unisce solo ciò che può essere installato.
 - I comandi con sudo li lancia il proprietario.
