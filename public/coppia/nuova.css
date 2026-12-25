@@ -157,6 +157,9 @@ html[data-vista="nuova"] {
     --coppia-b: rgba(254, 166, 104, 0.28);
     --coppia-b-filo: #F0A468;
     --coppia-b-scritta: #FFDFC6;
+    --tinta-arancio-vetro: rgba(254, 166, 104, 0.28);
+    --tinta-arancio-scritta: #FFDFC6;
+    --tinta-arancio-pastello: #4A2F1C;
     /* The values the pieces of PindotUI read. */
     --colore-tela: #161617;
     --colore-puntini: #2C2C2E;
@@ -226,6 +229,9 @@ html[data-vista="nuova"] {
     --coppia-b: rgba(254, 166, 104, 0.28);
     --coppia-b-filo: #F0A468;
     --coppia-b-scritta: #FFDFC6;
+    --tinta-arancio-vetro: rgba(254, 166, 104, 0.28);
+    --tinta-arancio-scritta: #FFDFC6;
+    --tinta-arancio-pastello: #4A2F1C;
     /* The values the pieces of PindotUI read. */
     --colore-tela: #161617;
     --colore-puntini: #2C2C2E;
@@ -268,16 +274,30 @@ html[data-vista="nuova"] :is(.list-group__title, .list-group__toggle, .dashboard
 }
 
 /* The one yellow of a screen: what the author draws as the main command. */
-html[data-vista="nuova"] :is(.btn--primary, .page-fab),
+html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static),
 html[data-vista="nuova"] .pz .btn.pri {
   background: var(--colore-giallo);
   color: #1C1B19;
 }
 
-html[data-vista="nuova"] .btn--secondary {
+html[data-vista="nuova"] .btn--primary.btn--loading::after {
+  border-top-color: var(--color-ink-on-vivid);
+}
+
+html[data-vista="nuova"] .btn--secondary:not(.btn--loading, .btn--success, .btn--error-static) {
   border-color: transparent;
   background: var(--colore-tasto);
   color: var(--color-text-primary);
+}
+
+/* The accent is near white in the dark: the knob of a switch that is on, and the button of the
+ * install banner (its shadow tree reads the token), take the ink of vivid fills. */
+html[data-vista="nuova"] .toggle input:checked + .toggle__track::after {
+  background: var(--color-ink-on-vivid);
+}
+
+html[data-vista="nuova"] yuvomi-install-prompt {
+  --color-text-on-accent: var(--color-ink-on-vivid);
 }
 
 /* The bar floats: a white pill, the current place on the quiet ground. */
@@ -287,12 +307,12 @@ html[data-vista="nuova"] .nav-bottom__items {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html[data-vista="nuova"] :is(.btn--primary, .page-fab):hover,
+  html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static):hover,
   html[data-vista="nuova"] .pz .btn.pri:hover {
     background: var(--colore-giallo-sopra);
   }
 
-  html[data-vista="nuova"] .btn--secondary:hover {
+  html[data-vista="nuova"] .btn--secondary:not(.btn--loading, .btn--success, .btn--error-static):hover {
     background: var(--color-surface-elevated-hover);
   }
 }
@@ -481,6 +501,14 @@ html[data-vista="nuova"] .pz .coppia-azioni .btn.pri {
 .coppia-nota {
   margin: 0;
   color: var(--color-text-secondary);
+}
+
+.coppia-avviso {
+  margin: 0;
+  padding: var(--spazio-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-well);
+  color: var(--color-text-primary);
 }
 
 .coppia-avviso[hidden] {
