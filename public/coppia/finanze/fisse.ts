@@ -15,6 +15,7 @@ import { draw } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { randomIdempotencyKey } from '/utils/health-meds.ts';
 import { formatMoney } from '/utils/money.ts';
+import { withBusy } from '/utils/tactile.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
 import { comeSpesa, corpoFissa, FREQUENZE, sceltaDi, tinta } from './conto.ts';
@@ -141,22 +142,22 @@ const cambiaStato = (contesto: Contesto, fissa: Fissa) => async (corpo: unknown,
 /** The series with a request on its way: a second tap would turn the state back. */
 const inCorso = new Set<number>();
 
-async function sospendiRiprendi(contesto: Contesto, fissa: Fissa, bottone: HTMLElement): Promise<void> {
+async function sospendiRiprendi(contesto: Contesto, fissa: Fissa, bottone: HTMLButtonElement): Promise<void> {
   if (inCorso.has(fissa.id)) { await closeDetailView({ force: true }); return; }
   inCorso.add(fissa.id);
   try {
-    // How many dates have passed is a matter of today, not of when the page was loaded. Read with the
-    // entry still open: a dialog arriving late would close the one opened meanwhile.
-    bottone.setAttribute('aria-busy', 'true');
-    const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : undefined;
-    if (!bottone.isConnected) return;
-    await closeDetailView({ force: true });
-    await girare(contesto, fissa, ora);
+    await withBusy(bottone, async () => {
+      // How many dates have passed is a matter of today, not of when the page was loaded. Read with the
+      // entry still open: a dialog arriving late would close the one opened meanwhile.
+      const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : undefined;
+      if (!bottone.isConnected) return;
+      await closeDetailView({ force: true });
+      await girare(contesto, fissa, ora);
+    }, { loadingClass: 'btn--loading' });
   } catch (errore) {
     showToast(errorSentence(errore), 'danger');
     await contesto.ricarica();
   } finally {
-    bottone.removeAttribute('aria-busy');
     inCorso.delete(fissa.id);
   }
 }

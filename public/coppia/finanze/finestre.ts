@@ -18,6 +18,7 @@ import { errorSentence } from '/utils/friendly-error.ts';
 import { draw, fieldDefault, foreign } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { amountToInput, formatMoney, toAmountDecimalString } from '/utils/money.ts';
+import { withBusy } from '/utils/tactile.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
 import { corpoSpesa, debitiMiei, divisione, parti, predefinitaSuperata, quotePredefinite, righeSaldo, sceltaDi, valoriAttuali } from './conto.ts';
@@ -89,39 +90,49 @@ export function apriModulo({ titolo, campi, conferma, modifica = false, pronto, 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (preparo) return;
+        if (!una.inSospeso()) {
+          avvisa('');
+          if (reportFieldErrors(constraintErrors(form))) return;
+        }
         preparo = true;
-        bottone.setAttribute('aria-busy', 'true');
         try {
-          let dati: unknown = null;
-          if (!una.inSospeso()) {
-            avvisa('');
-            if (reportFieldErrors(constraintErrors(form))) return;
-            dati = await corpo(form, avvisa);
-            // Closed while the fields were being prepared: nothing was asked for any more.
-            if (dati === null || !form.isConnected) return;
-          }
-          const esito = await una.manda(dati);
-          if (esito.stato === 'fatto') {
-            await finestra.close({ force: true });
-            showToast(fatto, 'success');
-            await ricarica();
-          } else if (esito.stato !== 'occupato') {
-            const incerto = esito.stato === 'incerto';
-            if (!form.isConnected) {
-              // Closed while the answer was on its way: the form can no longer say it.
-              showToast(incerto ? dire('incertoChiuso') : frase(esito.errore), 'danger');
-              await ricarica();
-              return;
+          const campoFuoco = await withBusy(bottone, async (): Promise<HTMLElement | null> => {
+            try {
+              let dati: unknown = null;
+              if (!una.inSospeso()) {
+                dati = await corpo(form, avvisa);
+                // Closed while the fields were being prepared: nothing was asked for any more.
+                if (dati === null || !form.isConnected) {
+                  return form.isConnected && form.contains(document.activeElement) && document.activeElement !== bottone
+                    ? document.activeElement as HTMLElement
+                    : null;
+                }
+              }
+              const esito = await una.manda(dati);
+              if (esito.stato === 'fatto') {
+                await finestra.close({ force: true });
+                showToast(fatto, 'success');
+                await ricarica();
+              } else if (esito.stato !== 'occupato') {
+                const incerto = esito.stato === 'incerto';
+                if (!form.isConnected) {
+                  // Closed while the answer was on its way: the form can no longer say it.
+                  showToast(incerto ? dire('incertoChiuso') : frase(esito.errore), 'danger');
+                  await ricarica();
+                  return null;
+                }
+                blocco.disabled = incerto;
+                bottone.textContent = incerto ? dire('riprova') : conferma;
+                avvisa(incerto ? dire('incerto') : frase(esito.errore));
+              }
+            } catch (errore) {
+              avvisa(errorSentence(errore));
             }
-            blocco.disabled = incerto;
-            bottone.textContent = incerto ? dire('riprova') : conferma;
-            avvisa(incerto ? dire('incerto') : frase(esito.errore));
-          }
-        } catch (errore) {
-          avvisa(errorSentence(errore));
+            return null;
+          }, { loadingClass: 'btn--loading' });
+          campoFuoco?.focus();
         } finally {
           preparo = false;
-          bottone.removeAttribute('aria-busy');
         }
       });
     },

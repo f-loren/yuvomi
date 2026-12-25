@@ -349,14 +349,23 @@ html[data-vista="nuova"] :is(.list-group__title, .list-group__toggle, .dashboard
 }
 
 /* The one yellow of a screen: what the author draws as the main command. */
-html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static),
+html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--success, .btn--error-static),
 html[data-vista="nuova"] .pz .btn.pri {
   background: var(--colore-giallo);
-  color: #1C1B19;
 }
 
-html[data-vista="nuova"] .btn--primary.btn--loading::after {
-  border-top-color: var(--color-ink-on-vivid);
+html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static),
+html[data-vista="nuova"] .pz .btn.pri {
+  color: var(--colore-buio);
+}
+
+html[data-vista="nuova"] :is(.btn--primary, .page-fab).btn--loading::after {
+  border-color: var(--derivato-velo-foglio);
+  border-top-color: var(--colore-buio);
+}
+
+html[data-vista="nuova"] :is(.btn--primary, .page-fab).btn--loading:disabled {
+  opacity: 1;
 }
 
 html[data-vista="nuova"] .btn--secondary:not(.btn--loading, .btn--success, .btn--error-static) {
