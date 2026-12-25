@@ -1,5 +1,16 @@
 # Stato del fork
 
+## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · IN CORSO
+- Stato: ramo `claude/project-thread-l7cb7x`, sopra `claude/project-thread-p25vi6` (passi 1, 2 e 3 della nuova interfaccia, già installati). Unendolo in `vista-semplice` entrano entrambi e parte la prima pubblicazione.
+- Checklist:
+  - [x] Pubblicazione dell'immagine → `.github/workflows/coppia-image.yml`
+  - [x] Script di aggiornamento per il server, provato su una copia finta → file del progetto Claude, privato
+  - [ ] Actions attivate nel fork e prima pubblicazione riuscita
+  - [ ] Pacchetto `yuvomi-vista-semplice` reso pubblico su GitHub
+  - [ ] Primo aggiornamento del server con il metodo nuovo
+- Limite: prima di pubblicare girano compilazione, typecheck, lint, `test:coppia` e un avvio dell'immagine, non la catena intera: quella resta da fare prima di unire.
+- Prossimo passo: unione con il sì del proprietario.
+
 ## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
 - Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
 - Checklist:
@@ -82,4 +93,4 @@ Limiti noti dell'app: Divisione e Budget sono registri separati (issue 2593), i 
 1. `git fetch https://github.com/ulsklyc/yuvomi.git tag <versione>` e unire il tag in `vista-semplice`. Il primo tag dopo la 2.101.1 dovrebbe contenere già la nostra base: controllare con `git merge-base --is-ancestor a67d12877 <versione>`.
 2. Guardare gli agganci uno per uno: `grep -rn coppia public`.
 3. `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:coppia`, `controllo.cjs`, poi la catena intera e le prove nel browser.
-4. Solo dopo, preparare il pacchetto e provarlo su una copia finta prima di installarlo.
+4. Solo dopo, unire: l'immagine si pubblica da sola. Se cambia lo schema del database, provarla prima su una copia finta.

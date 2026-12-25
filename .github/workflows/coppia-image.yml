@@ -1,0 +1,94 @@
+# Fork only, never part of a PR to the author.
+# A push to vista-semplice builds the image, starts it once and publishes it as
+#   ghcr.io/<owner>/yuvomi-vista-semplice:<app version>-<date>-<UTC time>   never reused, so going back stays possible
+#   ghcr.io/<owner>/yuvomi-vista-semplice:stabile                       moves to the newest one
+# A pull request to vista-semplice runs the same steps without publishing.
+name: Coppia image
+
+on:
+  push:
+    branches: [vista-semplice]
+    paths-ignore: ['**/*.md', 'docs/**', 'coppia/**', 'test/**']
+  pull_request:
+    branches: [vista-semplice]
+    paths-ignore: ['**/*.md', 'docs/**', 'coppia/**', 'test/**']
+
+permissions:
+  contents: read
+
+# One at a time and in order: `stabile` must end on the newest commit.
+concurrency:
+  group: coppia-image-${{ github.ref }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/yuvomi-vista-semplice
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:coppia
+
+      - name: Name this version
+        run: echo "VERSION=$(node -p 'require("./package.json").version')-$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          provenance: false # the loaded image is the one tested and pushed; the docker exporter takes no attestations
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:stabile
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+          build-args: APP_BUILD_REVISION=${{ github.sha }}
+          # Keeps the dependency layers identical between versions, so the server downloads only what changed.
+          cache-from: type=gha,scope=coppia
+          cache-to: type=gha,scope=coppia,mode=max,ignore-error=true
+
+      - name: Start it once
+        run: |
+          docker run -d --name prova -p 3000:3000 -e SESSION_SECRET="$(openssl rand -hex 32)" "$IMAGE:$VERSION"
+          for _ in $(seq 30); do
+            if curl -fsS -m 3 http://127.0.0.1:3000/health | grep -q '"ok"'; then exit 0; fi
+            sleep 2
+          done
+          docker logs prova
+          exit 1
+
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # A late re-run of an old commit must not take `stabile` back. Empty only before the first publication.
+          live=$(docker buildx imagetools inspect "$IMAGE:stabile" --format '{{index .Image.Config.Labels "org.opencontainers.image.revision"}}' || true)
+          if [ -n "$live" ]; then
+            status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...$GITHUB_SHA" --jq .status)
+            [ "$status" = ahead ] || [ "$status" = identical ] || { echo "stabile ($live) is not an ancestor: $status"; exit 1; }
+          fi
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:stabile"
+          echo "Published \`$IMAGE:$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
