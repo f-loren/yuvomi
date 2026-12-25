@@ -60,6 +60,13 @@
   font: inherit;
   font-size: var(--type-body);
   cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coppia-cerca:active {
+    transform: scale(var(--press-scale-lg));
+  }
 }
 
 .coppia-cerca svg {
@@ -654,10 +661,12 @@ html[data-vista="nuova"] .pz .coppia-mov {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--transition-fast);
 }
 
 html[data-vista="nuova"] .pz .coppia-mov:active {
   background: var(--color-fill-well);
+  transition-duration: var(--duration-2xs);
 }
 
 html[data-vista="nuova"] .pz .coppia-mov:focus-visible {
@@ -905,12 +914,22 @@ html[data-vista="nuova"] .modal-panel__title {
   border-radius: 999px;
   background: var(--color-field-bg, var(--color-fill-well));
   overflow-wrap: anywhere;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .coppia-pillola input:checked + span {
   background: var(--color-surface);
   box-shadow: inset 0 0 0 2px var(--color-text-primary);
-  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coppia-pillola input:enabled:active + span {
+    transform: scale(var(--press-scale-sm));
+    transition-duration: var(--duration-2xs);
+  }
 }
 
 .coppia-pillola input:focus-visible + span {
