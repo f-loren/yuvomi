@@ -430,6 +430,17 @@ html[data-vista="nuova"] .nav-bottom__items {
 
 /* ---- Our pages ---- */
 
+html[data-vista="nuova"] .pz {
+  --durata-rapida: var(--duration-sm);
+  --movimento-curva: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vista="nuova"] .pz .btn:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
+    transform: scale(var(--press-scale-lg));
+  }
+}
+
 /* The author's row lists are a column with a gap; ours are PindotUI cards. */
 html[data-vista="nuova"] .coppia-nuova .page-toolbar {
   border: 0;
