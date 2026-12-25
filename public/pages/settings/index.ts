@@ -18,6 +18,8 @@ import {
 } from '/settings/registry.ts';
 import { renderSettingsShell } from '/settings/shell/index.ts';
 import { navigate } from '/shell/navigation.ts';
+import { destinazioneRamo, ramoVisibile, voceEsistente } from '/coppia/impostazioni.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 
 const SETTINGS_ROOT = '/settings';
 const ACCOUNT_LEAF = '/settings/personal/account';
@@ -74,6 +76,17 @@ export async function render(container: HTMLElement, { user }: { user?: Settings
         }
       }
 
+      if (vistaNuova()) { // coppia: root never restores the last visited sheet
+        const ramoId = query.get('ramo');
+        if (ramoId) {
+          if (!ramoVisibile(ramoId, currentUser)) { await redirectTo(SETTINGS_ROOT); return; }
+          const dest = destinazioneRamo(ramoId, currentUser);
+          if (dest !== `${SETTINGS_ROOT}?ramo=${encodeURIComponent(ramoId)}`) { await redirectTo(dest); return; }
+        }
+        await renderSettingsShell(container, { user: currentUser, view: 'domains', domainId: null, query });
+        return;
+      }
+
       // Restore the last visited sheet; without a stored target it stays on the
       // overview, instead of letting the first visit silently land in a form
       // (Critique 2026-07-27).
@@ -97,10 +110,13 @@ export async function render(container: HTMLElement, { user }: { user?: Settings
     // Direct call of a sheet: role guard + persistence.
     const leaf = findSettingsLeaf(path, currentUser);
     if (!leaf) {
+      if (vistaNuova()) { await redirectTo(SETTINGS_ROOT); return; } // coppia
       sessionStorage.setItem('yuvomi:settings:notice', 'accessRedirected');
       await redirectTo(ACCOUNT_LEAF);
       return;
     }
+    const voceParam = query.get('voce');
+    if (vistaNuova() && voceParam && !voceEsistente(voceParam, currentUser)) { await redirectTo(SETTINGS_ROOT); return; } // coppia
     // Moved sheet or retired option: to today's sheet with its section (S2); the
     // other parameters (OAuth result) travel along.
     const moved = movedSettingsUrl(path, window.location.search);
@@ -138,6 +154,12 @@ export async function update({ user, path, query }: { user?: SettingsUser | null
 
   if (path === SETTINGS_ROOT) {
     if (hasOAuthResult) return false; // otherwise /settings follows the address (R22, D2)
+    if (vistaNuova()) { // coppia
+      const ramoId = search.get('ramo');
+      if (ramoId && (!ramoVisibile(ramoId, user) || destinazioneRamo(ramoId, user) !== `${SETTINGS_ROOT}?ramo=${encodeURIComponent(ramoId)}`)) return false;
+      await renderSettingsShell(mountedContainer, { user, view: 'domains', domainId: null, query: search, incremental: !localeChanged });
+      return true;
+    }
     const domainId = view === 'domain' ? search.get('domain') : null;
     const domains = filterSettingsDomains(user);
     const resolvedView = view === 'domain' && domains.some((domain) => domain.id === domainId)
@@ -157,6 +179,7 @@ export async function update({ user, path, query }: { user?: SettingsUser | null
   const leaf = findSettingsLeaf(path, user);
   // Moved (sheet or option): not incremental; the regular path redirects.
   if (!leaf || leaf.path !== path || movedSettingsUrl(path as string, search)) return false;
+  if (vistaNuova() && search.has('voce') && !voceEsistente(search.get('voce')!, user)) return false; // coppia
 
   try {
     sessionStorage.setItem(SETTINGS_STORAGE_KEY, leaf.path);

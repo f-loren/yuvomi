@@ -4,18 +4,29 @@
  *          under /settings, with pure helpers for visibility, URL redirection and breadcrumbs.
  * Dependencies: /settings/registry.ts, /nav-icons.ts, ./parole.ts, ./vista.ts.
  */
+import { html } from 'lit-html';
 import { MODULE_ICON } from '/nav-icons.ts';
 import {
   SETTINGS_LEAVES,
   SETTINGS_SECTIONS,
+  extensionSettingsPaths,
   findSettingsLeaf,
   movedSettingsUrl,
+  settingsLeafDescription,
+  settingsLeafLabel,
   settingsSheetsForDomain,
   type SettingsLeaf,
   type SettingsSection,
   type SettingsUser,
 } from '/settings/registry.ts';
-import type { Voce } from './parole.ts';
+import { goTo, hydrateIcons } from '/settings/shell/common.ts';
+import { openSearch } from '/shell/navigation.ts';
+import { prefersInkText } from '/utils/contrast.ts';
+import { initials } from '/utils/initials.ts';
+import { draw, elementsOf, lazyImage } from '/utils/lit-draw.ts';
+import { safeUrl } from '/utils/safe-url.ts';
+import { dire, type Voce } from './parole.ts';
+import { gruppo, riquadri, type Riga } from './pezzi.ts';
 import { vistaNuova } from './vista.ts';
 
 type ScopeRamo = 'mine' | 'household';
@@ -54,6 +65,11 @@ export const SEZIONI_DIVISE: ReadonlySet<string> = new Set([
   'personal-account',
   'personal-appearance',
   'personal-notifications',
+]);
+
+const GRUPPI_RADICE: readonly GruppoRiquadri[] = Object.freeze([
+  { titolo: 'sezioni', voci: ['oggi', 'calendario', 'casa', 'finanze'] },
+  { titolo: 'applicazione', voci: ['dispositivo', 'famiglia', 'funzioni', 'sistema'] },
 ]);
 
 export const RAMI: readonly RamoAlbero[] = Object.freeze([
@@ -215,6 +231,12 @@ export function voceVisibile(voceOrId: VoceAlbero | string | null | undefined, u
   return sezioniDiVoce(voce, user).length > 0;
 }
 
+function scopeDiVoce(voce: VoceAlbero, user: SettingsUser | null | undefined): ScopeRamo {
+  if (voce.scope) return voce.scope;
+  const first = sezioniDiVoce(voce, user)[0] ?? SEZIONI_BY_ID.get(voce.sezioni[0]);
+  return first?.scope === 'household' ? 'household' : 'mine';
+}
+
 function vociVisibili(ramoId: string, user: SettingsUser | null | undefined): VoceAlbero[] {
   return VOCI.filter((v) => v.ramo === ramoId && voceVisibile(v, user));
 }
@@ -318,8 +340,8 @@ export function indirizzoImpostazioni(rawUrl: string, user?: SettingsUser | null
     for (const [k, v] of movedParams.entries()) params.set(k, v);
   }
 
-  if (base.startsWith('/settings/modules/ext/')) {
-    const extId = `extension-${base.slice('/settings/modules/ext/'.length)}`;
+  if (extensionSettingsPaths().includes(base)) {
+    const extId = `extension-${base.slice(base.lastIndexOf('/') + 1)}`;
     if (user != null && !extensionLeafByPath(base, user)) return '/settings';
     params.set('voce', extId);
     return `${base}?${params.toString()}`;
@@ -356,4 +378,244 @@ export function indirizzoImpostazioni(rawUrl: string, user?: SettingsUser | null
   const fallbackBranch = RAMO_DI_FOGLIO[sheet.id] ?? matching[0].ramo;
   if (user != null && !ramoVisibile(fallbackBranch, user)) return '/settings';
   return `/settings?ramo=${encodeURIComponent(fallbackBranch)}`;
+}
+
+function titoloRamo(ramoId: string): string {
+  const ramo = trovaRamo(ramoId);
+  return ramo ? dire(ramo.titolo) : '';
+}
+
+function percorsoDiRamo(ramoId: string): { indietro: string; percorso: string; titolo: string } {
+  const ramo = trovaRamo(ramoId);
+  if (!ramo) return { indietro: '/settings', percorso: dire('impostazioni'), titolo: dire('impostazioni') };
+  if (ramo.padre) {
+    return {
+      indietro: `/settings?ramo=${encodeURIComponent(ramo.padre)}`,
+      percorso: `${dire('impostazioni')} › ${titoloRamo(ramo.padre)}`,
+      titolo: dire(ramo.titolo),
+    };
+  }
+  return { indietro: '/settings', percorso: dire('impostazioni'), titolo: dire(ramo.titolo) };
+}
+
+function percorsoDiVoce(voce: VoceAlbero, user: SettingsUser | null | undefined): { indietro: string; percorso: string; titolo: string } {
+  const ramo = trovaRamo(voce.ramo);
+  const diretta = ramo ? Boolean(ramoDiretto(ramo.id, user)) : false;
+  if (ramo && !diretta) {
+    const parts = [dire('impostazioni')];
+    if (ramo.padre) parts.push(titoloRamo(ramo.padre));
+    parts.push(dire(ramo.titolo));
+    return {
+      indietro: `/settings?ramo=${encodeURIComponent(ramo.id)}`,
+      percorso: parts.join(' › '),
+      titolo: dire(voce.titolo),
+    };
+  }
+  if (ramo?.padre) {
+    return {
+      indietro: `/settings?ramo=${encodeURIComponent(ramo.padre)}`,
+      percorso: `${dire('impostazioni')} › ${titoloRamo(ramo.padre)}`,
+      titolo: dire(voce.titolo),
+    };
+  }
+  return {
+    indietro: '/settings',
+    percorso: dire('impostazioni'),
+    titolo: dire(voce.titolo),
+  };
+}
+
+function extensionLeafById(extId: string, user: SettingsUser | null | undefined): SettingsLeaf | null {
+  return settingsSheetsForDomain('modules', user).find((l) => l.id === extId && l.extensionModule) ?? null;
+}
+
+export function profonditaAlbero(activeLeaf: SettingsLeaf | null, query: URLSearchParams | undefined, user: SettingsUser | null | undefined): number {
+  const voceId = query?.get('voce');
+  if (activeLeaf && voceId) {
+    if (voceId.startsWith('extension-')) return 2;
+    const voce = trovaVoce(voceId);
+    if (!voce) return 0;
+    const ramo = trovaRamo(voce.ramo);
+    if (!ramo) return 1;
+    const diretta = Boolean(ramoDiretto(ramo.id, user));
+    if (ramo.padre) return diretta ? 2 : 3;
+    return diretta ? 1 : 2;
+  }
+  const ramoId = query?.get('ramo');
+  if (ramoId) {
+    const ramo = trovaRamo(ramoId);
+    if (!ramo) return 0;
+    return ramo.padre ? 2 : 1;
+  }
+  return 0;
+}
+
+function infoTestata(activeLeaf: SettingsLeaf | null, query: URLSearchParams | undefined, user: SettingsUser | null | undefined): { indietro: string; percorso: string; titolo: string } | null {
+  const voceId = query?.get('voce');
+  if (activeLeaf && voceId) {
+    if (voceId.startsWith('extension-')) {
+      return {
+        indietro: '/settings?ramo=funzioni',
+        percorso: `${dire('impostazioni')} › ${dire('funzioni')}`,
+        titolo: settingsLeafLabel(activeLeaf, (k) => k),
+      };
+    }
+    const voce = trovaVoce(voceId);
+    if (voce) return percorsoDiVoce(voce, user);
+  }
+  const ramoId = query?.get('ramo');
+  if (ramoId && trovaRamo(ramoId)) return percorsoDiRamo(ramoId);
+  return null;
+}
+
+export function disegnaTestata(toolbar: HTMLElement, {
+  activeLeaf,
+  query,
+  user,
+}: {
+  activeLeaf: SettingsLeaf | null;
+  query: URLSearchParams | undefined;
+  user: SettingsUser | null | undefined;
+}): void {
+  const info = infoTestata(activeLeaf, query, user);
+  toolbar.classList.remove('page-toolbar--title-tools');
+  if (!info) {
+    toolbar.dataset.mode = 'coppia-radice';
+    toolbar.classList.add('page-toolbar--narrow');
+    draw(toolbar, html`<h1 class="page-toolbar__title">${dire('impostazioni')}</h1>`);
+    return;
+  }
+  toolbar.dataset.mode = 'coppia-livello';
+  toolbar.classList.add('page-toolbar--narrow');
+  draw(toolbar, html`<a class="coppia-testata__indietro" href=${safeUrl(info.indietro)} aria-label="${dire('indietro')}" @click=${goTo(info.indietro)}
+    ><i data-lucide="chevron-left" aria-hidden="true"></i
+  ></a><div class="coppia-testata__testo"
+    ><p class="coppia-testata__percorso">${info.percorso}</p
+    ><h1 class="coppia-testata__titolo">${info.titolo}</h1>
+  </div>`);
+  hydrateIcons(toolbar);
+}
+
+function rigaPersona(user: SettingsUser | null | undefined): HTMLElement {
+  const nome = user?.display_name || user?.username || dire('account');
+  const sfondo = user?.avatar_color || 'var(--color-accent)';
+  const scuro = prefersInkText(user?.avatar_color) ? ' coppia-persona__avatar--ink' : '';
+  const href = '/settings?ramo=account';
+  return elementsOf(html`<section class="coppia-gruppo pz" aria-label="${dire('account')}"
+    ><div class="card"
+      ><a class="trow coppia-persona" href=${safeUrl(href)} data-coppia="account" @click=${goTo(href)}
+        ><span class="coppia-persona__avatar${scuro}" style="background:${sfondo}" aria-hidden="true"
+          >${user?.avatar_data ? lazyImage(user.avatar_data, nome) : initials(nome, '?')}</span
+        ><span class="trow-tx"
+          ><span class="trow-t">${nome}</span
+          ><span class="trow-s">${dire('accountRiga')}</span
+        ></span
+        ><span class="chev" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
+      </a>
+    </div>
+  </section>`)[0];
+}
+
+function rigaRamo(ramoId: string, user: SettingsUser | null | undefined): Riga | null {
+  const ramo = trovaRamo(ramoId);
+  if (!ramo || !ramoVisibile(ramoId, user)) return null;
+  return {
+    titolo: dire(ramo.titolo),
+    icona: ramo.icona,
+    vai: destinazioneRamo(ramoId, user),
+    id: ramoId,
+  };
+}
+
+function disegnaRadice(content: HTMLElement, user: SettingsUser | null | undefined): void {
+  const [cercaBtn] = elementsOf(html`<button type="button" class="coppia-cerca inp" @click=${() => openSearch()}
+    ><i data-lucide="search" aria-hidden="true"></i><span>${dire('cerca')}</span></button>`);
+  const parti: HTMLElement[] = [
+    cercaBtn,
+    rigaPersona(user),
+  ];
+  for (const g of GRUPPI_RADICE) {
+    const tiles = g.voci.map((id) => rigaRamo(id, user)).filter((x): x is Riga => x !== null);
+    if (tiles.length) parti.push(riquadri(dire(g.titolo), tiles));
+  }
+  parti.push(riquadri(dire('assistenza'), [
+    { titolo: dire('aiuto'), icona: 'circle-help', id: 'aiuto', tocca: () => void import('/shell/router/ports.ts').then((m) => m.showHelpModal()) },
+    { titolo: dire('novita'), icona: 'history', id: 'novita', tocca: () => void import('/shell/router/changelog.ts').then((m) => m.showChangelogModal()) },
+    { titolo: dire('esci'), icona: 'log-out', id: 'esci', tocca: () => void import('/shell/router/ports.ts').then((m) => m.confirmAndLogout()) },
+  ]));
+  const [wrap] = elementsOf(html`<div class="coppia-impostazioni coppia-nuova"></div>`);
+  wrap.append(...parti);
+  content.replaceChildren(wrap);
+  hydrateIcons(content);
+}
+
+function rigaVoce(voce: VoceAlbero): Riga {
+  return {
+    titolo: dire(voce.titolo),
+    frase: voce.sottotitolo ? dire(voce.sottotitolo) : undefined,
+    icona: voce.icona,
+    vai: indirizzoVoce(voce),
+    id: voce.id,
+  };
+}
+
+function disegnaRamo(content: HTMLElement, ramo: RamoAlbero, user: SettingsUser | null | undefined): void {
+  const parti: HTMLElement[] = [];
+  if (ramo.gruppi) {
+    for (const g of ramo.gruppi) {
+      const tiles = g.voci.map((id) => rigaRamo(id, user)).filter((x): x is Riga => x !== null);
+      if (tiles.length) parti.push(riquadri(dire(g.titolo), tiles));
+    }
+  } else {
+    const voci = vociVisibili(ramo.id, user);
+    if (ramo.raggruppa === false) {
+      if (voci.length) parti.push(gruppo('', voci.map(rigaVoce)));
+    } else {
+      const mine = voci.filter((v) => scopeDiVoce(v, user) === 'mine');
+      const household = voci.filter((v) => scopeDiVoce(v, user) === 'household');
+      const both = mine.length > 0 && household.length > 0;
+      if (mine.length) parti.push(gruppo(both ? dire('personali') : '', mine.map(rigaVoce)));
+      if (household.length) parti.push(gruppo(both ? dire('perLaFamiglia') : '', household.map(rigaVoce)));
+    }
+    if (ramo.id === 'funzioni') {
+      const estensioni = settingsSheetsForDomain('modules', user)
+        .filter((l) => l.id.startsWith('extension-') && l.extensionModule)
+        .map((l): Riga => ({
+          titolo: settingsLeafLabel(l, (k) => k),
+          frase: settingsLeafDescription(l, (k) => k) || undefined,
+          icona: l.icon,
+          vai: `${l.path}?voce=${encodeURIComponent(l.id)}`,
+          id: l.id,
+        }));
+      if (estensioni.length) parti.push(gruppo(dire('estensioni'), estensioni));
+    }
+  }
+  const [wrap] = elementsOf(html`<div class="coppia-impostazioni coppia-nuova"></div>`);
+  wrap.append(...parti);
+  content.replaceChildren(wrap);
+  hydrateIcons(content);
+  if (ramo.id === 'funzioni') {
+    void import('./zona.ts').then(({ righeDisponibili }) => {
+      if (!wrap.isConnected) return;
+      const spente = righeDisponibili();
+      if (!spente.length) return;
+      const card = gruppo(dire('disponibili'), spente);
+      wrap.append(card);
+      hydrateIcons(card);
+    });
+  }
+}
+
+export function renderAlbero(content: HTMLElement, query: URLSearchParams | undefined, user: SettingsUser | null | undefined): void {
+  const ramo = trovaRamo(query?.get('ramo'));
+  if (ramo && ramoVisibile(ramo.id, user)) {
+    disegnaRamo(content, ramo, user);
+    return;
+  }
+  disegnaRadice(content, user);
+}
+
+export function voceEsistente(voceId: string, user: SettingsUser | null | undefined): boolean {
+  if (voceId.startsWith('extension-')) return Boolean(extensionLeafById(voceId, user));
+  return voceVisibile(voceId, user);
 }

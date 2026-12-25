@@ -51,3 +51,29 @@ export function gruppo(titolo: string, righe: Riga[], livello: 2 | 4 = 2): HTMLE
     }<div class="card">${righe.map(rigaMarkup)}</div
   ></section>`)[0];
 }
+
+function riquadroMarkup({ titolo, icona, vai, tocca, id }: Riga) {
+  const dentro = html`<span class="trow-ic coppia-riquadro__ic" aria-hidden="true">${moduleIconEl(icona, 'coppia-riga__glifo')}</span
+    ><span class="coppia-riquadro__titolo">${titolo}</span>`;
+  const clic = (event: Event) => {
+    if (vai) {
+      const m = event as MouseEvent;
+      if (m.metaKey || m.ctrlKey || m.shiftKey || m.altKey) return;
+      event.preventDefault();
+    }
+    if (tocca) tocca();
+    else if (vai) navigate(vai);
+  };
+  return vai
+    ? html`<a class="scheda coppia-riquadro" href=${safeUrl(vai)} data-coppia=${id ?? nothing} @click=${clic}>${dentro}</a>`
+    : html`<button type="button" class="scheda coppia-riquadro" data-coppia=${id ?? nothing} @click=${clic}>${dentro}</button>`;
+}
+
+/** A 2-column grid of compact icon+title tiles, with an optional heading. */
+export function riquadri(titolo: string, righe: Riga[]): HTMLElement {
+  const id = `coppia-gruppo-${++contatore}`;
+  return elementsOf(html`<section class="coppia-gruppo pz" aria-labelledby=${titolo ? id : nothing}
+    >${titolo ? html`<h2 class="coppia-gruppo__titolo" id="${id}">${titolo}</h2>` : nothing
+    }<div class="coppia-riquadri">${righe.map(riquadroMarkup)}</div
+  ></section>`)[0];
+}

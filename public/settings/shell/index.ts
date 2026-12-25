@@ -10,6 +10,8 @@ import { createNavigation, revealActiveNavigationLink, updateNavigationActiveSta
 import { renderOverview, revealOverviewSection } from './overview.ts';
 import { renderToolbar } from './leaf-header.ts';
 import { SECTION_WAIT_MS, awaitSections, renderLeafContent, revealSectionsInOrder } from './leaf.ts';
+import { disegnaTestata, profonditaAlbero, renderAlbero } from '/coppia/impostazioni.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 
 /** The options of renderSettingsShell. */
 interface SettingsShellOptions {
@@ -160,6 +162,44 @@ export async function renderSettingsShell(container: HTMLElement, {
   }
 
   const page = shell.closest<HTMLElement>('.settings-page');
+  if (vistaNuova() && page) { // coppia: tree navigation across root, branch and voice levels
+    const prevDepth = Number(page.dataset.coppiaProfondita ?? -1);
+    const nextDepth = profonditaAlbero(activeLeaf, query, user);
+    const markDepth = () => {
+      page.dataset.coppiaProfondita = String(nextDepth);
+      page.classList.toggle('settings-page--leaf', Boolean(activeLeaf));
+    };
+    const treeDrill = existingShell && prevDepth >= 0 && prevDepth !== nextDepth
+      ? (nextDepth > prevDepth ? 1 : -1)
+      : 0;
+    const toolbarEl = page.querySelector<HTMLElement>(':scope > .page-toolbar');
+    const leafDomainEl = activeLeaf ? domains.find((entry) => entry.id === activeLeaf.domainId) : null;
+    if (activeLeaf && leafDomainEl) {
+      if (treeDrill) {
+        let loading: Promise<void> | null = null;
+        await swapRegion(page, () => {
+          markDepth();
+          if (toolbarEl) disegnaTestata(toolbarEl, { activeLeaf, query, user });
+          loading = renderLeafContent(content, activeLeaf, leafDomainEl, user, query);
+          return loading;
+        }, { direction: treeDrill });
+        await loading;
+        return;
+      }
+      markDepth();
+      if (toolbarEl) disegnaTestata(toolbarEl, { activeLeaf, query, user });
+      await renderLeafContent(content, activeLeaf, leafDomainEl, user, query);
+      return;
+    }
+    const paintTree = () => {
+      markDepth();
+      if (toolbarEl) disegnaTestata(toolbarEl, { activeLeaf: null, query, user });
+      renderAlbero(content, query, user);
+    };
+    if (treeDrill) await swapRegion(page, paintTree, { direction: treeDrill });
+    else paintTree();
+    return;
+  }
   const wasLeaf = Boolean(page?.classList.contains('settings-page--leaf'));
   // Mark the level (title hierarchy, header). On drill-down only IN the transition
   // (Critique R21): before, the mark already stood in the old picture.
