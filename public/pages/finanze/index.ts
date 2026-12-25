@@ -12,6 +12,7 @@ import { errorSentence } from '/utils/friendly-error.ts';
 import { draw } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { formatMoney } from '/utils/money.ts';
+import { showToast } from '/utils/toast-show.ts';
 import { bilancia, cronologia, debitiMiei, parti, righeSaldo, tinta } from '/coppia/finanze/conto.ts';
 import type { Debito, Voce } from '/coppia/finanze/conto.ts';
 import { giornoDi, leggi, leggiGruppi, leggiOpzioni } from '/coppia/finanze/dati.ts';
@@ -97,6 +98,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   let quante = 1;
   let giro = 0;
   let fisseAperte: boolean | null = null;
+  let mostrati: string | null = null;
   let altreAggiunte = false;
   const mostraAltre = () => {
     if (altreAggiunte) return;
@@ -107,6 +109,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   function scegli(id: number): void {
     scelto = id;
     quante = 1;
+    mostrati = null;
     localStorage.setItem(GRUPPO_KEY, String(id));
     // Back and reload read the address first: it names the group on screen.
     const qui = `/finanze?group=${id}`;
@@ -115,7 +118,8 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   }
 
   function mostra(dati: Dati): void {
-    const contesto: Contesto = { dati, opzioni, io, ricarica };
+    mostrati = JSON.stringify(dati);
+    const contesto: Contesto = { dati, opzioni, io, ricarica: () => ricarica() };
     const { gruppi, gruppo, membri } = dati;
     const debiti = debitiMiei(dati.saldi, io.id);
     const legge = isNavModuleReadOnly('budget');
@@ -154,7 +158,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
     (nuova ?? stesso)?.focus({ preventScroll: !nuova });
   }
 
-  async function ricarica(): Promise<void> {
+  async function ricarica(alRitorno = false): Promise<void> {
     const mio = ++giro;
     // A later call, or a page that is gone, takes the answer's place.
     const vale = () => mio === giro && corpo.isConnected;
@@ -163,6 +167,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       const gruppo = gruppi.find((g) => g.id === scelto) ?? gruppi[0];
       if (!gruppo) {
         if (vale()) {
+          mostrati = null;
           draw(fisse, nothing);
           draw(elenco, nothing);
           draw(saldo, html`<div class="card"><div class="empty"><p class="empty-t">${dire('nessunGruppo')}</p><p class="empty-s">${dire('nessunGruppoS')}</p>
@@ -172,12 +177,17 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         return;
       }
       const [dati, opz] = await Promise.all([leggi(gruppi, gruppo, quante), caricaOpzioni]);
-      if (vale()) {
-        opzioni = opz;
-        mostra(dati);
-      }
+      if (!vale()) return;
+      opzioni = opz;
+      if (alRitorno && mostrati !== null && JSON.stringify(dati) === mostrati) return;
+      mostra(dati);
     } catch (errore) {
       if (!vale()) return;
+      if (alRitorno && mostrati !== null) {
+        showToast(errorSentence(errore), 'danger');
+        return;
+      }
+      mostrati = null;
       draw(fisse, nothing);
       draw(elenco, nothing);
       draw(saldo, html`<div class="card"><div class="empty" role="alert"><p class="empty-t">${dire('errore')}</p><p class="empty-s">${errorSentence(errore)}</p>
@@ -189,7 +199,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   // The other phone books too: coming back to the app shows the balance of now.
   const torna = () => {
     if (!corpo.isConnected) document.removeEventListener('visibilitychange', torna);
-    else if (document.visibilityState === 'visible') void ricarica();
+    else if (document.visibilityState === 'visible') void ricarica(true);
   };
   document.addEventListener('visibilitychange', torna);
 
