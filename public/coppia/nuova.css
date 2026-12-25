@@ -416,6 +416,18 @@ html[data-vista="nuova"] .nav-bottom__items {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html[data-vista="nuova"] .pz .btn:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
+    background: var(--tasto-sopra);
+    background: color-mix(in srgb, var(--colore-tasto), var(--colore-inchiostro) var(--tint-state));
+  }
+
+  html[data-vista="nuova"] .pz .btn.pri:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
+    background: var(--colore-giallo-sopra);
+    background: color-mix(in srgb, var(--colore-giallo), var(--colore-buio) var(--tint-state));
+  }
+}
+
 /* ---- Our pages ---- */
 
 /* The author's row lists are a column with a gap; ours are PindotUI cards. */
