@@ -5,6 +5,7 @@
  * Dependencies: /settings/registry.ts, /nav-icons.ts, ./parole.ts, ./vista.ts.
  */
 import { html } from 'lit-html';
+import { t } from '/i18n.js';
 import { MODULE_ICON } from '/nav-icons.ts';
 import {
   SETTINGS_LEAVES,
@@ -14,6 +15,7 @@ import {
   movedSettingsUrl,
   settingsLeafDescription,
   settingsLeafLabel,
+  settingsSheetSections,
   settingsSheetsForDomain,
   type SettingsLeaf,
   type SettingsSection,
@@ -457,7 +459,7 @@ function infoTestata(activeLeaf: SettingsLeaf | null, query: URLSearchParams | u
       return {
         indietro: '/settings?ramo=funzioni',
         percorso: `${dire('impostazioni')} › ${dire('funzioni')}`,
-        titolo: settingsLeafLabel(activeLeaf, (k) => k),
+        titolo: settingsLeafLabel(activeLeaf, t),
       };
     }
     const voce = trovaVoce(voceId);
@@ -581,8 +583,8 @@ function disegnaRamo(content: HTMLElement, ramo: RamoAlbero, user: SettingsUser 
       const estensioni = settingsSheetsForDomain('modules', user)
         .filter((l) => l.id.startsWith('extension-') && l.extensionModule)
         .map((l): Riga => ({
-          titolo: settingsLeafLabel(l, (k) => k),
-          frase: settingsLeafDescription(l, (k) => k) || undefined,
+          titolo: settingsLeafLabel(l, t),
+          frase: settingsLeafDescription(l, t) || undefined,
           icona: l.icon,
           vai: `${l.path}?voce=${encodeURIComponent(l.id)}`,
           id: l.id,
@@ -618,4 +620,32 @@ export function renderAlbero(content: HTMLElement, query: URLSearchParams | unde
 export function voceEsistente(voceId: string, user: SettingsUser | null | undefined): boolean {
   if (voceId.startsWith('extension-')) return Boolean(extensionLeafById(voceId, user));
   return voceVisibile(voceId, user);
+}
+
+/** Builds a derived single-voice leaf and its visible sections for leaf.ts. */
+export function voceFoglio(
+  leaf: SettingsLeaf,
+  user: SettingsUser | null | undefined,
+  query: URLSearchParams | undefined,
+): { id: string; leaf: SettingsLeaf; sections: SettingsSection[] } | null {
+  const voceId = query?.get('voce');
+  if (!voceId) return null;
+  if (voceId.startsWith('extension-')) {
+    const extLeaf = extensionLeafById(voceId, user);
+    if (!extLeaf) return null;
+    return {
+      id: voceId,
+      leaf: { ...leaf, id: voceId, labelKey: settingsLeafLabel(extLeaf, t), descriptionKey: undefined, module: undefined },
+      sections: settingsSheetSections(extLeaf, user),
+    };
+  }
+  const voce = trovaVoce(voceId);
+  if (!voce) return null;
+  const sections = sezioniDiVoce(voce, user);
+  if (!sections.length) return null;
+  return {
+    id: voce.id,
+    leaf: { ...leaf, id: voce.id, labelKey: dire(voce.titolo), descriptionKey: undefined, module: undefined },
+    sections,
+  };
 }

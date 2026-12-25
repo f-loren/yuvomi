@@ -1099,4 +1099,79 @@ html[data-vista="nuova"] .pz .coppia-riquadro__ic {
   object-fit: cover;
 }
 
+/* ---- Settings voices and split sections (coppia) ---- */
+
+html[data-vista="nuova"] .settings-leaf[data-voce] {
+  padding-block-start: var(--space-3);
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce] .settings-section:has(> #logout-btn) {
+  display: none;
+}
+
+/* Split personal-account */
+html[data-vista="nuova"] .settings-leaf[data-voce="dati-personali"] #settings-section-personal-account > .settings-section > :is(.settings-card, #passkeys-card):not(:has(#profile-form)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="altri-dispositivi"] #settings-section-personal-account > .settings-section > :is(.settings-card, #passkeys-card):not(#signed-in-devices, :has(#logout-others-btn)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="password-accesso"] #settings-section-personal-account > .settings-section > .settings-card:is(:has(#profile-form), #signed-in-devices, :has(#logout-others-btn)) {
+  display: none;
+}
+
+/* Split personal-appearance */
+html[data-vista="nuova"] .settings-leaf[data-voce="tema"] #settings-section-personal-appearance > .settings-section:not(:has(#theme-toggle)),
+html[data-vista="nuova"] .settings-leaf[data-voce="tema"] #settings-section-personal-appearance > .settings-section:has(#theme-toggle) > .settings-section__title {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance > .settings-section:not(:has(#locale-select)),
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance .settings-setting-row:has(#data-language-select),
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance > .settings-section:has(#locale-select) > .settings-group__footer,
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance > .settings-section:has(#locale-select) > .settings-section__title {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:is(:has(#theme-toggle), :has(#module-colors-group)),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#locale-select),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#currency-select),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#locale-select):not(:has(#data-language-select)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#data-language-select) {
+  border-block-start: 0;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance > .settings-section:not(:has(#currency-select)),
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance > .settings-section:has(#currency-select) > .settings-section__title,
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance .settings-setting-row:not(:has(#currency-select)),
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance #custom-formats,
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance #formats-household-hint {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance .settings-setting-row:has(#currency-select) {
+  border-block-start: 0;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="colori"] #settings-section-personal-appearance > .settings-section:not(:has(#module-colors-group)),
+html[data-vista="nuova"] .settings-leaf[data-voce="colori"] #settings-section-personal-appearance > .settings-section:has(#module-colors-group) > .settings-section__title {
+  display: none;
+}
+
+/* Split personal-notifications */
+html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:not(:has(#push-toggle)),
+html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:has(#push-toggle) > .settings-section__title {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="canali-notifica"] #settings-section-personal-notifications > .settings-section:not(#notification-channels-section),
+html[data-vista="nuova"] .settings-leaf[data-voce="canali-notifica"] #settings-section-personal-notifications #notification-channels-section > .settings-section__title {
+  display: none;
+}
+
 }
