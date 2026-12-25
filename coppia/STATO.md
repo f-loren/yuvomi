@@ -6,7 +6,7 @@
 - Checklist:
   - [x] albero, schermate e aspetto approvati dal proprietario; analisi delle animazioni: `coppia/compiti/animazioni-resoconto.md`
   - [ ] compito 1, ramo `correzioni-movimento`: `coppia/compiti/1-animazioni.md`
-  - [ ] compito 2, ramo `impostazioni-albero`: `coppia/compiti/2-impostazioni.md`, con `A-impostazioni.png`, `B-albero.png`, `C-pagina-casa.png`
+  - [x] compito 2, ramo `impostazioni-albero`: albero completo in `/settings` (quinta voce «Impostazioni» al posto di «Profilo»), parti divise, redirect e ricerca globale con percorso, pagina Casa a riquadri per gruppi, testata e spazi allineati; inviato su GitHub senza PR e senza unire. Da rivedere e provare su telefoni veri prima dell'eventuale unione.
   - [ ] dopo i due compiti: PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`), con la procedura della consegna «Rifare l'interfaccia con PindotUI» più sotto
 - Un compito alla volta, ciascuno in un ramo da `vista-semplice`. Nessun codice dei due compiti è ancora scritto. Ogni ramo va rivisto e provato prima della PR; si unisce solo con il sì del proprietario, perché l'unione pubblica l'immagine.
 - Non verificato: nulla è stato provato su telefoni veri; le istruzioni non sono ancora state eseguite.

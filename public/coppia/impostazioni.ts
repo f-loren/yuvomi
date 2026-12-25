@@ -7,6 +7,9 @@
 import { html } from 'lit-html';
 import { t } from '/i18n.js';
 import {
+  SETTINGS_STORAGE_KEY,
+  findSettingsLeaf,
+  movedSettingsUrl,
   settingsLeafDescription,
   settingsLeafLabel,
   settingsSheetSections,
@@ -41,8 +44,6 @@ import {
 } from './albero.ts';
 import { dire, type Voce } from './parole.ts';
 import { gruppo, riquadri, type Riga } from './pezzi.ts';
-
-export { indirizzoImpostazioni, ramoVisibile, destinazioneRamo };
 
 const GRUPPI_RADICE: readonly { titolo: Voce; voci: readonly string[] }[] = Object.freeze([
   { titolo: 'sezioni', voci: ['oggi', 'calendario', 'casa', 'finanze'] },
@@ -148,10 +149,10 @@ function rigaRamo(ramoId: string, user: SettingsUser | null | undefined): Riga |
 }
 
 function disegnaRadice(content: HTMLElement, user: SettingsUser | null | undefined): void {
-  const [cercaBtn] = elementsOf(html`<button type="button" class="coppia-cerca inp" @click=${() => openSearch()}
-    ><i data-lucide="search" aria-hidden="true"></i><span>${dire('cerca')}</span></button>`);
+  const [cercaWrap] = elementsOf(html`<div class="pz"><button type="button" class="coppia-cerca inp" @click=${() => openSearch()}
+    ><i data-lucide="search" aria-hidden="true"></i><span>${dire('cerca')}</span></button></div>`);
   const parti: HTMLElement[] = [
-    cercaBtn,
+    cercaWrap,
     rigaPersona(user),
   ];
   for (const g of GRUPPI_RADICE) {
@@ -235,9 +236,83 @@ export function renderAlbero(content: HTMLElement, query: URLSearchParams | unde
   disegnaRadice(content, user);
 }
 
-export function voceEsistente(voceId: string, user: SettingsUser | null | undefined): boolean {
+function voceEsistente(voceId: string, user: SettingsUser | null | undefined): boolean {
   if (voceId.startsWith('extension-')) return Boolean(extensionLeafById(voceId, user));
   return voceVisibile(voceId, user);
+}
+
+type RenderShellFn = (
+  container: HTMLElement,
+  opts: { user: SettingsUser | null | undefined; view?: string | null; domainId?: string | null; leaf?: SettingsLeaf | null; query?: URLSearchParams; incremental?: boolean },
+) => Promise<void>;
+
+/** Handles the entire settings controller render() branch under vistaNuova(). */
+export async function renderAlberoPagina(
+  container: HTMLElement,
+  path: string,
+  query: URLSearchParams,
+  user: SettingsUser | null | undefined,
+  redirectTo: (target: string) => void,
+  renderShell: RenderShellFn,
+): Promise<void> {
+  if (path === '/settings') {
+    if (query.has('sync_ok') || query.has('sync_error')) {
+      const target = indirizzoImpostazioni(`/settings?${query.toString()}`, user);
+      if (target !== '/settings' && findSettingsLeaf('/settings/modules/calendar-sync', user)) {
+        redirectTo(target);
+        return;
+      }
+    }
+    if (query.has('view')) { redirectTo('/settings'); return; }
+    const ramoId = query.get('ramo');
+    if (ramoId) {
+      if (!ramoVisibile(ramoId, user)) { redirectTo('/settings'); return; }
+      const dest = destinazioneRamo(ramoId, user);
+      if (dest !== `/settings?ramo=${encodeURIComponent(ramoId)}`) { redirectTo(dest); return; }
+    }
+    await renderShell(container, { user, view: 'domains', domainId: null, query });
+    return;
+  }
+
+  const leaf = findSettingsLeaf(path, user);
+  if (!leaf) { redirectTo('/settings'); return; }
+  const voceParam = query.get('voce');
+  if (!voceParam) {
+    const raw = path + window.location.search;
+    const target = indirizzoImpostazioni(raw, user);
+    if (target !== raw) { redirectTo(target); return; }
+  } else if (!voceEsistente(voceParam, user)) {
+    redirectTo('/settings');
+    return;
+  }
+  const moved = movedSettingsUrl(path, window.location.search);
+  if (leaf.path !== path || moved) { redirectTo(moved ?? leaf.path); return; }
+  try { sessionStorage.setItem(SETTINGS_STORAGE_KEY, leaf.path); } catch { /* optional */ }
+  await renderShell(container, { user, leaf, query });
+}
+
+/** Handles the entire settings controller update() branch under vistaNuova(). */
+export async function aggiornaAlberoPagina(
+  container: HTMLElement,
+  path: string,
+  search: URLSearchParams,
+  user: SettingsUser | null | undefined,
+  incremental: boolean,
+  renderShell: RenderShellFn,
+): Promise<boolean> {
+  if (path === '/settings') {
+    if (search.has('sync_ok') || search.has('sync_error') || search.has('view')) return false;
+    const ramoId = search.get('ramo');
+    if (ramoId && (!ramoVisibile(ramoId, user) || destinazioneRamo(ramoId, user) !== `/settings?ramo=${encodeURIComponent(ramoId)}`)) return false;
+    await renderShell(container, { user, view: 'domains', domainId: null, query: search, incremental });
+    return true;
+  }
+  const leaf = findSettingsLeaf(path, user);
+  if (!leaf || leaf.path !== path || movedSettingsUrl(path, search)) return false;
+  if (!search.has('voce') || !voceEsistente(search.get('voce')!, user)) return false;
+  try { sessionStorage.setItem(SETTINGS_STORAGE_KEY, leaf.path); } catch { /* optional */ }
+  await renderShell(container, { user, leaf, query: search, incremental });
+  return true;
 }
 
 /** Builds a derived single-voice leaf and its visible sections for leaf.ts. */

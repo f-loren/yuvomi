@@ -43,7 +43,7 @@
 .coppia-altro__corpo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .coppia-cerca {
@@ -90,6 +90,10 @@
   }
 
   @media (max-width: 399px) {
+    html[data-vista="nuova"] .nav-bottom {
+      padding-inline: var(--space-1);
+    }
+
     html[data-vista="nuova"] .nav-bottom .nav-item__label {
       font-size: 0.6875rem;
     }
@@ -422,7 +426,7 @@ html[data-vista="nuova"] .coppia-cerca.inp {
 }
 
 html[data-vista="nuova"] .coppia-gruppo__titolo {
-  margin: 0 0 var(--spazio-2);
+  margin: 0 0 var(--space-3);
   padding-inline: var(--spazio-5);
   color: var(--color-text-primary);
   font-size: var(--corpo-titolo-3);
@@ -992,9 +996,21 @@ html[data-vista="nuova"] .settings-shell__content {
   margin-inline: auto;
 }
 
+html[data-vista="nuova"] .settings-page--leaf .settings-shell-header {
+  display: flex;
+}
+
 html[data-vista="nuova"] .settings-shell-header {
   border: 0;
   background: var(--color-bg);
+}
+
+html[data-vista="nuova"] .settings-shell-header[data-mode^="coppia-"] > .module-seal--head {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-shell-header[data-mode="coppia-radice"] {
+  min-block-size: 64px;
 }
 
 html[data-vista="nuova"] .settings-shell-header[data-mode="coppia-livello"] {
@@ -1090,13 +1106,13 @@ html[data-vista="nuova"] .pz .coppia-riquadro__ic {
   block-size: 36px;
   overflow: hidden;
   border-radius: var(--radius-full);
-  color: var(--color-surface);
+  color: var(--color-text-on-accent);
   font-size: var(--type-caption);
   font-weight: 600;
 }
 
 .coppia-persona__avatar--ink {
-  color: var(--color-text-primary);
+  color: var(--color-ink-on-bright);
 }
 
 .coppia-persona__avatar img {
@@ -1141,7 +1157,8 @@ html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-pe
   display: none;
 }
 
-html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:is(:has(#theme-toggle), :has(#module-colors-group)),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#theme-toggle),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#module-colors-group),
 html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#locale-select),
 html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#currency-select),
 html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#locale-select):not(:has(#data-language-select)) {
@@ -1154,7 +1171,10 @@ html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-p
 
 html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance > .settings-section:not(:has(#currency-select)),
 html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance > .settings-section:has(#currency-select) > .settings-section__title,
-html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance .settings-setting-row:not(:has(#currency-select)),
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance .settings-setting-row:not(:has(#currency-select)) {
+  display: none;
+}
+
 html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance #custom-formats,
 html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance #formats-household-hint {
   display: none;
