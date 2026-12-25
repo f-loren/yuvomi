@@ -36,6 +36,8 @@ const { buildSplits } = await import('../server/services/split-expenses.js');
 const { tentativo } = await import('../public/coppia/finanze/tentativo.ts');
 const { navCatalog } = await import('../public/shell/router/nav-items.ts');
 const { routerState, shellState } = await import('../public/shell/router/state.ts');
+const { SETTINGS_SECTIONS, RENAMED_SETTINGS_SOURCE_PATHS } = await import('../public/settings/registry.ts');
+const impostazioni = await import('../public/coppia/impostazioni.ts');
 
 const accendi = (/** @type {boolean} */ on) => { if (on) document.documentElement.dataset.vista = 'nuova'; else delete document.documentElement.dataset.vista; };
 const file = (/** @type {string} */ nome) => readFileSync(new URL(nome, PUBLIC), 'utf8');
@@ -322,4 +324,121 @@ test('a booking: a second tap does nothing, a lost answer goes out again unchang
   assert.equal((await una.manda({ a: 3 })).stato, 'rifiutato');
   await una.manda({ a: 4 });
   assert.equal(new Set(partiti.slice(-3).map(([, chiave]) => chiave)).size, 3, 'a refusal is over: the next one is a new booking');
+});
+
+test('settings tree: every section is assigned, unsplit sections appear once, unknown sections fail', () => {
+  const checkCoverage = (/** @type {readonly { id: string }[]} */ sections) => {
+    const missing = [];
+    const duplicated = [];
+    for (const section of sections) {
+      const owners = impostazioni.VOCI.filter((v) => v.sezioni.includes(section.id));
+      if (!owners.length) missing.push(section.id);
+      if (!impostazioni.SEZIONI_DIVISE.has(section.id) && owners.length > 1) duplicated.push(section.id);
+    }
+    return { missing, duplicated };
+  };
+  assert.deepEqual(checkCoverage(SETTINGS_SECTIONS), { missing: [], duplicated: [] });
+  assert.deepEqual(
+    checkCoverage([...SETTINGS_SECTIONS, { id: 'author-new-section' }]).missing,
+    ['author-new-section'],
+  );
+  // Every voice section references a real section in SETTINGS_SECTIONS.
+  const known = new Set(SETTINGS_SECTIONS.map((s) => s.id));
+  for (const v of impostazioni.VOCI) {
+    for (const id of v.sezioni) assert.ok(known.has(id), `${v.id} -> ${id}`);
+  }
+});
+
+test('settings tree: every option maps to one voice containing its section', () => {
+  const admin = { role: 'admin' };
+  const member = { role: 'member' };
+  for (const section of SETTINGS_SECTIONS) {
+    for (const entry of section.options ?? []) {
+      const key = typeof entry === 'string' ? entry : entry.key;
+      for (const user of [admin, member]) {
+        const target = impostazioni.vocePerOpzione(section.id, key, user);
+        assert.ok(target, `${section.id}:${key} (${user.role})`);
+        assert.ok(target.sezioni.includes(section.id), `${section.id}:${key} -> ${target.id}`);
+      }
+    }
+  }
+  assert.equal(impostazioni.vocePerOpzione('personal-account', 'settings.twoFactorTitle', admin)?.id, 'password-accesso');
+  assert.equal(impostazioni.vocePerOpzione('admin-family', 'settings.twoFactorTitle', admin)?.id, 'membri');
+  assert.equal(impostazioni.vocePerOpzione('personal-appearance', 'settings.currencyLabel', admin)?.id, 'finanze');
+  assert.equal(impostazioni.vocePerOpzione('personal-appearance', 'settings.currencyLabel', member)?.id, 'regione');
+});
+
+test('settings tree: non-admins do not see admin-only voices, branches or tiles', () => {
+  const admin = { role: 'admin' };
+  const member = { role: 'member' };
+  assert.equal(impostazioni.ramoVisibile('finanze', admin), true);
+  assert.equal(impostazioni.ramoVisibile('finanze', member), false);
+  assert.equal(impostazioni.ramoVisibile('sistema', member), false);
+  assert.equal(impostazioni.voceVisibile('canali-notifica', member), false);
+  assert.equal(impostazioni.voceVisibile('scadenze', member), false);
+  for (const hidden of ['cucina', 'pulizie', 'contatti', 'ricompense']) {
+    assert.equal(impostazioni.ramoVisibile(hidden, member), false, hidden);
+  }
+  assert.equal(impostazioni.destinazioneRamo('oggi', member), '/settings/personal/weather?voce=meteo');
+  assert.equal(impostazioni.destinazioneRamo('famiglia', member), '/settings/personal/appearance?voce=regione');
+  assert.equal(impostazioni.destinazioneRamo('attivita', member), '/settings/modules/tasks?voce=nuove-attivita');
+  assert.equal(impostazioni.destinazioneRamo('documenti', member), '/settings/modules/documents?voce=cartelle-dinamiche');
+  assert.equal(impostazioni.destinazioneRamo('calendario', member), '/settings?ramo=calendario');
+  assert.equal(impostazioni.destinazioneRamo('finanze', admin), '/settings/modules/budget?voce=finanze');
+  for (const v of impostazioni.VOCI) {
+    if (impostazioni.voceVisibile(v, member)) {
+      assert.ok(impostazioni.sezioniDiVoce(v, member).every((s) => !s.adminOnly), v.id);
+    }
+  }
+  for (const g of impostazioni.RAMI.find((r) => r.id === 'casa')?.gruppi ?? []) {
+    const visibleTiles = g.voci.filter((id) => impostazioni.ramoVisibile(id, member));
+    if (g.titolo === 'cucinaSpesa') assert.deepEqual(visibleTiles, []);
+  }
+});
+
+test('settings tree: old and direct URLs resolve cleanly with no cycles', () => {
+  const admin = { role: 'admin' };
+  const member = { role: 'member' };
+  accendi(true);
+  const cases = [
+    ['/profilo', admin, '/settings'],
+    ['/settings?view=domains', admin, '/settings'],
+    ['/settings?view=domain&domain=modules', admin, '/settings'],
+    ['/settings?sync_ok=google', admin, '/settings/modules/calendar-sync?sync_ok=google&section=sync-calendar&voce=account-collegati'],
+    ['/settings?sync_error=denied', admin, '/settings/modules/calendar-sync?sync_error=denied&section=sync-calendar&voce=account-collegati'],
+    ['/settings?sync_ok=google', member, '/settings'],
+    ['/settings/modules/calendar?option=settings.calendarAssignMeLabel', member, '/settings/modules/calendar?option=settings.calendarAssignMeLabel&voce=nuovi-eventi'],
+    ['/settings/personal/appearance?option=settings.currencyLabel', admin, '/settings/modules/budget?option=settings.currencyLabel&voce=finanze'],
+    ['/settings/personal/appearance?option=settings.currencyLabel', member, '/settings/personal/appearance?option=settings.currencyLabel&voce=regione'],
+    ['/settings/modules/budget', admin, '/settings/modules/budget?voce=finanze'],
+    ['/settings/modules/budget', member, '/settings'],
+    ['/settings/personal/feeds?option=settings.cycleFeedTitle', member, '/settings/modules/health?section=feed-cycle&option=settings.cycleFeedTitle&voce=esportazione-salute'],
+    ['/settings/modules/options?option=settings.rewardsEnableLabel', admin, '/settings/modules/active?section=modules-active&voce=funzioni-attive'],
+    ['/settings/modules/calendar', admin, '/settings?ramo=calendario'],
+    ['/settings/modules/tasks', member, '/settings/modules/tasks?voce=nuove-attivita'],
+    ['/settings/modules/tasks', admin, '/settings?ramo=attivita'],
+  ];
+  for (const [input, user, expected] of cases) {
+    assert.equal(impostazioni.indirizzoImpostazioni(/** @type {string} */ (input), /** @type {any} */ (user)), expected, `${input} (${/** @type {any} */ (user).role})`);
+  }
+  for (const oldPath of RENAMED_SETTINGS_SOURCE_PATHS) {
+    const resolved = impostazioni.indirizzoImpostazioni(oldPath, admin);
+    assert.ok(resolved.startsWith('/settings'), `${oldPath} -> ${resolved}`);
+    if (resolved.includes('voce=')) {
+      assert.equal(impostazioni.indirizzoImpostazioni(resolved, admin), resolved, `cycle on ${resolved}`);
+    }
+  }
+  // Any URL with voce= is never redirected.
+  for (const v of impostazioni.VOCI) {
+    const direct = impostazioni.indirizzoVoce(v);
+    assert.equal(impostazioni.indirizzoImpostazioni(direct, admin), direct);
+    assert.equal(impostazioni.indirizzoImpostazioni(direct, member), direct);
+  }
+});
+
+test('settings tree: without the new interface mark, URLs stay unchanged', () => {
+  accendi(false);
+  for (const url of ['/profilo', '/settings?view=domains', '/settings/modules/calendar', '/settings?sync_ok=1']) {
+    assert.equal(impostazioni.indirizzoImpostazioni(url, { role: 'admin' }), url);
+  }
 });
