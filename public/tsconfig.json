@@ -10,7 +10,7 @@
   },
   "include": ["./**/*", "../types/**/*.d.ts"],
   "exclude": [
-    "./vendor/**", "./coppia/pindot/**",
+    "./vendor/**",
     "./browser-floor.js", "./night-hours.js", "./theme-init.js", "./lang-init.js",
     "./static-page-title.js", "./boot-fetch.js", "./lucide-scope.js"
   ]

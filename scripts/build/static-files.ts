@@ -70,7 +70,7 @@ export const COPY_LIST: readonly CopyEntry[] = [
   { path: 'coppia/pindot/Jost-latin-ext.woff2', precache: true, why: 'coppia: the same face, extended latin' },
   { path: 'coppia/pindot/Jost-OFL.txt', precache: true, why: 'coppia: licence of Jost' },
   { path: 'coppia/pindot/LICENZA.txt', precache: true, why: 'coppia: licence of PindotUI (AGPL-3.0)' },
-  { path: 'coppia/pindot/', precache: false, why: 'coppia: the untouched copy of PindotUI, source of pindot-pagine.css' },
+  { path: 'coppia/pindot/BASECOAT-LICENZA.txt', precache: true, why: 'coppia: licence of Basecoat, on which PindotUI builds' },
   { path: 'vendor/sortablejs/sortable.esm.min.js', precache: true, why: 'hand copy, imported by utils/sortable.ts at runtime (external)' },
   { path: 'vendor/libphonenumber/core.min.mjs', precache: true, why: 'hand copy, imported by utils/phone.ts at runtime, offline phone formatting' },
   { path: 'vendor/libphonenumber/metadata.min.json', precache: true, why: 'fetched by utils/phone.ts next to core.min.mjs' },

@@ -14,7 +14,7 @@
   ],
   "ignorePatterns": [
     "public/vendor/**",
-    "public/coppia/pindot/**",
+    "coppia/pindot/**",
     "public/lucide.min.js",
     "dist/**",
     "**/node_modules/**",

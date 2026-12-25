@@ -122,16 +122,18 @@ for (const [nome, radice] of [['coppia.css', 'html\\[data-vista(="semplice")?\\]
 }
 
 test('new interface: the pieces of PindotUI are generated from the untouched copy and stay on our pages', async () => {
-  const { pagine } = await import('../coppia/pindot-pagine.mjs');
+  const { pagine, COPIATI } = await import('../coppia/pindot-pagine.mjs');
   const css = file('coppia/pindot-pagine.css');
   assert.equal(css, pagine(), 'run node coppia/pindot-pagine.mjs after a new copy');
   const nomi = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{(?:[^{}]+\{[^{}]*\})+\s*\}/g, '');
   for (const [, testa] of nomi.matchAll(/(?:^|[{}])\s*([^{}@;]+)\{/g)) assert.match(testa.trim(), /^html\[data-vista="nuova"\]/, testa.trim());
   // A hand change in the copy would be lost at the next one.
-  for (const riga of file('coppia/pindot/IMPRONTE').trim().split('\n')) {
+  const copia = (/** @type {string} */ nome) => readFileSync(new URL(`../coppia/pindot/${nome}`, import.meta.url));
+  for (const riga of String(copia('IMPRONTE')).trim().split('\n')) {
     const [impronta, nome] = riga.split('  ');
-    assert.equal(createHash('sha256').update(readFileSync(new URL(`../public/coppia/pindot/${nome}`, import.meta.url))).digest('hex'), impronta, nome);
+    assert.equal(createHash('sha256').update(copia(nome)).digest('hex'), impronta, nome);
   }
+  for (const nome of COPIATI) assert.deepEqual(readFileSync(new URL(`coppia/pindot/${nome}`, PUBLIC)), copia(nome), nome);
 });
 
 test('new interface: the author\'s tabs and kitchen, and a new entry still means the ledger', () => {

@@ -1,5 +1,13 @@
 # Stato del fork
 
+## Consegna 2026-12-25 (thread «Rifare l'interfaccia con PindotUI») · IN CORSO
+- Stato: ramo `claude/project-thread-inighy`, sopra `claude/project-thread-p25vi6` (`e65fb9a3`). La «Nuova interfaccia» usa PindotUI 2026.12.6 (`f13104d`) al posto di «Due colori». Non unito, non installato. Decisione del proprietario: cinque sezioni e barra rifatte, le pagine dell'autore con colori, carattere e forme, stessa struttura.
+- Come è fatto: `coppia/pindot/` è la copia di `strumenti/copia.sh` (mai modificata a mano, fuori da `public/` perché le prove dell'autore non la accettano così com'è); `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css`, valido solo con la vista nuova (pezzi solo dentro `.pz`), e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
+- Versione nuova di PindotUI: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`.
+- Già verificato (non rifare): revisione indipendente, sei difetti corretti e controllati nel browser; Vista semplice con `controllo.cjs`; catena intera il 25/12, 756 verdi su 757 dopo le correzioni (`system-diagnostics` rossa per il nome della macchina); le prove `*-browser` non rifatte, a interruttore spento non cambia nulla di visibile.
+- Limiti: in PindotUI Jost non ha il cirillico, il russo usa il carattere di sistema; il tema scuro è ricavato dalla modalità «buio», PindotUI non ne ha uno; PindotUI non ha un pezzo per la barra delle sezioni, la barra resta quella dell'autore ridisegnata; PindotUI è AGPL e Yuvomi MIT, quindi resta solo nel fork e mai in una proposta all'autore. Non provata su telefoni veri.
+- Prossimo passo: parere del proprietario sulle schermate, poi pacchetto 2.101.1-4 per il Dell.
+
 ## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
 - Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
 - Checklist:
