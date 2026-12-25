@@ -1,5 +1,16 @@
 # Stato del fork
 
+## Consegna 2026-12-25, sera (impostazioni ad albero e animazioni) · IN CORSO
+- Il lavoro prosegue con Gemini in Antigravity; regole in `CLAUDE.md` (`GEMINI.md` vi rimanda).
+- Già in `vista-semplice`: PR 1-6 del fork (aggiornamenti automatici, nuova interfaccia unica con PindotUI, backup cifrato). Le voci «IN CORSO» più sotto precedono queste unioni.
+- Checklist:
+  - [x] albero, schermate e aspetto approvati dal proprietario; analisi delle animazioni: `coppia/compiti/animazioni-resoconto.md`
+  - [ ] compito 1, ramo `correzioni-movimento`: `coppia/compiti/1-animazioni.md`
+  - [ ] compito 2, ramo `impostazioni-albero`: `coppia/compiti/2-impostazioni.md`, con `A-impostazioni.png`, `B-albero.png`, `C-pagina-casa.png`
+  - [ ] dopo i due compiti: PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`), con la procedura della consegna «Rifare l'interfaccia con PindotUI» più sotto
+- Un compito alla volta, ciascuno in un ramo da `vista-semplice`. Nessun codice dei due compiti è ancora scritto. Ogni ramo va rivisto e provato prima della PR; si unisce solo con il sì del proprietario, perché l'unione pubblica l'immagine.
+- Non verificato: nulla è stato provato su telefoni veri; le istruzioni non sono ancora state eseguite.
+
 ## Consegna 2026-12-25 (thread «Aggiungere il backup cifrato su cloud») · IN CORSO
 - Stato: ramo `claude/project-thread-w2anxa`. In «Backup e ripristino» una scheda nuova: chiave di recupero, copia cifrata su Google Drive dopo ogni backup automatico (30 copie), ripristino dall'app con la sola chiave di recupero. Tocca il server e aggiunge la dipendenza `age-encryption`: eccezione scelta dal proprietario (decisione 12).
 - Come è fatto: `server/services/backup-recovery.js` cifra e apre (age, ML-KEM-768 + X25519; sul server resta solo la chiave pubblica, la chiave del database viaggia nel file); `backup-google-drive.js` carica, confronta l'MD5 e toglie le copie oltre la trentesima; indirizzi in `server/routes/backup-cloud.ts`; schermata in `public/coppia/backup-cloud.ts`. Con una chiave di recupero anche le copie WebDAV partono cifrate. L'accesso a Google è quello dei Documenti.
