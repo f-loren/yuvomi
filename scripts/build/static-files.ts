@@ -64,6 +64,8 @@ export const COPY_LIST: readonly CopyEntry[] = [
   { path: 'locales/*.json', precache: false, why: 'fetched by i18n.js; the worker caches the device language on demand (CACHE_LOCALE)' },
   { path: 'styles/', precache: true, why: 'linked from index.html (vite-ignore keeps the cascade order) or attached by the router per page' },
   { path: 'coppia/coppia.css', precache: true, why: 'coppia: the simple view of the fork, linked from index.html after the styles' },
+  { path: 'coppia/nuova.css', precache: true, why: 'coppia: the new interface of the fork, linked from index.html after the simple view' },
+  { path: 'coppia/font/', precache: true, why: 'coppia: Geologica (SIL OFL, licence beside it), named by coppia/nuova.css; the CSP allows no other origin' },
   { path: 'vendor/sortablejs/sortable.esm.min.js', precache: true, why: 'hand copy, imported by utils/sortable.ts at runtime (external)' },
   { path: 'vendor/libphonenumber/core.min.mjs', precache: true, why: 'hand copy, imported by utils/phone.ts at runtime, offline phone formatting' },
   { path: 'vendor/libphonenumber/metadata.min.json', precache: true, why: 'fetched by utils/phone.ts next to core.min.mjs' },

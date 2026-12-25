@@ -13,11 +13,16 @@ import { navigate } from '/shell/navigation.ts';
 import { routerState } from '/shell/router/state.ts';
 import { elementsOf } from '/utils/lit-draw.ts';
 import { showToast } from '/utils/toast-show.ts';
-import { parola } from './vista.ts';
+import { dire } from './parole.ts';
+import type { Voce } from './parole.ts';
+import { parola, vistaNuova } from './vista.ts';
 import type { Parola } from './vista.ts';
 import type { DaScoprire } from './barra.ts';
 
-export const frase = (x: DaScoprire) => parola((x.voce.navId ?? x.voce.module) as Parola);
+/** The words of the view that is on; both have these keys. */
+const detto = (chiave: Parola & Voce, valori?: Record<string, string>) => (vistaNuova() ? dire : parola)(chiave, valori);
+
+export const frase = (x: DaScoprire) => detto((x.voce.navId ?? x.voce.module) as Parola & Voce);
 
 /** Fresh from the server: the other one may have changed the list in the meantime. */
 function fresche() {
@@ -42,7 +47,7 @@ export async function offri(x: DaScoprire): Promise<void> {
   const nome = x.voce.label;
   const usalo = async (mod: string) => {
     await navigate(`/${mod}`);
-    showToast(parola('fatto', { nome }), 'success');
+    showToast(detto('fatto', { nome }), 'success');
   };
   let acceso: string | undefined;
   const qui = location.pathname;
@@ -65,15 +70,15 @@ export async function offri(x: DaScoprire): Promise<void> {
       content: '',
       onSave(panel: HTMLElement) {
         panel.querySelector('.modal-panel__body')?.replaceChildren(...elementsOf(html`<p class="modal-confirm__detail">${frase(x)}.</p>
-          <p class="modal-confirm__detail">${parola('chiedi')}</p>
-          <div class="modal-panel__footer"><button type="button" class="btn btn--primary" @click=${() => closeModal({ force: true })}>${parola('capito')}</button></div>`));
+          <p class="modal-confirm__detail">${detto('chiedi')}</p>
+          <div class="modal-panel__footer"><button type="button" class="btn btn--primary" @click=${() => closeModal({ force: true })}>${detto('capito')}</button></div>`));
       },
     });
     return;
   }
   const usa = await confirmModal(nome, {
     detail: `${frase(x)}.`,
-    confirmLabel: parola('usa', { nome }),
+    confirmLabel: detto('usa', { nome }),
     onConfirm: () => accendi(moduli, admin),
   });
   if (usa) await usalo(moduli[0]);

@@ -1,5 +1,31 @@
 # Stato del fork
 
+## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · IN CORSO
+- Stato: ramo `claude/project-thread-l7cb7x`, sopra `claude/project-thread-p25vi6` (passi 1, 2 e 3 della nuova interfaccia, già installati). Unendolo in `vista-semplice` entrano entrambi e parte la prima pubblicazione.
+- Checklist:
+  - [x] Pubblicazione dell'immagine → `.github/workflows/coppia-image.yml`
+  - [x] Script di aggiornamento per il server, provato su una copia finta → file del progetto Claude, privato
+  - [ ] Actions attivate nel fork e prima pubblicazione riuscita
+  - [ ] Pacchetto `yuvomi-vista-semplice` reso pubblico su GitHub
+  - [ ] Primo aggiornamento del server con il metodo nuovo
+- Limite: prima di pubblicare girano compilazione, typecheck, lint, `test:coppia` e un avvio dell'immagine, non la catena intera: quella resta da fare prima di unire.
+- Prossimo passo: unione con il sì del proprietario.
+
+## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
+- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
+- Checklist:
+  - [x] 1. Struttura: interruttore a tre voci, sezioni Oggi, Calendario, Casa, Finanze, Profilo → `public/coppia/sezioni.ts`, `zona.ts`
+  - [x] 2. Finanze: saldo, spese, rimborsi, dettaglio → `public/coppia/finanze/`, `public/pages/finanze/`
+  - [x] 3. Scontrini e spese fisse → `public/coppia/finanze/scontrini.ts`, `fisse.ts`
+  - [ ] 4. Resoconto del mese
+  - [ ] 5. Movimenti della banca: serve un file di esempio della banca
+  - [ ] 6. Risparmi
+  - [ ] 7. Oggi, Casa, Calendario e Profilo rifatti
+- Già verificato (non rifare): catena intera il 24/12 con il passo 3, 756 verdi su 757; `system-diagnostics` rossa per il nome della macchina. Dopo la catena è cambiato solo `fisse.ts` (`2fef37c3`): rifatte le prove collegate e quelle nel browser. Passo 3: due revisioni, 19 rilievi corretti. Vista semplice con `controllo.cjs`. Finanze nel browser a 320, 390 e 1440 px, tema scuro, russo, importi oltre il milione, 101 spese, risposta persa, due telefoni insieme.
+- Limiti accettati: `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze; con la tastiera l'interruttore cambia vista e ricarica alla prima freccia; gli arretrati non hanno un segno sulla barra; a 320 px «Calendario» va a capo nella barra.
+- Limiti del passo 3: uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore; una spesa fissa che scade oggi si registra al giro orario del server; due telefoni che sospendono nello stesso istante possono annullarsi a vicenda.
+- Prossimo passo: prova sui telefoni e, con il sì del proprietario, unione in `vista-semplice`.
+
 ## Consegna 2026-12-24 (thread «Migliorare l'interfaccia di Yuvomi») · IN CORSO
 - Stato: ramo `vista-semplice`, sopra `a67d12877` dell'autore, cioè la 2.101.1 più 27 modifiche non ancora uscite allora. La Vista semplice è finita e installata il 23/12 come 2.101.1-1 (commit `5b63ae038`, database allo schema 297).
 - Checklist:
@@ -33,6 +59,10 @@
 | 3 | 2026-12-22 | aspetto | Approvata la seconda versione del mockup | |
 | 4 | 2026-12-23 | Vista semplice | Interruttore per telefono, spento di partenza, senza toccare server e database | |
 | 5 | 2026-12-24 | progetto | Il fork ha un progetto Claude suo | |
+| 6 | 2026-12-24 | interfaccia | Si può ripensare del tutto; le funzioni si riordinano, non si tolgono | parole del proprietario |
+| 7 | 2026-12-24 | aspetto | «Due colori»: un colore per persona, verde per il resto | |
+| 8 | 2026-12-24 | testi | Mai colloquiali, registro neutro | |
+| 9 | 2026-12-24 | ordine | Prima struttura e Finanze | |
 
 ## PR aperte all'autore
 | PR | che cosa | ramo |
@@ -49,6 +79,8 @@ Già unita: [3303](https://github.com/ulsklyc/yuvomi/pull/3303), traduzioni in i
 Di altri, ma utili a noi: 3540 (colore e tema scuro nell'app Android) e 3517 (un segno per persona nel mese).
 
 ## Seconda serie, da proporre
+- Doppio tocco su Salva in una spesa o in un pagamento: registra due volte. Correzione sul ramo `fix/split-double-submit`; la PR si apre a mano dal link compilato (file del progetto Claude).
+- Riaprire una spesa a percentuale o a quote e salvarla senza cambiare nulla può spostare un centesimo: stessa formula nella finestra dell'autore, da riprodurre lì.
 Punti visti nella 2.101.0; ricontrollarli sul codice di oggi, perché l'autore sta riscrivendo molte parti.
 - Dati aggiornati quando l'app torna in primo piano, sul modello di `dashboard/session/start.ts`.
 - Gesto Indietro che chiude le finestre aperte (`pushOverlay`).
@@ -61,4 +93,4 @@ Limiti noti dell'app: Divisione e Budget sono registri separati (issue 2593), i 
 1. `git fetch https://github.com/ulsklyc/yuvomi.git tag <versione>` e unire il tag in `vista-semplice`. Il primo tag dopo la 2.101.1 dovrebbe contenere già la nostra base: controllare con `git merge-base --is-ancestor a67d12877 <versione>`.
 2. Guardare gli agganci uno per uno: `grep -rn coppia public`.
 3. `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:coppia`, `controllo.cjs`, poi la catena intera e le prove nel browser.
-4. Solo dopo, preparare il pacchetto e provarlo su una copia finta prima di installarlo.
+4. Solo dopo, unire: l'immagine si pubblica da sola. Se cambia lo schema del database, provarla prima su una copia finta.

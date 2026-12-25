@@ -1,5 +1,6 @@
 /* The simple view of the fork (coppia).
- * Every rule stands under html[data-vista="semplice"]: with the switch off this file does nothing.
+ * Every rule stands under html[data-vista] or on a class of ours: with the switch off this file
+ * does nothing. What both views share is here; the new interface adds ./nuova.css.
  * Numbers from the approved mockup: type 28/20/16/14/12, icons 24/20/16, rows from 56px. */
 
 @layer extensions {
@@ -210,6 +211,24 @@ html[data-vista="semplice"] {
   padding-inline: var(--space-2);
 }
 
+/* ---- The choice of the interface, in Settings ---- */
+
+.coppia-scelta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 56px;
+  cursor: pointer;
+}
+
+.coppia-scelta input {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
 /* ---- Tasks and notes stand under the bar of "Liste", as the shopping page does ---- */
 
 html[data-vista="semplice"] .has-kitchen-tabs :is(.notes-page, .tasks-page--split) {
@@ -236,39 +255,39 @@ html[data-vista="semplice"] .settings-navigation-panel:has(.settings-mobile-nav-
   display: none;
 }
 
-/* ---- Phone and tablet: the bar and the button above it ---- */
+/* ---- Phone and tablet: the bar and the button above it, in both views ---- */
 
 @media (max-width: 1023px) {
-  html[data-vista="semplice"] {
+  html[data-vista] {
     --fab-size: 56px;
     --fab-offset-bottom: calc(var(--nav-bottom-height) + var(--space-3));
     --fab-safe-zone: calc(var(--fab-size) + var(--space-3) + var(--space-4));
   }
 
-  html[data-vista="semplice"] .nav-bottom__items {
+  html[data-vista] .nav-bottom__items {
     padding-inline: var(--space-1);
   }
 
-  html[data-vista="semplice"] .nav-bottom .nav-item__icon {
+  html[data-vista] .nav-bottom .nav-item__icon {
     inline-size: 24px;
     block-size: 24px;
   }
 
-  html[data-vista="semplice"] .nav-bottom .nav-item__label {
+  html[data-vista] .nav-bottom .nav-item__label {
     font-size: 0.75rem;
   }
 
-  html[data-vista="semplice"] :is(.page-fab:not(.page-fab-group > .page-fab), .page-fab-group) {
+  html[data-vista] :is(.page-fab:not(.page-fab-group > .page-fab), .page-fab-group) {
     inset-inline-end: var(--space-4);
     translate: none;
   }
 
-  html[data-vista="semplice"] .page-fab {
+  html[data-vista] .page-fab {
     border-radius: 18px;
   }
 
   /* Messages and the selection pill stay clear of the button. */
-  html[data-vista="semplice"]:has(.fab-layer .page-fab:not([hidden])):not(:has(.app-page.is-selecting)) .shell-bottom-stack:not([data-dock]) {
+  html[data-vista]:has(.fab-layer .page-fab:not([hidden])):not(:has(.app-page.is-selecting)) .shell-bottom-stack:not([data-dock]) {
     bottom: calc(var(--fab-offset-bottom) + var(--fab-size) + var(--space-2));
   }
 }

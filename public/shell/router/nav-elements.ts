@@ -16,6 +16,7 @@ import { _moduleCounts, moreBadgeEl } from './nav-counts.ts';
 import { withUpdateHint, pendingUpdateVersion } from './changelog.ts';
 import { vistaSemplice } from '/coppia/vista.ts'; // coppia
 import { colonna, voceAltro, vociBarra } from '/coppia/barra.ts'; // coppia
+import { conSezioni, vociSezioni } from '/coppia/sezioni.ts'; // coppia
 
 export function sidebarNavItems() {
   const elements: HTMLElement[] = [];
@@ -40,6 +41,8 @@ export function sidebarNavItems() {
   // coppia: the settings entry keeps the author's way below, everything before it is ours.
   const semplice = vistaSemplice();
   if (semplice) elements.push(...colonna(navItems(), navItemEl, sidebarKitchenEl));
+
+  if (conSezioni(navItems())) return [...elements, ...vociSezioni(navItems()).map(navItemEl)]; // coppia
 
   let kitchenAdded = false;
   let currentSection: number | null = null;
@@ -227,6 +230,7 @@ function mobileDestinationEl(item: NavItem) {
 
 export function buildBottomNavItems(moreBtn = moreNavButtonEl()) {
   if (vistaSemplice()) return [...vociBarra(navItems()), voceAltro()].map(navItemEl); // coppia
+  if (conSezioni(navItems())) return vociSezioni(navItems()).map(navItemEl); // coppia
   const dashboard = navItems().find((item) => item.module === 'dashboard');
   return [
     ...(dashboard ? [navItemEl({ ...dashboard, navId: 'dashboard' })] : []),

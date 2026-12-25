@@ -2,6 +2,7 @@ import { navMinimizer } from './viewport.ts';
 import { topLevelSection, updateBranding } from './branding.ts';
 import { currentKitchenDestination, secondaryMobileItems, navItems } from './nav-items.ts';
 import { segnaVoci } from '/coppia/barra.ts'; // coppia
+import { segnaSezione } from '/coppia/sezioni.ts'; // coppia
 import { isKitchenRoute } from '/utils/kitchen-tabs.ts';
 import { t } from '/i18n.js';
 import { kitchenNavAriaLabel, setMoreButtonState, sidebarNavItems, moreNavButtonEl, buildBottomNavItems } from './nav-elements.ts';
@@ -38,6 +39,7 @@ export function updateNav(rawPath: string | null, opts?: { instant?: boolean }) 
     }
   });
   segnaVoci(path, navItems()); // coppia
+  segnaSezione(path); // coppia
 
   const kitchenNavBtn = document.querySelector('#kitchen-btn');
   if (kitchenNavBtn) {

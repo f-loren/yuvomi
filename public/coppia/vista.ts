@@ -1,6 +1,7 @@
 /**
- * Module: the simple view of the fork (coppia)
- * Purpose: The switch (off by default, one per device) and the words of our own surfaces.
+ * Module: the views of the fork (coppia)
+ * Purpose: The choice (the author's app by default, one per device) and the words of the simple
+ *          view; those of the new interface are in ./parole.ts.
  *          Everything the fork adds lives in public/coppia/; the author's files carry only
  *          short hooks marked "coppia". Off, the app is the author's app.
  * Dependencies: /i18n.js (language only).
@@ -10,13 +11,20 @@ import { getLocale } from '/i18n.js';
 /** Also read by theme-init.js, before the first paint. */
 const VISTA_KEY = 'yuvomi-vista';
 
-export function vistaSemplice(): boolean {
-  return globalThis.document?.documentElement?.dataset?.vista === 'semplice';
+/** `''` is the author's app. */
+export type Vista = '' | 'semplice' | 'nuova';
+
+export function vista(): Vista {
+  const scelta = globalThis.document?.documentElement?.dataset?.vista;
+  return scelta === 'semplice' || scelta === 'nuova' ? scelta : '';
 }
 
-/** Route table and stylesheets are read at start, so the switch reloads. */
-export function impostaVista(accesa: boolean): void {
-  if (accesa) localStorage.setItem(VISTA_KEY, 'semplice');
+export const vistaSemplice = (): boolean => vista() === 'semplice';
+export const vistaNuova = (): boolean => vista() === 'nuova';
+
+/** Route table and stylesheets are read at start, so the choice reloads. */
+export function impostaVista(scelta: Vista): void {
+  if (scelta) localStorage.setItem(VISTA_KEY, scelta);
   else localStorage.removeItem(VISTA_KEY);
   location.reload();
 }
@@ -25,7 +33,7 @@ export function impostaVista(accesa: boolean): void {
 export const primaScheda = (): string => (vistaSemplice() ? 'split-expenses' : 'budget');
 
 /** "New entry" of the search means the ledger, whatever tab the money page opens with. */
-export const rottaNuova = (rotta: string): string => (vistaSemplice() && rotta === '/budget' ? '/budget?tab=budget' : rotta);
+export const rottaNuova = (rotta: string): string => (vista() && rotta === '/budget' ? '/budget?tab=budget' : rotta);
 
 let _liste: string[] = [];
 
@@ -62,7 +70,6 @@ const PAROLE = {
     notifiche: 'Notifiche', notificheS: 'Che cosa vi avvisa e quando', noi: 'Noi due', noiS: 'Le persone che usano l\'app',
     dati: 'Copie e dati', datiS: 'Salvare tutto e ripristinare', aiuto: 'Aiuto', aiutoS: 'Come funziona ogni parte', novita: 'Novità', novitaS: 'Che cosa è cambiato',
     tutte: 'Tutte le impostazioni', tutteS: 'L\'elenco completo',
-    vista: 'Vista semplice', vistaS: 'Cinque voci in basso, soldi in tre schede, un posto solo per scoprire il resto. Vale solo su questo dispositivo; i dati restano gli stessi.',
   },
   ru: {
     oggi: 'Сегодня', liste: 'Списки', soldi: 'Деньги',
@@ -92,7 +99,6 @@ const PAROLE = {
     notifiche: 'Уведомления', notificheS: 'О чём и когда напоминать', noi: 'Мы вдвоём', noiS: 'Кто пользуется приложением',
     dati: 'Копии и данные', datiS: 'Сохранить всё и восстановить', aiuto: 'Помощь', aiutoS: 'Как работает каждый раздел', novita: 'Что нового', novitaS: 'Последние изменения',
     tutte: 'Все настройки', tutteS: 'Полный список',
-    vista: 'Простой вид', vistaS: 'Пять пунктов внизу, деньги в трёх вкладках, одно место для всего остального. Действует только на этом устройстве; данные те же.',
   },
   en: {
     oggi: 'Today', liste: 'Lists', soldi: 'Money',
@@ -122,7 +128,6 @@ const PAROLE = {
     notifiche: 'Notifications', notificheS: 'What alerts you and when', noi: 'The two of us', noiS: 'The people who use the app',
     dati: 'Backups and data', datiS: 'Save everything and restore it', aiuto: 'Help', aiutoS: 'How each part works', novita: 'What is new', novitaS: 'What has changed',
     tutte: 'All settings', tutteS: 'The full list',
-    vista: 'Simple view', vistaS: 'Five entries at the bottom, money in three tabs, one place to discover the rest. Only on this device; the data stays the same.',
   },
 } satisfies Record<'it' | 'ru' | 'en', Record<string, string>>;
 
