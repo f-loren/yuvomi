@@ -33,7 +33,7 @@ function converti(css, dove) {
   radice.walkRules((regola) => {
     if (regola.parent.type === 'atrule' && /keyframes$/.test(regola.parent.name)) return;
     // The page itself keeps the margins and the background of the app.
-    if (regola.selector.trim() === 'body') regola.walkDecls(/^(margin|min-height|background)/, (d) => d.remove());
+    if (regola.selector.trim() === 'body') regola.walkDecls(/^(margin|min-height|background|display)/, (d) => d.remove());
     // Dark is chosen by the app, in nuova.css.
     regola.walkDecls('color-scheme', (d) => d.remove());
     // None of PindotUI's popovers is used: the dialogs and menus are the app's.

@@ -54,7 +54,7 @@ const PAROLE = {
     disponibili: 'Неактивные функции', nessuna: 'В этом разделе нет активных функций.',
     persona: 'Личные данные', impostazioni: 'Настройки', assistenza: 'Справка',
     account: 'Учётная запись', accountS: 'Имя, фото, цвет и пароль', aspetto: 'Внешний вид', aspettoS: 'Тема, язык и формат дат',
-    dispositivo: 'Это устройство', dispositivoS: 'Интерфейс, установка и экран', notifiche: 'Уведомления', notificheS: 'Оповещения и время',
+    dispositivo: 'Это устройство', dispositivoS: 'Установка и экран', notifiche: 'Уведомления', notificheS: 'Оповещения и время',
     membri: 'Участники', membriS: 'Пользователи с доступом к приложению', dati: 'Резервная копия', datiS: 'Сохранение и восстановление данных',
     ordine: 'Порядок и видимость', ordineS: 'Функции, видимые в разделах', tutte: 'Все настройки', tutteS: 'Полный список',
     aiuto: 'Руководство', novita: 'Что нового', esci: 'Выйти',
@@ -95,7 +95,7 @@ const PAROLE = {
     disponibili: 'Inactive features', nessuna: 'No active features in this section.',
     persona: 'Personal data', impostazioni: 'Settings', assistenza: 'Support',
     account: 'Account', accountS: 'Name, photo, colour and password', aspetto: 'Appearance', aspettoS: 'Theme, language and date format',
-    dispositivo: 'This device', dispositivoS: 'Interface, installation and screen', notifiche: 'Notifications', notificheS: 'Alerts and times',
+    dispositivo: 'This device', dispositivoS: 'Installation and screen', notifiche: 'Notifications', notificheS: 'Alerts and times',
     membri: 'Members', membriS: 'People with access to the app', dati: 'Backup', datiS: 'Saving and restoring the data',
     ordine: 'Order and visibility', ordineS: 'Features shown in the sections', tutte: 'All settings', tutteS: 'Full list',
     aiuto: 'Guide', novita: 'What is new', esci: 'Sign out',
@@ -134,7 +134,7 @@ const PAROLE = {
 
 export type Voce = keyof typeof PAROLE.it;
 
-/** Fallback English, as in ./vista.ts. */
+/** Fallback English. */
 export function dire(chiave: Voce, valori: Record<string, string> = {}): string {
   const lingua = String(getLocale?.() ?? '').slice(0, 2);
   const testo = ((PAROLE as Record<string, Record<Voce, string>>)[lingua] ?? PAROLE.en)[chiave];

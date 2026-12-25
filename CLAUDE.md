@@ -35,7 +35,7 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Ha una so
 - `npm run test-parallel -- --jobs 3`: tutta la catena, circa 25 minuti. Conta l'elenco «Rot» alla fine, non il codice d'uscita. `test:system-diagnostics` è rosso se il nome della macchina è troppo corto.
 - Le prove nel browser (`test:document-guards` e le altre `*-browser`) usano un'altra compilazione, `npm run build:browser-tests`: mai insieme a quelle che usano `npm run build`. Dopo, rifare `npm run build`.
 - Se una prova è rossa, rifarla da sola e poi sul codice pulito dell'autore prima di cercare il difetto da noi.
-- Pagina delle impostazioni cambiata di proposito: `UPDATE_GOLDEN=1 PAGE_GOLDEN_PAGES=settings-personal-device node --test test/test-page-golden.js`, dopo `build:browser-tests`. Se il browser scrive `flow-start` o `flow-end` nei `.styles`, rimettere `flex-start` e `flex-end`.
+- `test:page-golden`: le istantanee degli stili sono quelle dell'aspetto dell'autore, quindi con la nuova interfaccia risultano diverse e non si riscrivono; contano le istantanee del markup. Le altre prove nel browser dell'autore vedono la nuova interfaccia: una rossa va confrontata con ciò che cambia l'aspetto.
 
 ## Installare
 - Prima una copia dei dati, sempre: una versione più vecchia non riapre un database aggiornato.
