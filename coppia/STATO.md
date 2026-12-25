@@ -1,18 +1,16 @@
 # Stato del fork
 
-## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · IN CORSO
-- Stato: ramo `claude/project-thread-l7cb7x`, sopra `claude/project-thread-p25vi6` (passi 1, 2 e 3 della nuova interfaccia, già installati). Unendolo in `vista-semplice` entrano entrambi e parte la prima pubblicazione.
+## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · CHIUSA
+- Stato: finito. Unito in `vista-semplice` con la PR 1 del fork, insieme ai passi 1, 2 e 3 della nuova interfaccia. Il server gira la 2.101.1-20261225-1333, installata il 25/12 con il metodo nuovo.
 - Checklist:
-  - [x] Pubblicazione dell'immagine → `.github/workflows/coppia-image.yml`
-  - [x] Script di aggiornamento per il server, provato su una copia finta → file del progetto Claude, privato
-  - [ ] Actions attivate nel fork e prima pubblicazione riuscita
-  - [ ] Pacchetto `yuvomi-vista-semplice` reso pubblico su GitHub
-  - [ ] Primo aggiornamento del server con il metodo nuovo
+  - [x] Pubblicazione dell'immagine a ogni unione → `.github/workflows/coppia-image.yml`
+  - [x] Script di aggiornamento per il server → file del progetto Claude, privato
+  - [x] Prima pubblicazione e primo aggiornamento del server, riusciti
 - Limite: prima di pubblicare girano compilazione, typecheck, lint, `test:coppia` e un avvio dell'immagine, non la catena intera: quella resta da fare prima di unire.
-- Prossimo passo: unione con il sì del proprietario.
+- Prossimo passo: nessuno per il metodo; restano le prove sui telefoni.
 
 ## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
-- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
+- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Uniti in `vista-semplice` il 25/12. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
 - Checklist:
   - [x] 1. Struttura: interruttore a tre voci, sezioni Oggi, Calendario, Casa, Finanze, Profilo → `public/coppia/sezioni.ts`, `zona.ts`
   - [x] 2. Finanze: saldo, spese, rimborsi, dettaglio → `public/coppia/finanze/`, `public/pages/finanze/`
@@ -24,7 +22,7 @@
 - Già verificato (non rifare): catena intera il 24/12 con il passo 3, 756 verdi su 757; `system-diagnostics` rossa per il nome della macchina. Dopo la catena è cambiato solo `fisse.ts` (`2fef37c3`): rifatte le prove collegate e quelle nel browser. Passo 3: due revisioni, 19 rilievi corretti. Vista semplice con `controllo.cjs`. Finanze nel browser a 320, 390 e 1440 px, tema scuro, russo, importi oltre il milione, 101 spese, risposta persa, due telefoni insieme.
 - Limiti accettati: `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze; con la tastiera l'interruttore cambia vista e ricarica alla prima freccia; gli arretrati non hanno un segno sulla barra; a 320 px «Calendario» va a capo nella barra.
 - Limiti del passo 3: uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore; una spesa fissa che scade oggi si registra al giro orario del server; due telefoni che sospendono nello stesso istante possono annullarsi a vicenda.
-- Prossimo passo: prova sui telefoni e, con il sì del proprietario, unione in `vista-semplice`.
+- Prossimo passo: prova sui telefoni.
 
 ## Consegna 2026-12-24 (thread «Migliorare l'interfaccia di Yuvomi») · IN CORSO
 - Stato: ramo `vista-semplice`, sopra `a67d12877` dell'autore, cioè la 2.101.1 più 27 modifiche non ancora uscite allora. La Vista semplice è finita e installata il 23/12 come 2.101.1-1 (commit `5b63ae038`, database allo schema 297).
