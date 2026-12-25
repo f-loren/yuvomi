@@ -90,13 +90,19 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   elenco.className = 'coppia-finanze__elenco';
   altre.className = 'coppia-finanze__altre';
   altre.append(funzioni());
-  corpo.append(saldo, fisse, elenco, altre);
+  corpo.append(saldo, fisse, elenco);
   const io = { id: Number(user?.id), role: user?.role };
   let opzioni: Opzioni = { valute: [], categorie: [] };
   let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
   let quante = 1;
   let giro = 0;
   let fisseAperte: boolean | null = null;
+  let altreAggiunte = false;
+  const mostraAltre = () => {
+    if (altreAggiunte) return;
+    altreAggiunte = true;
+    corpo.append(altre);
+  };
 
   function scegli(id: number): void {
     scelto = id;
@@ -139,6 +145,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         <ul>${voci.map((v) => voceMarkup(v, contesto))}</ul></div>
         ${dati.altre ? html`<button type="button" class="btn coppia-mostra" data-fuoco="mostra" @click=${() => { quante = dati.spese.length + 1; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`
         : html`<div class="card"><div class="empty"><p class="empty-t">${dire('nessunaSpesa')}</p></div></div>`}</section>`);
+    mostraAltre();
     if (!fuoco) return;
     const nuova = fuoco === 'mostra' ? elenco.querySelectorAll<HTMLElement>('.coppia-mov')[righe] : null;
     // The entry may be gone, deleted: then the control above its list.
@@ -160,17 +167,22 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
           draw(elenco, nothing);
           draw(saldo, html`<div class="card"><div class="empty"><p class="empty-t">${dire('nessunGruppo')}</p><p class="empty-s">${dire('nessunGruppoS')}</p>
             <button type="button" class="btn pri" @click=${() => navigate(PAGINA_GRUPPI)}>${dire('creaGruppo')}</button></div></div>`);
+          mostraAltre();
         }
         return;
       }
-      const dati = await leggi(gruppi, gruppo, quante);
-      if (vale()) mostra(dati);
+      const [dati, opz] = await Promise.all([leggi(gruppi, gruppo, quante), caricaOpzioni]);
+      if (vale()) {
+        opzioni = opz;
+        mostra(dati);
+      }
     } catch (errore) {
       if (!vale()) return;
       draw(fisse, nothing);
       draw(elenco, nothing);
       draw(saldo, html`<div class="card"><div class="empty" role="alert"><p class="empty-t">${dire('errore')}</p><p class="empty-s">${errorSentence(errore)}</p>
         <button type="button" class="btn" @click=${() => void ricarica()}>${dire('riprova')}</button></div></div>`);
+      mostraAltre();
     }
   }
 
@@ -182,6 +194,6 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   document.addEventListener('visibilitychange', torna);
 
   draw(saldo, html`<div class="card"><p class="empty" role="status">${dire('caricamento')}</p></div>`);
-  opzioni = await leggiOpzioni();
+  const caricaOpzioni = leggiOpzioni();
   await ricarica();
 }
