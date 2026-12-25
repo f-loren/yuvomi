@@ -1896,8 +1896,7 @@ Kernseite fuehrt es. Die Zuordnung aller Seiten:
 | `split-expenses.js` Aufteilung | Liste + Detail | `split`, eigene Geometrie |
 | `dashboard.js` Uebersicht | Flaeche | `dashboard` |
 | `notes.js` Notizen | Flaeche | `full` |
-| `casa.js` Casa (coppia) | Lesemass | Neue Oberfläche des Forks: die Funktionen des Haushalts, eine Zeile je Funktion |
-| `profilo.js` Profilo (coppia) | Lesemass | Neue Oberfläche des Forks: persönliche Daten, Einstellungen, inaktive Funktionen, Hilfe |
+| `casa.js` Casa (coppia) | Lesemass | Neue Oberfläche des Forks: die Funktionen des Haushalts als zweispaltiges Kachelraster in Gruppen |
 | `finanze.js` Finanze (coppia) | Lesemass | Neue Oberfläche des Forks: Saldo und geteilte Ausgaben auf einer Seite, ab 1024px in zwei Spalten |
 | `shopping.js` Einkauf | Flaeche | `page-measure--narrow` unter 60rem, darueber Kategorien in zwei Spalten (Notizen-Muster, Kompositions-Ausnahme) |
 | `pantry.js` Vorrat | Flaeche | `reading`: die Liste auf dem Lesemass in jeder Breite, ohne Seitenspalte (R24 E2; bis dahin ab 60rem das Panel "Im Blick" bis zur Kopfkante) |

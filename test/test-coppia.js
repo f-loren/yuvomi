@@ -114,10 +114,9 @@ test('new interface: five sections, nothing lost, what is off leaves no hole', (
   accendi(true);
   assert.equal(sezioni.conSezioni(tutte), true);
   assert.equal(sezioni.conSezioni(tutte.slice(0, -1)), false, 'a guest or a wall display has no settings and keeps its list');
-  assert.deepEqual(nomi(sezioni.vociSezioni(tutte)), ['oggi', 'calendario', 'casa', 'finanze', 'profilo']);
-  assert.deepEqual(nomi(sezioni.vociSezioni([voce('settings')])), ['casa', 'profilo']);
-  assert.deepEqual(nomi(sezioni.funzioni(tutte, 'casa')), ['tasks', 'contacts', 'third-party-x']);
-  assert.deepEqual(nomi(sezioni.funzioni(tutte, 'profilo')), ['health']);
+  assert.deepEqual(nomi(sezioni.vociSezioni(tutte)), ['oggi', 'calendario', 'casa', 'finanze', 'impostazioni']);
+  assert.deepEqual(nomi(sezioni.vociSezioni([voce('settings')])), ['casa', 'impostazioni']);
+  assert.deepEqual(nomi(sezioni.funzioni(tutte, 'casa')), ['tasks', 'health', 'contacts', 'third-party-x']);
   const cucina = [voce('shopping', { kitchenGroup: true }), voce('meals', { kitchenGroup: true }), voce('pantry', { kitchenGroup: true })];
   assert.deepEqual(nomi(sezioni.funzioni(cucina, 'casa')), ['shopping', 'kitchen'], 'the kitchen once, shopping on its own');
   assert.equal(sezioni.rotteNuove().find((r) => r.path === '/finanze')?.module, 'budget', 'the rights of the budget apply');
@@ -126,8 +125,8 @@ test('new interface: five sections, nothing lost, what is off leaves no hole', (
 test('new interface: every module of the author has its section', () => {
   const dove = Object.fromEntries(navCatalog().map((x) => [x.module, sezioni.sezioneDi(x.module)]));
   assert.deepEqual(dove, {
-    dashboard: 'oggi', calendar: 'calendario', budget: 'finanze', health: 'profilo', rewards: 'profilo', settings: 'profilo',
-    ...Object.fromEntries(['tasks', 'notes', 'schedule', 'meals', 'recipes', 'shopping', 'pantry', 'housekeeping', 'waste', 'documents', 'inventory', 'contacts', 'birthdays'].map((x) => [x, 'casa'])),
+    dashboard: 'oggi', calendar: 'calendario', budget: 'finanze', settings: 'impostazioni',
+    ...Object.fromEntries(['tasks', 'notes', 'schedule', 'meals', 'recipes', 'shopping', 'pantry', 'housekeeping', 'waste', 'documents', 'inventory', 'contacts', 'birthdays', 'health', 'rewards'].map((x) => [x, 'casa'])),
   }, 'a new module of the author needs a place and a phrase in parole.ts');
 });
 

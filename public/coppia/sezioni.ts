@@ -13,12 +13,11 @@ import { indirizzoImpostazioni } from './albero.ts';
 import { dire } from './parole.ts';
 import { vistaNuova } from './vista.ts';
 
-export type Sezione = 'oggi' | 'calendario' | 'casa' | 'finanze' | 'profilo';
+export type Sezione = 'oggi' | 'calendario' | 'casa' | 'finanze' | 'impostazioni';
 
 const SEZIONI: Record<string, Sezione> = {
   dashboard: 'oggi', calendar: 'calendario', budget: 'finanze',
-  settings: 'profilo', health: 'profilo', rewards: 'profilo',
-  casa: 'casa', profilo: 'profilo',
+  settings: 'impostazioni', casa: 'casa',
 };
 
 /** What has no section of its own, extensions included, is in Casa: nothing can get lost. */
@@ -33,7 +32,7 @@ export function rotteNuove() {
     titleKey: dire(path),
   });
   // Finanze carries the module of the author: switched off, no right and read only apply to it too.
-  return [rotta('casa', 'casa'), rotta('finanze', 'budget'), rotta('profilo', 'profilo')];
+  return [rotta('casa', 'casa'), rotta('finanze', 'budget')];
 }
 
 /** Guests and wall displays have a fixed list without settings: they keep the author's navigation. */
@@ -49,7 +48,7 @@ export function vociSezioni(items: NavItem[]): NavItem[] {
     calendario && { ...calendario, label: dire('calendario'), navId: 'calendario' },
     { path: '/casa', module: 'casa', navId: 'casa', label: dire('casa'), icon: 'house' },
     finanze && { ...finanze, path: '/finanze', navHref: '/finanze', label: dire('finanze'), navId: 'finanze' },
-    { path: '/profilo', module: 'profilo', navId: 'profilo', label: dire('profilo'), icon: 'circle-user-round' },
+    { path: '/settings', module: 'settings', navId: 'impostazioni', label: dire('impostazioni'), icon: 'settings' },
   ].filter((item) => !!item);
 }
 

@@ -89,6 +89,12 @@
     font-size: 0.75rem;
   }
 
+  @media (max-width: 399px) {
+    html[data-vista="nuova"] .nav-bottom .nav-item__label {
+      font-size: 0.6875rem;
+    }
+  }
+
   html[data-vista="nuova"] :is(.page-fab:not(.page-fab-group > .page-fab), .page-fab-group) {
     inset-inline-end: var(--space-4);
     translate: none;
