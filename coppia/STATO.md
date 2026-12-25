@@ -1,26 +1,24 @@
 # Stato del fork
 
 ## Consegna 2026-12-25 (thread «Rifare l'interfaccia con PindotUI») · IN CORSO
-- Stato: ramo `claude/project-thread-inighy`, sopra `claude/project-thread-p25vi6` (`e65fb9a3`). La «Nuova interfaccia» usa PindotUI 2026.12.7 (`033704c`, prima 2026.12.6) al posto di «Due colori» ed è l'unica: il 25/12 il proprietario ha chiesto di togliere interruttore e Vista semplice (file dell'autore tornati com'erano dove servivano solo a quelli). Non unito, non installato. PR sul fork verso `vista-semplice`: unendola l'immagine si pubblica da sola. Decisione del proprietario: cinque sezioni e barra rifatte, le pagine dell'autore con colori, carattere e forme, stessa struttura.
+- Stato: ramo `claude/project-thread-inighy`, sopra `claude/project-thread-p25vi6` (`e65fb9a3`). La «Nuova interfaccia» usa PindotUI 2026.12.7 (`033704c`, prima 2026.12.6) al posto di «Due colori» ed è l'unica: il 25/12 il proprietario ha chiesto di togliere interruttore e Vista semplice (file dell'autore tornati com'erano dove servivano solo a quelli). PR 2 del fork verso `vista-semplice`: unendola l'immagine si pubblica da sola; poi si avvisa FrameClub tecnico con il numero di versione. Decisione del proprietario: cinque sezioni e barra rifatte, le pagine dell'autore con colori, carattere e forme, stessa struttura.
 - Come è fatto: `coppia/pindot/` è la copia di `strumenti/copia.sh` (mai modificata a mano, fuori da `public/` perché le prove dell'autore non la accettano così com'è); `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css`, valido solo con la vista nuova (pezzi solo dentro `.pz`), e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
 - Versione nuova di PindotUI: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`.
-- Già verificato (non rifare): revisione indipendente, sei difetti corretti e controllati nel browser; catena intera il 25/12, 756 verdi su 757 dopo le correzioni (`system-diagnostics` rossa per il nome della macchina); le prove `*-browser` non rifatte, a interruttore spento non cambia nulla di visibile.
+- Già verificato (non rifare): revisione indipendente, sei difetti corretti e controllati nel browser; catena intera il 25/12, 756 verdi su 757 dopo le correzioni (`system-diagnostics` rossa per il nome della macchina); le prove `*-browser` dell'autore non rifatte contro la nuova interfaccia: le istantanee degli stili di `test:page-golden` risultano diverse per costruzione.
 - Limiti: in PindotUI Jost non ha il cirillico, il russo usa il carattere di sistema; il tema scuro è ricavato dalla modalità «buio», PindotUI non ne ha uno; PindotUI non ha un pezzo per la barra delle sezioni, la barra resta quella dell'autore ridisegnata; PindotUI è AGPL e Yuvomi MIT, quindi resta solo nel fork e in una proposta all'autore entra solo con una scelta del proprietario sulla licenza. Non provata su telefoni veri.
-- Prossimo passo: unione della PR (sì del proprietario del 25/12) e proposta all'autore, che apre il proprietario da un link compilato.
+- Prossimo passo: dopo l'unione, prova sui telefoni e proposta all'autore (solo idea e schermate), che apre il proprietario da un link compilato.
 
-## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · IN CORSO
-- Stato: ramo `claude/project-thread-l7cb7x`, sopra `claude/project-thread-p25vi6` (passi 1, 2 e 3 della nuova interfaccia, già installati). Unendolo in `vista-semplice` entrano entrambi e parte la prima pubblicazione.
+## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · CHIUSA
+- Stato: finito. Unito in `vista-semplice` con la PR 1 del fork, insieme ai passi 1, 2 e 3 della nuova interfaccia. Il server gira la 2.101.1-20261225-1333, installata il 25/12 con il metodo nuovo.
 - Checklist:
-  - [x] Pubblicazione dell'immagine → `.github/workflows/coppia-image.yml`
-  - [x] Script di aggiornamento per il server, provato su una copia finta → file del progetto Claude, privato
-  - [ ] Actions attivate nel fork e prima pubblicazione riuscita
-  - [ ] Pacchetto `yuvomi-vista-semplice` reso pubblico su GitHub
-  - [ ] Primo aggiornamento del server con il metodo nuovo
+  - [x] Pubblicazione dell'immagine a ogni unione → `.github/workflows/coppia-image.yml`
+  - [x] Script di aggiornamento per il server → file del progetto Claude, privato
+  - [x] Prima pubblicazione e primo aggiornamento del server, riusciti
 - Limite: prima di pubblicare girano compilazione, typecheck, lint, `test:coppia` e un avvio dell'immagine, non la catena intera: quella resta da fare prima di unire.
-- Prossimo passo: unione con il sì del proprietario.
+- Prossimo passo: nessuno per il metodo; restano le prove sui telefoni.
 
 ## Consegna 2026-12-24 (thread «Ripensare l'interfaccia di Yuvomi») · IN CORSO
-- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Non unito. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
+- Stato: ramo `claude/project-thread-p25vi6`, sopra `vista-semplice`. Passi 1, 2 e 3 di 7 scritti: struttura, Finanze, scontrini e spese fisse. Uniti in `vista-semplice` il 25/12. Installati il 25/12 come 2.101.1-3 (`e65fb9a3`).
 - Checklist:
   - [x] 1. Struttura: interruttore a tre voci, sezioni Oggi, Calendario, Casa, Finanze, Profilo → `public/coppia/sezioni.ts`, `zona.ts`
   - [x] 2. Finanze: saldo, spese, rimborsi, dettaglio → `public/coppia/finanze/`, `public/pages/finanze/`
@@ -32,7 +30,7 @@
 - Già verificato (non rifare): catena intera il 24/12 con il passo 3, 756 verdi su 757; `system-diagnostics` rossa per il nome della macchina. Dopo la catena è cambiato solo `fisse.ts` (`2fef37c3`): rifatte le prove collegate e quelle nel browser. Passo 3: due revisioni, 19 rilievi corretti. Vista semplice con `controllo.cjs`. Finanze nel browser a 320, 390 e 1440 px, tema scuro, russo, importi oltre il milione, 101 spese, risposta persa, due telefoni insieme.
 - Limiti accettati: `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze; con la tastiera l'interruttore cambia vista e ricarica alla prima freccia; gli arretrati non hanno un segno sulla barra; a 320 px «Calendario» va a capo nella barra.
 - Limiti del passo 3: uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore; una spesa fissa che scade oggi si registra al giro orario del server; due telefoni che sospendono nello stesso istante possono annullarsi a vicenda.
-- Prossimo passo: prova sui telefoni e, con il sì del proprietario, unione in `vista-semplice`.
+- Prossimo passo: prova sui telefoni.
 
 ## Consegna 2026-12-24 (thread «Migliorare l'interfaccia di Yuvomi») · IN CORSO
 - Stato: ramo `vista-semplice`, sopra `a67d12877` dell'autore, cioè la 2.101.1 più 27 modifiche non ancora uscite allora. La Vista semplice è finita e installata il 23/12 come 2.101.1-1 (commit `5b63ae038`, database allo schema 297).
