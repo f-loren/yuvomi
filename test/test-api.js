@@ -925,6 +925,7 @@ const REASONS_PASSED_THROUGH = new Map([
   // Personen einer Sync-Quelle (#1897, #1221, #1940): validateAssigneeIds
   // (services/default-assignees.js) liefert den Grund, die Routen senden ihn an
   // einer festen 400.
+  ['routes/backup-cloud.ts: err.reason', { sites: 1, at403: [], why: 'always a 400 (recovery_key_invalid, cloud_backup_not_ready)' }],
   ['routes/calendar/google.js: checked.reason', { sites: 1, at403: [], why: 'feste 400 (calendar_assignee_*)' }],
   ['routes/calendar/caldav.js: checked.reason', { sites: 1, at403: [], why: 'feste 400 (calendar_assignee_*)' }],
   ['routes/calendar/subscriptions.js: assignees.reason', { sites: 3, at403: [], why: 'feste 400 (calendar_assignee_*)' }],

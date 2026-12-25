@@ -19,9 +19,9 @@ import express from 'express';
 import { tempDir } from './tmp-dir.js';
 
 const ROOT = tempDir('yuvomi-backup-cloud-');
+process.env.DB_PATH = path.join(ROOT, 'here.db');
 Object.assign(process.env, {
   SESSION_SECRET: 'backup-cloud-test-secret',
-  DB_PATH: path.join(ROOT, 'here.db'),
   BACKUP_DIR: path.join(ROOT, 'backups'),
   DB_ENCRYPTION_KEY: 'key of this installation',
   BACKUP_ENABLED: 'false',
