@@ -200,7 +200,7 @@
         "todayTaskStarted": "Attività · iniziata",
         "todayEvent": "Evento",
         "todayShopping": "Spesa",
-        "todayShoppingCount": "{{count}} aperti",
+        "todayShoppingCount": "Da comprare: {{count}}",
         "todayDinner": "Cena",
         "todayNoTasks": "Nessuna attività urgente",
         "todayNoEvents": "Nessun evento",

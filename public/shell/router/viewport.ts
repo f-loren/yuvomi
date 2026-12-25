@@ -1,6 +1,7 @@
 import { shellState } from './state.ts';
 import { positionTabIndicator, warmTabGeometry } from './nav-indicator.ts';
 import { watchNavCapsuleHeight, bindNavMinimize } from '/utils/nav-minimize.ts';
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 
 /** Haelt die Minimier-Logik der Kapsel (bindNavMinimize); jeder Seitenwechsel faehrt sie aus. */
 export let navMinimizer: ReturnType<typeof bindNavMinimize> = null;
@@ -37,7 +38,8 @@ export function observeNavCapsule() {
   // und ohne Labels, aufwaerts, oben und am Seitenende wieder ganz. An der
   // JEWEILS aktuellen Kapsel - nach Logout/Login ist es eine neue (Review #2049).
   const nav = items.closest<HTMLElement>('.nav-bottom');
-  if (nav) navMinimizer = bindNavMinimize(navMinimizer, nav);
+  // coppia: the bar of the fork stays whole while the page scrolls.
+  if (nav && !vistaNuova()) navMinimizer = bindNavMinimize(navMinimizer, nav);
 }
 observeNavCapsule();
 
