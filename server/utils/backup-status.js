@@ -19,6 +19,17 @@ export const BACKUP_STATUS_KEYS = Object.freeze({
   reason: 'backup_last_reason',
 });
 
+/** Public half of the recovery key: cloud backups are encrypted to it (server/services/backup-recovery.js). */
+export const BACKUP_RECIPIENT_KEY = 'backup_recovery_recipient';
+/** '1' while each backup also goes to Google Drive (server/services/backup-google-drive.js). */
+export const BACKUP_DRIVE_ENABLED_KEY = 'backup_drive_enabled';
+/**
+ * What a restore keeps from this installation when it is set here: an older
+ * file would otherwise bring back a replaced recovery key, or switch the cloud
+ * backup off, without anyone noticing. Not set here, the file's value stays.
+ */
+export const BACKUP_CLOUD_KEYS = Object.freeze([BACKUP_RECIPIENT_KEY, BACKUP_DRIVE_ENABLED_KEY]);
+
 /**
  * Why a backup failed, as a closed set: what the API shows and the database
  * keeps. The raw text of the error goes to the log only - it names absolute

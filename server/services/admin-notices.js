@@ -38,11 +38,12 @@ const log = createLogger('AdminNotices');
  * @param {import('../authorize/index.ts').Database} db
  * @param {Object} [opts]
  * @param {Pick<typeof defaultPushService, 'sendPushToUser'>} [opts.pushService]
+ * @param {(locale: string, path: string) => string} [opts.body] another sentence than the scheduler's
  * @returns {Promise<number>} Zahl der Admins, bei denen tatsaechlich eine
  *   Push-Mitteilung zugestellt wurde (sendPushToUser liefert 0 ohne
  *   Abonnement, nicht nur die Zahl der erfuellten Promises)
  */
-export async function notifyAdminsOfBackupFailure(db, { pushService = defaultPushService } = {}) {
+export async function notifyAdminsOfBackupFailure(db, { pushService = defaultPushService, body } = {}) {
   try {
     const admins = /** @type {{ id: number }[]} */ (db.prepare(`
       SELECT u.id FROM users u
@@ -59,7 +60,7 @@ export async function notifyAdminsOfBackupFailure(db, { pushService = defaultPus
     ].join(' > ');
     const payload = {
       title: translate(locale, 'settings.backupSchedulerFailedPushTitle'),
-      body: translate(locale, 'settings.backupSchedulerFailedPushBody', { path }),
+      body: body?.(locale, path) ?? translate(locale, 'settings.backupSchedulerFailedPushBody', { path }),
       url: '/settings/admin/backup',
       // EIN EINTRAG, NICHT EINER JE LAUF: zwei Naechte hintereinander
       // gescheitert soll eine Meldung ersetzen, keine zweite daneben legen.

@@ -23,7 +23,7 @@ import type { FileHandle } from 'node:fs/promises';
 import { createLogger } from '../logger.js';
 import { RESTORE_IN_PROGRESS_MESSAGE, RESTORE_IN_PROGRESS_REASON } from '../utils/restore-messages.js';
 import { setRestoreRunning, activeWriters, restoreWaitTimeoutMs, waitUntilIdle } from '../utils/restore-state.js';
-import { BACKUP_STATUS_KEYS } from '../utils/backup-status.js';
+import { BACKUP_CLOUD_KEYS, BACKUP_STATUS_KEYS } from '../utils/backup-status.js';
 import { schemaVersion } from './migrate.ts';
 import { restoreError, validateBackupFile, unlinkIfExists } from './backup.ts';
 import type { ReasonedError } from './backup.ts';
@@ -600,7 +600,7 @@ export function removeRestoreStaging(handle: DbHandle): void {
 function readBackupStatus(database: SqliteDatabase): Record<string, string | null> | null {
   try {
     const read = database.prepare('SELECT value FROM sync_config WHERE key = ?');
-    return Object.fromEntries(Object.values(BACKUP_STATUS_KEYS).map((key) => [key, (read.get(key) as { value: string | null } | undefined)?.value ?? null]));
+    return Object.fromEntries([...Object.values(BACKUP_STATUS_KEYS), ...BACKUP_CLOUD_KEYS].map((key) => [key, (read.get(key) as { value: string | null } | undefined)?.value ?? null]));
   } catch (err) {
     log.warn(`Could not read the backup status before the restore: ${(err as { code?: unknown } | null)?.code ?? 'unknown error'}`);
     return null;
@@ -628,6 +628,10 @@ function writeBackupStatus(database: SqliteDatabase, carried: Record<string, str
         const value = carried?.[key] ?? null;
         if (value === null) remove.run(key);
         else upsert.run(key, value);
+      }
+      for (const key of BACKUP_CLOUD_KEYS) {
+        const value = carried?.[key] ?? null;
+        if (value !== null) upsert.run(key, value);
       }
     });
   } catch (err) {

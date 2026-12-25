@@ -12,12 +12,73 @@ const WEBDAV_ORDER_NOTE = 'A body outside the schema (a value that is not of its
 /**
  * A JSON body that must be sent (`{}` sent on purpose counts as sent).
  * @param {Record<string, unknown>} properties
+ * @param {string[]} [required]
  */
-const body = (properties) => ({
+const body = (properties, required) => ({
   required: true,
   description: 'JSON request body. Fields the schema does not name are ignored.',
-  content: { 'application/json': { schema: { type: 'object', properties } } },
+  content: { 'application/json': { schema: { type: 'object', properties, ...(required && { required }) } } },
 });
+
+/** The encrypted copy on Google Drive (server/routes/backup-cloud.ts). */
+function cloudPaths() {
+  return {
+    '/api/v1/backup/cloud': {
+      get: op({
+        summary: 'Get the encrypted cloud backup status',
+        operationId: 'getCloudBackup',
+        tag: 'Backup',
+        admin: true,
+        description: '`recovery_key` says whether the public half of a recovery key is stored, `configured` and `connected` describe the Google Drive connection of the document storage, `account_email` its account. `enabled` is the switch of the Drive backup, `scheduled` whether the server runs automatic backups at all (`BACKUP_ENABLED`, a valid `BACKUP_SCHEDULE`; without them nothing is uploaded on its own), `keep` how many copies stay in Drive, `last_upload` the time of the last successful upload, `last_error` the class of the last failure or `null`.',
+      }),
+    },
+    '/api/v1/backup/cloud/recovery-key/new': {
+      get: op({
+        summary: 'Generate a recovery key',
+        operationId: 'generateBackupRecoveryKey',
+        tag: 'Backup',
+        admin: true,
+        description: 'Returns a fresh post-quantum age identity (ML-KEM-768 + X25519) as `data.key`. It is not stored and has no effect until it comes back through `PUT /api/v1/backup/cloud/recovery-key`. The response is `Cache-Control: no-store`.',
+      }),
+    },
+    '/api/v1/backup/cloud/recovery-key': {
+      put: withValidationRefusal(op({
+        summary: 'Set the recovery key',
+        operationId: 'setBackupRecoveryKey',
+        tag: 'Backup',
+        admin: true,
+        stateChanging: true,
+        description: 'Stores only the public half of `key`; from then on every copy sent to a cloud target (WebDAV and Google Drive) is encrypted to it. Copies made earlier keep needing the earlier key. A value that is not such a key answers 400 with reason `recovery_key_invalid`. Answers with the status of `GET /api/v1/backup/cloud`.',
+        requestBody: body({
+          key: { type: 'string', maxLength: 4096, description: 'The recovery key, `AGE-SECRET-KEY-PQ-1...`.' },
+        }, ['key']),
+      })),
+    },
+    '/api/v1/backup/cloud/google-drive': {
+      put: withValidationRefusal(op({
+        summary: 'Switch the Google Drive backup on or off',
+        operationId: 'setGoogleDriveBackup',
+        tag: 'Backup',
+        admin: true,
+        stateChanging: true,
+        description: 'Switching on needs a recovery key and a connected Google account, otherwise 400 with reason `cloud_backup_not_ready`. Answers with the status of `GET /api/v1/backup/cloud`.',
+        requestBody: body({
+          enabled: { type: 'boolean', description: 'Whether each backup is also uploaded to Google Drive.' },
+        }, ['enabled']),
+      })),
+    },
+    '/api/v1/backup/cloud/google-drive/trigger': {
+      post: op({
+        summary: 'Create a backup and upload it to Google Drive',
+        operationId: 'triggerGoogleDriveBackup',
+        tag: 'Backup',
+        admin: true,
+        stateChanging: true,
+        description: 'Works with the switch off too. Without a recovery key or a connected account: 400 with reason `cloud_backup_not_ready`. A failure on this server answers 500 with `backup_local_failed`; a refusal of Google answers 502 with `remote_auth_failed`, `remote_http_status`, `remote_unreachable` or `remote_failed` and the class in `detail`, never Google\'s text.',
+      }),
+    },
+  };
+}
 
 export function backupPaths() {
   return {
@@ -78,12 +139,12 @@ export function backupPaths() {
         tag: 'Backup',
         admin: true,
         stateChanging: true,
-        description: 'A backup carries the encryption of the installation that wrote it. To restore an encrypted backup from ANOTHER installation, send that installation\'s DB_ENCRYPTION_KEY in `X-Backup-Key`: the backup is re-encrypted with this installation\'s own key, and the sent key is used only for this request and never stored. The key is accepted only in this header, never in the URL. If this installation\'s own key already opens the backup, the header is ignored. An installation without a DB_ENCRYPTION_KEY of its own refuses a backup key rather than storing the backup decrypted. Every 400 response may carry a machine-readable `reason`: `backup_key_required` (the backup does not open with this installation\'s key - send `X-Backup-Key`), `backup_key_wrong`, `backup_key_invalid` (header is not base64), `own_key_missing`, `backup_damaged`, `backup_unreadable`, `backup_corrupt` (the integrity check found damage in the backup file), `backup_file_empty` (the request body is empty), `backup_not_yuvomi` (a readable SQLite file without the Yuvomi schema), `backup_newer_version` (written by a newer Yuvomi - update first). A second restore while one is still running is refused with 409 and reason `restore_in_progress`. If syncs, backups or requests are still running after 60 seconds, the restore gives up without changing anything: 503 with reason `restore_busy`. A body larger than BACKUP_UPLOAD_LIMIT is refused with 413, reason `backup_file_too_large` and the limit as `params.limit` (e.g. `"100mb"`). A failed restore leaves this installation unchanged.',
+        description: 'A copy from a cloud target (`.db.age`, see `/api/v1/backup/cloud`) opens with its recovery key: send that key in `X-Backup-Key` instead. The file carries its own database key, so nothing else is needed; reasons `recovery_key_required` and `recovery_key_wrong`. A backup carries the encryption of the installation that wrote it. To restore an encrypted backup from ANOTHER installation, send that installation\'s DB_ENCRYPTION_KEY in `X-Backup-Key`: the backup is re-encrypted with this installation\'s own key, and the sent key is used only for this request and never stored. The key is accepted only in this header, never in the URL. If this installation\'s own key already opens the backup, the header is ignored. An installation without a DB_ENCRYPTION_KEY of its own refuses a backup key rather than storing the backup decrypted. Every 400 response may carry a machine-readable `reason`: `backup_key_required` (the backup does not open with this installation\'s key - send `X-Backup-Key`), `backup_key_wrong`, `backup_key_invalid` (header is not base64), `own_key_missing`, `backup_damaged`, `backup_unreadable`, `backup_corrupt` (the integrity check found damage in the backup file), `backup_file_empty` (the request body is empty), `backup_not_yuvomi` (a readable SQLite file without the Yuvomi schema), `backup_newer_version` (written by a newer Yuvomi - update first). A second restore while one is still running is refused with 409 and reason `restore_in_progress`. If syncs, backups or requests are still running after 60 seconds, the restore gives up without changing anything: 503 with reason `restore_busy`. A body larger than BACKUP_UPLOAD_LIMIT is refused with 413, reason `backup_file_too_large` and the limit as `params.limit` (e.g. `"100mb"`). A failed restore leaves this installation unchanged.',
         params: [{
           name: 'X-Backup-Key',
           in: 'header',
           required: false,
-          description: 'DB_ENCRYPTION_KEY of the installation that wrote the backup, as base64 of its UTF-8 bytes (for example `printf %s "$OLD_KEY" | base64`). Only for an encrypted backup from another installation. Sent in plain text over HTTP - use HTTPS.',
+          description: 'DB_ENCRYPTION_KEY of the installation that wrote the backup, as base64 of its UTF-8 bytes (for example `printf %s "$OLD_KEY" | base64`). Only for an encrypted backup from another installation; for a `.db.age` file the recovery key, encoded the same way. Sent in plain text over HTTP - use HTTPS.',
           schema: { type: 'string', format: 'byte', maxLength: 4096 },
         }],
         requestBody: {
@@ -171,5 +232,6 @@ export function backupPaths() {
         stateChanging: true,
       }),
     },
+    ...cloudPaths(),
   };
 }

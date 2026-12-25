@@ -167,6 +167,12 @@ async function createFolder(drive, name, parentId = null) {
   return response.data;
 }
 
+/** The folder `Yuvomi/<name>` of the account `drive` belongs to, created when missing. */
+export async function ensureFolder(/** @type {any} */ drive, /** @type {string} */ name) {
+  const appFolder = await findFolder(drive, APP_FOLDER_NAME) || await createFolder(drive, APP_FOLDER_NAME);
+  return await findFolder(drive, name, appFolder.id) || await createFolder(drive, name, appFolder.id);
+}
+
 /**
  * @param {any} db
  * @param {any} drive
@@ -190,10 +196,7 @@ async function ensureAppFolder(db, drive, { persist = true, accountId = cfgGet(d
     }
   }
 
-  const appFolder = await findFolder(drive, APP_FOLDER_NAME)
-    || await createFolder(drive, APP_FOLDER_NAME);
-  const documentsFolder = await findFolder(drive, DOCUMENTS_FOLDER_NAME, appFolder.id)
-    || await createFolder(drive, DOCUMENTS_FOLDER_NAME, appFolder.id);
+  const documentsFolder = await ensureFolder(drive, DOCUMENTS_FOLDER_NAME);
   // The folder belongs to the account of `drive`. Another account connected
   // during the awaits above has its own folder; this one is not written over
   // it (#2946).

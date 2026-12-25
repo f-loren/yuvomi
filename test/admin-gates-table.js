@@ -126,6 +126,9 @@ export const ROWS = [
     ['GET', '/openapi.json'],
   ]),
   // --- backup ----------------------------------------------------------------
+  ...middlewareRows('server/routes/backup-cloud.ts', '/api/v1/backup/cloud', ADMIN_REQUIRED, [
+    ['GET', '/'], ['GET', '/recovery-key/new'], ['PUT', '/recovery-key'], ['PUT', '/google-drive'], ['POST', '/google-drive/trigger'],
+  ]),
   ...middlewareRows('server/routes/backup.js', '/api/v1/backup', ADMIN_REQUIRED, [
     ['GET', '/status'],
     ['GET', '/database-key'],

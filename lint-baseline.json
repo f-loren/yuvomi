@@ -172,6 +172,7 @@
  "server/openapi/helpers.js\tknip/exports": 2,
  "server/openapi/paths/auth.js\toxlint/no-restricted-syntax/ACCOUNT-ACTIVE": 1,
  "server/openapi/schemas/shared.ts\toxlint/no-restricted-syntax/ACCOUNT-ACTIVE": 1,
+ "server/routes/backup-cloud.ts\toxlint/no-restricted-syntax/GET-AWAIT": 1,
  "server/routes/backup.js\toxlint/no-restricted-syntax/ERROR-TEXT": 1,
  "server/routes/backup.js\toxlint/no-restricted-syntax/GET-AWAIT": 1,
  "server/routes/backup.js\toxlint/no-restricted-syntax/GET-LATE-WRITE": 1,
