@@ -29,6 +29,81 @@
 
 @layer extensions {
 
+/* ---- Our own pages: the column of cards ---- */
+
+.coppia-altro__corpo {
+  padding-block-start: var(--space-3);
+  padding-inline: var(--page-inline-pad);
+}
+
+.coppia-altro__corpo > * {
+  flex: none;
+}
+
+.coppia-altro__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.coppia-cerca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-block-size: 48px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--type-body);
+  cursor: pointer;
+}
+
+.coppia-cerca svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* ---- Phone and tablet: the bar and the button above it, on our pages and the author's ---- */
+
+@media (max-width: 1023px) {
+  html[data-vista="nuova"] {
+    --fab-size: 56px;
+    --fab-offset-bottom: calc(var(--nav-bottom-height) + var(--space-3));
+    --fab-safe-zone: calc(var(--fab-size) + var(--space-3) + var(--space-4));
+  }
+
+  html[data-vista="nuova"] .nav-bottom__items {
+    padding-inline: var(--space-1);
+  }
+
+  html[data-vista="nuova"] .nav-bottom .nav-item__icon {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  html[data-vista="nuova"] .nav-bottom .nav-item__label {
+    font-size: 0.75rem;
+  }
+
+  html[data-vista="nuova"] :is(.page-fab:not(.page-fab-group > .page-fab), .page-fab-group) {
+    inset-inline-end: var(--space-4);
+    translate: none;
+  }
+
+  html[data-vista="nuova"] .page-fab {
+    border-radius: 18px;
+  }
+
+  /* Messages and the selection pill stay clear of the button. */
+  html[data-vista="nuova"]:has(.fab-layer .page-fab:not([hidden])):not(:has(.app-page.is-selecting)) .shell-bottom-stack:not([data-dock]) {
+    bottom: calc(var(--fab-offset-bottom) + var(--fab-size) + var(--space-2));
+  }
+}
+
 html[data-vista="nuova"] {
   --_neutral-50: #FBFAF8;
   --_neutral-100: #F7F5F0;

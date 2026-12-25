@@ -6,7 +6,6 @@ import { MODULE_ICON, moduleIconEl } from '/nav-icons.ts';
 import { todayKey } from '/shared/date.ts';
 import { KITCHEN_MODULES as KITCHEN_MODULES_SOURCE } from '/utils/module-accent.ts';
 import { attachSegmentIndicator } from '/utils/segment-indicator.ts';
-import { listeVisibili, parola, vistaSemplice } from '/coppia/vista.ts'; // coppia
 
 
 // Reihenfolge = Küchen-Kreislauf: planen → kochen → einkaufen → lagern.
@@ -45,35 +44,18 @@ const TABS = () => [
   { route: '/pantry',   labelKey: 'nav.pantry'   },
 ].filter(({ route }) => !window.yuvomi?.isModuleDisabled(route.slice(1)));
 
-/* coppia: in the simple view the shopping list belongs to "Liste", together with tasks and notes,
- * and this bar serves both groups. Off, every line below answers as the author wrote it. */
-const LISTE: TabSpec[] = [
-  { route: '/shopping', labelKey: 'nav.shopping' },
-  { route: '/tasks', labelKey: 'nav.tasks' },
-  { route: '/notes', labelKey: 'nav.notes' },
-];
-const inListe = (path: string | null | undefined) => vistaSemplice() && LISTE.some(({ route }) => route === path);
-function gruppoDi(path: string) {
-  if (!inListe(path)) {
-    return { liste: false, tabs: TABS().filter(({ route }) => !vistaSemplice() || route !== '/shopping'), nome: t('nav.kitchen'), icona: MODULE_ICON.kitchen, resta: isKitchenRoute };
-  }
-  const tabs = LISTE.filter(({ route }) => route === path || listeVisibili().includes(route));
-  return { liste: true, tabs, nome: tabs.length > 1 ? parola('liste') : t(tabs[0].labelKey), icona: MODULE_ICON.shopping, resta: inListe };
-}
-
 export function getLastKitchenRoute(): string {
   try {
     const stored = sessionStorage.getItem(KITCHEN_STORAGE_KEY) as string;
-    if (isKitchenRoute(stored) && /* coppia: was KITCHEN_ROUTES.includes */ !window.yuvomi?.isModuleDisabled(stored.slice(1))) {
+    if (KITCHEN_ROUTES.includes(stored) && !window.yuvomi?.isModuleDisabled(stored.slice(1))) {
       return stored;
     }
   } catch { /* ignore */ }
-  const first = ['meals', 'recipes', 'shopping', 'pantry'].find((m) => isKitchenRoute(`/${m}`) && !window.yuvomi?.isModuleDisabled(m)); // coppia: isKitchenRoute
+  const first = ['meals', 'recipes', 'shopping', 'pantry'].find((m) => !window.yuvomi?.isModuleDisabled(m));
   return first ? `/${first}` : '/meals';
 }
 
 export function isKitchenRoute(path: string | null | undefined): boolean {
-  if (path === '/shopping' && vistaSemplice()) return false; // coppia
   return KITCHEN_ROUTES.includes(path as string);
 }
 
@@ -249,8 +231,8 @@ function placeIndicator({ glide = false }: { glide?: boolean } = {}): void {
  * Sprachwechsel zeichnet der Router dieselbe Route neu, und eine nur nach
  * Zielen verglichene Leiste bliebe in der alten Sprache stehen.
  */
-function sameTabs(bar: HTMLElement, tabs: TabSpec[], nome: string): boolean {
-  if (bar.getAttribute('aria-label') !== nome) return false; // coppia: the name of the group
+function sameTabs(bar: HTMLElement, tabs: TabSpec[]): boolean {
+  if (bar.getAttribute('aria-label') !== t('nav.kitchen')) return false;
   const els = [...bar.querySelectorAll<HTMLElement>('[data-tab-id]')];
   return els.length === tabs.length && tabs.every(({ route, labelKey }, i) =>
     els[i].dataset.tabId === route
@@ -265,7 +247,7 @@ function sameTabs(bar: HTMLElement, tabs: TabSpec[], nome: string): boolean {
  */
 function syncToLocation(): void {
   const path = location.pathname;
-  if (!_bar?.isConnected || !gruppoDi(_activeRoute!).resta(path) || path === _activeRoute) return; // coppia: was isKitchenRoute
+  if (!_bar?.isConnected || !isKitchenRoute(path) || path === _activeRoute) return;
   _activeRoute = path;
   selectSubTab(_bar, path);
   applyBadges(_lastSummary);
@@ -286,12 +268,11 @@ export function renderKitchenTabsBar(container: HTMLElement, activeRoute: string
   container.classList.add('has-kitchen-tabs');
   _activeRoute = activeRoute;
 
-  // coppia: the group of this route; its own test stands in for isKitchenRoute() below.
-  const { liste, tabs, nome, icona, resta: isKitchenRoute } = gruppoDi(activeRoute);
+  const tabs = TABS();
   // Nur innerhalb der Kueche bleibt die Leiste stehen. Wer von aussen kommt,
   // bekommt eine frische - dort gibt es nichts, von wo die Kapsel gleiten
   // koennte, und die Leiste blendet mit der Seite ein.
-  if (_bar && isKitchenRoute(navigationFrom()) && sameTabs(_bar, tabs, nome)) {
+  if (_bar && isKitchenRoute(navigationFrom()) && sameTabs(_bar, tabs)) {
     container.insertAdjacentElement('afterbegin', _bar);
     selectSubTab(_bar, activeRoute);
     applyBadges(_lastSummary);
@@ -320,17 +301,17 @@ export function renderKitchenTabsBar(container: HTMLElement, activeRoute: string
     semantics: 'nav',
     tabs: tabs.map(({ route, labelKey }) => ({ id: route, label: t(labelKey) })),
     activeId: activeRoute,
-    storageKey: liste ? undefined : KITCHEN_STORAGE_KEY, // coppia, and the three lines below
+    storageKey: KITCHEN_STORAGE_KEY,
     extraClass: 'kitchen-tabs-bar',
-    ariaLabel: nome,
-    title: nome,
+    ariaLabel: t('nav.kitchen'),
+    title: t('nav.kitchen'),
     // DER ABSENDER DER KÜCHE STEHT EINMAL, UND ZWAR HIER. Die vier Küchen-Köpfe
     // bekommen keinen: sie teilen EINEN Tint, weil sie EIN Raum sind - vier
     // Siegel wiederholten denselben Absender bei jedem Tabwechsel, und zwei der
     // vier Köpfe (Rezepte, Vorrat) tragen gar keinen Seitentitel, hätten also
     // einen Absender ohne Brief. Das Besteck ist dasselbe Zeichen, das die
     // Bottom-Nav für „Küche" führt (kitchenNavButtonEl in shell/router/nav-elements.ts).
-    sealIcon: () => moduleIconEl(icona),
+    sealIcon: () => moduleIconEl(MODULE_ICON.kitchen),
     insertPosition: 'afterbegin',
     markOnNavigate: false,
     onChange: onTabChosen,
@@ -339,10 +320,6 @@ export function renderKitchenTabsBar(container: HTMLElement, activeRoute: string
   _trailing = document.createElement('div');
   _trailing.className = 'kitchen-tabs-bar__trailing';
   _bar.appendChild(_trailing);
-  if (vistaSemplice()) { // coppia: the columns of the selector; a single list needs none
-    _bar.style.setProperty('--coppia-schede', String(tabs.length));
-    _bar.classList.toggle('is-sola', tabs.length === 1);
-  }
   applyBadges(_lastSummary);
   scrollActiveSubTabIntoView(_bar);
   placeIndicator();

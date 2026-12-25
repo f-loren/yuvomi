@@ -10,7 +10,6 @@ import { resetModuleCounts } from './nav-counts.ts';
 import { rebuildNavigation, syncThirdPartyModules } from './ports.ts';
 import { api } from '/api.js';
 import { setExtensionSettingsModules } from '/settings/registry.ts';
-import { vistaSemplice } from '/coppia/vista.ts'; // coppia
 
 // --------------------------------------------------------
 // Router
@@ -54,9 +53,7 @@ export function navItems({ catalog = false }: { catalog?: boolean } = {}): NavIt
    * und im Widget-Kopf eine Stecknadel, Haushaltshilfe hier einen Pinsel und
    * auf der Kachel Funkeln. Die Liste unten sagt jetzt, WAS es gibt und wo es
    * steht; WIE es aussieht, sagt eine Stelle. */
-  const withIcon = (item: NavItem): NavItem => ({ ...item, icon: MODULE_ICON[item.module],
-    ...(item.module === 'shopping' && vistaSemplice() && { kitchenGroup: false }), // coppia: there the shopping list stands under "Liste"
-  });
+  const withIcon = (item: NavItem): NavItem => ({ ...item, icon: MODULE_ICON[item.module] });
   const baseItems = [
     // Overview
     { path: '/',          label: t('nav.dashboard'), module: 'dashboard', section: NAV_SECTION.overview },

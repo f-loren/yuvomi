@@ -5,7 +5,6 @@
 import type { BudgetPageState, BudgetModuleState, BudgetHooks } from './types.ts';
 import { todayKey } from '/shared/date.ts';
 import { createLatestResponseApplier } from '/utils/document-folder-delete.ts';
-import { primaScheda } from '/coppia/vista.ts'; // coppia
 
 // --------------------------------------------------------
 // State
@@ -30,7 +29,7 @@ export const state: BudgetPageState = {
   accountsShowArchived: false,
   categoryFilter: null,       // active category filter
   subcategoryFilter: null,    // { category, key } or null
-  activeTab:   primaScheda(), // coppia: 'budget', in the simple view the shared expenses
+  activeTab:   'budget',
   loanFilterId: null,
   loanStatusFilter: 'active',
   loanSort: null,              // 'start' | 'rate' | 'balance'; null = noch nicht gelesen (loanSort())

@@ -7,12 +7,11 @@ import { html, nothing } from 'lit-html';
 import { openSearch } from '/shell/navigation.ts';
 import { navItems } from '/shell/router/nav-items.ts';
 import { draw } from '/utils/lit-draw.ts';
-import { daScoprire } from './barra.ts';
 import { dire } from './parole.ts';
 import type { Voce } from './parole.ts';
 import { gruppo } from './pezzi.ts';
 import type { Riga } from './pezzi.ts';
-import { frase, offri } from './scoprire.ts';
+import { daScoprire, frase, offri } from './scoprire.ts';
 import { funzioni } from './sezioni.ts';
 import type { Sezione } from './sezioni.ts';
 

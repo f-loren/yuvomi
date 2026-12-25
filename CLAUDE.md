@@ -1,6 +1,6 @@
 # Fork di Yuvomi: come si lavora qui
 
-Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene due viste per l'uso in due, dietro un interruttore spento di partenza: la «Vista semplice», più corta, e la «Nuova interfaccia» a cinque sezioni, in costruzione. Con il proprietario si parla in italiano; codice, commit e testi per l'autore sono in inglese.
+Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Ha una sola interfaccia, a cinque sezioni, con l'aspetto di PindotUI, sopra l'app dell'autore. Il 25/12/2026 il proprietario ha tolto l'interruttore per telefono e la Vista semplice. Con il proprietario si parla in italiano; codice, commit e testi per l'autore sono in inglese.
 
 **Questo repository è pubblico**: niente nomi, dati, indirizzi o dettagli del server su cui gira l'app. Quelli stanno nei file del progetto Claude.
 
@@ -8,18 +8,18 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Tiene due
 - Skill: secondo la carta (plugin carta-skill) · Stato, decisioni e consegna: `coppia/STATO.md`
 - Sessioni: chiudere verso 200k con consegna; dopo un'ora di pausa, sopra 150k sessione nuova
 - Stack: web, JS/TS senza framework, Vite, lit-html, Node 24 · Uso: telefono (Android e iPhone) e computer
-- Avvio: `npm ci && npm run build && bash coppia/prova/avvia.sh` · Controllo della vista: `node coppia/prova/controllo.cjs 3180` (vuole Playwright) · Test veloce: `npm run test:coppia`
+- Avvio: `npm ci && npm run build && bash coppia/prova/avvia.sh` · Test veloce: `npm run test:coppia`
 
 ## Rami
-- `vista-semplice`: il ramo del fork. Qui stanno la vista, questo file e `coppia/`. Le sessioni partono da qui.
+- `vista-semplice`: il ramo del fork. Qui stanno l'interfaccia, questo file e `coppia/`. Le sessioni partono da qui.
 - `main`: copia del main dell'autore, senza commit nostri.
 - Una correzione per l'autore nasce da `main` dell'autore aggiornato, mai da `vista-semplice`: un ramo, un difetto, un test. Questo file e `coppia/` non devono mai finire in una PR.
 
 ## Regole del fork
-- Interruttore spento: l'app resta quella dell'autore, e i suoi test passano senza cambiarli.
-- Il codice nostro sta in `public/coppia/`; le pagine nostre sono file sottili in `public/pages/<nome>/index.ts` (altro, casa, profilo, finanze) con una riga in `DESIGN.md`. Nei file dell'autore solo agganci di poche righe, con il commento «coppia» (`grep -rn coppia public`).
+- `theme-init.js` segna ogni pagina con `data-vista="nuova"`. Senza il segno, come nelle prove Node dell'autore, ogni aggancio risponde come l'autore e quelle prove passano senza cambiarle.
+- Il codice nostro sta in `public/coppia/`; le pagine nostre sono file sottili in `public/pages/<nome>/index.ts` (casa, profilo, finanze) con una riga in `DESIGN.md`. Nei file dell'autore solo agganci di poche righe, con il commento «coppia» (`grep -rn coppia public`).
 - Mai toccare server, database, dipendenze, `budget/tabs.ts`, `settings/registry.ts` o gli indirizzi `?tab=`.
-- Il CSS nostro sta in `@layer extensions`, sotto `html[data-vista="semplice"]`, `html[data-vista="nuova"]` (in `nuova.css`) o con classi `.coppia-*`. Le parole stanno in `public/coppia/vista.ts` (Vista semplice) e `public/coppia/parole.ts` (nuova), in italiano, russo e inglese.
+- Il CSS nostro sta in `@layer extensions`, sotto `html[data-vista="nuova"]` (in `nuova.css`) o con classi `.coppia-*`. Le parole stanno in `public/coppia/parole.ts`, in italiano, russo e inglese. PindotUI: la copia sta in `coppia/pindot/` (AGPL-3.0, mai in una proposta all'autore con la licenza così com'è), `node coppia/pindot-pagine.mjs` ne ricava il foglio servito.
 - Testi in registro neutro: etichette nominali (Saldo, Registra spesa), mai frasi colloquiali.
 - Soldi: ogni registrazione passa da `finanze/tentativo.ts`; chi tocca `corpoSpesa` tiene verde la prova dei centesimi con `buildSplits` del server.
 - Le pagine non importano il router in modo statico: si usa `import()`.

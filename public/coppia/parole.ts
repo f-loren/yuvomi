@@ -1,7 +1,7 @@
 /**
  * Module: the words of the new interface (coppia)
  * Purpose: Noun labels in a neutral register, never spoken sentences. Same keys in every language
- *          (test:coppia). The simple view keeps its own words in ./vista.ts.
+ *          (test:coppia).
  * Dependencies: /i18n.js (language only).
  */
 import { getLocale } from '/i18n.js';
@@ -9,15 +9,11 @@ import { getLocale } from '/i18n.js';
 const PAROLE = {
   it: {
     oggi: 'Oggi', calendario: 'Calendario', casa: 'Casa', finanze: 'Finanze', profilo: 'Profilo',
-    vista: 'Interfaccia', vistaS: 'La scelta riguarda solo questo dispositivo. I dati restano gli stessi.',
-    originale: 'Originale', originaleS: 'Interfaccia standard di Yuvomi',
-    semplice: 'Vista semplice', sempliceS: 'Cinque voci, finanze in tre schede',
-    nuova: 'Nuova interfaccia', nuovaS: 'Cinque sezioni, con la nuova sezione Finanze',
     cerca: 'Ricerca', altreFunzioni: 'Altre funzioni', estensioni: 'Estensioni',
     disponibili: 'Funzioni non attive', nessuna: 'Nessuna funzione attiva in questa sezione.',
     persona: 'Dati personali', impostazioni: 'Impostazioni', assistenza: 'Assistenza',
     account: 'Account', accountS: 'Nome, foto, colore e password', aspetto: 'Aspetto', aspettoS: 'Tema, lingua e formato delle date',
-    dispositivo: 'Questo dispositivo', dispositivoS: 'Interfaccia, installazione e schermo', notifiche: 'Notifiche', notificheS: 'Avvisi e orari',
+    dispositivo: 'Questo dispositivo', dispositivoS: 'Installazione e schermo', notifiche: 'Notifiche', notificheS: 'Avvisi e orari',
     membri: 'Membri', membriS: 'Persone con accesso all\'app', dati: 'Backup', datiS: 'Salvataggio e ripristino dei dati',
     ordine: 'Ordine e visibilità', ordineS: 'Funzioni visibili nelle sezioni', tutte: 'Tutte le impostazioni', tutteS: 'Elenco completo',
     aiuto: 'Guida', novita: 'Novità', esci: 'Esci',
@@ -54,10 +50,6 @@ const PAROLE = {
   },
   ru: {
     oggi: 'Сегодня', calendario: 'Календарь', casa: 'Дом', finanze: 'Финансы', profilo: 'Профиль',
-    vista: 'Интерфейс', vistaS: 'Выбор действует только на этом устройстве. Данные не меняются.',
-    originale: 'Исходный', originaleS: 'Стандартный интерфейс Yuvomi',
-    semplice: 'Простой вид', sempliceS: 'Пять пунктов, финансы в трёх вкладках',
-    nuova: 'Новый интерфейс', nuovaS: 'Пять разделов, новый раздел «Финансы»',
     cerca: 'Поиск', altreFunzioni: 'Другие функции', estensioni: 'Расширения',
     disponibili: 'Неактивные функции', nessuna: 'В этом разделе нет активных функций.',
     persona: 'Личные данные', impostazioni: 'Настройки', assistenza: 'Справка',
@@ -99,10 +91,6 @@ const PAROLE = {
   },
   en: {
     oggi: 'Today', calendario: 'Calendar', casa: 'Home', finanze: 'Finances', profilo: 'Profile',
-    vista: 'Interface', vistaS: 'The choice applies to this device only. The data stays the same.',
-    originale: 'Original', originaleS: 'Standard Yuvomi interface',
-    semplice: 'Simple view', sempliceS: 'Five entries, finances in three tabs',
-    nuova: 'New interface', nuovaS: 'Five sections, with the new Finances section',
     cerca: 'Search', altreFunzioni: 'Other features', estensioni: 'Extensions',
     disponibili: 'Inactive features', nessuna: 'No active features in this section.',
     persona: 'Personal data', impostazioni: 'Settings', assistenza: 'Support',

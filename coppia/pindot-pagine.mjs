@@ -1,7 +1,7 @@
 // Writes public/coppia/pindot-pagine.css, and the fonts and licences beside it, from the copy of
 // PindotUI in coppia/pindot/: node coppia/pindot-pagine.mjs. The copy stays outside public/, so the
 // app serves only what is derived from it. PindotUI styles whole pages (html, body, :root), the fork
-// only its own: the values apply while the new interface is on, the pieces only inside `.pz`.
+// only its own: the values apply to the marked page (html[data-vista="nuova"]), the pieces only inside `.pz`.
 // Two changes follow the app's rules for old browsers: dvh goes through --viewport-height, and a
 // :has() selector gets a rule of its own.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

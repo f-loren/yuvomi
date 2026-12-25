@@ -40,7 +40,6 @@ import { openCategoryManager } from '../dialogs/category-manager.ts';
 import { renderAccountsPage, wireAccountsPage } from './accounts.ts';
 import { renderLoansPage, wireLoansPage } from './loans.ts';
 import { updateLabel, syncCurrentButton, syncStatsRange } from '../shell/nav.ts';
-import { sottoTraNoi, testataSoldi } from '/coppia/soldi.ts'; // coppia
 
 export function renderBody() {
   const body = budgetMod._container!.querySelector('#budget-body');
@@ -354,7 +353,6 @@ function renderSideTab(body: Element): boolean {
         });
       });
     loadSplitExpenses();
-    sottoTraNoi(budgetMod._container!, panel); // coppia
     return true;
   }
   return false;
@@ -544,7 +542,6 @@ export function updateTabs() {
 
   // Monatsnavigation als Block: entweder der ganze Monats-Umschalter gehört zum
   // Tab oder keines seiner Teile. Kein sichtbares Monatslabel ohne Pfeile mehr.
-  testataSoldi(budgetMod._container!, state.activeTab); // coppia
   const caps = tabCaps();
   ['#budget-prev', '#budget-next', '#budget-today', '#budget-label'].forEach((selector) => {
     const el = budgetMod._container!.querySelector<HTMLElement>(selector);

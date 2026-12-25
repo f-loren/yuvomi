@@ -1,5 +1,4 @@
 import { loadPageStyle } from './page-style.ts';
-import { dopoPagina } from '/coppia/pagina.ts'; // coppia
 import { importPage } from './page-loader.ts';
 import { unlessAborted } from '/utils/router-navigate.ts';
 import { shellState, routerState, FAB_SEEN_KEY, FAB_SEEN_MAX, startHandoff } from './state.ts';
@@ -268,7 +267,6 @@ export async function renderPage(route: ShellRoute, previousPath: string | null 
       // der Rest nach seinem Daten-await; zurueck nimmt es das Setzen unten.
       noteRestoringScroll(scrollTarget > 0 || Boolean(portTargets));
       renderPromise = module.render(target, context);
-      dopoPagina(route.path, pageWrapper, renderPromise); // coppia
 
       // Schon jetzt umziehen, nicht erst nach den Daten: die meisten Seiten legen
       // ihren FAB im synchronen Teil an, und er soll gar nicht erst im Scrollport

@@ -1,12 +1,12 @@
 # Stato del fork
 
 ## Consegna 2026-12-25 (thread «Rifare l'interfaccia con PindotUI») · IN CORSO
-- Stato: ramo `claude/project-thread-inighy`, sopra `claude/project-thread-p25vi6` (`e65fb9a3`). La «Nuova interfaccia» usa PindotUI 2026.12.6 (`f13104d`) al posto di «Due colori». Non unito, non installato. PR sul fork verso `vista-semplice`: unendola l'immagine si pubblica da sola. Decisione del proprietario: cinque sezioni e barra rifatte, le pagine dell'autore con colori, carattere e forme, stessa struttura.
+- Stato: ramo `claude/project-thread-inighy`, sopra `claude/project-thread-p25vi6` (`e65fb9a3`). La «Nuova interfaccia» usa PindotUI 2026.12.6 (`f13104d`) al posto di «Due colori» ed è l'unica: il 25/12 il proprietario ha chiesto di togliere interruttore e Vista semplice (file dell'autore tornati com'erano dove servivano solo a quelli). Non unito, non installato. PR sul fork verso `vista-semplice`: unendola l'immagine si pubblica da sola. Decisione del proprietario: cinque sezioni e barra rifatte, le pagine dell'autore con colori, carattere e forme, stessa struttura.
 - Come è fatto: `coppia/pindot/` è la copia di `strumenti/copia.sh` (mai modificata a mano, fuori da `public/` perché le prove dell'autore non la accettano così com'è); `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css`, valido solo con la vista nuova (pezzi solo dentro `.pz`), e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
 - Versione nuova di PindotUI: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`.
-- Già verificato (non rifare): revisione indipendente, sei difetti corretti e controllati nel browser; Vista semplice con `controllo.cjs`; catena intera il 25/12, 756 verdi su 757 dopo le correzioni (`system-diagnostics` rossa per il nome della macchina); le prove `*-browser` non rifatte, a interruttore spento non cambia nulla di visibile.
-- Limiti: in PindotUI Jost non ha il cirillico, il russo usa il carattere di sistema; il tema scuro è ricavato dalla modalità «buio», PindotUI non ne ha uno; PindotUI non ha un pezzo per la barra delle sezioni, la barra resta quella dell'autore ridisegnata; PindotUI è AGPL e Yuvomi MIT, quindi resta solo nel fork e mai in una proposta all'autore. Non provata su telefoni veri.
-- Prossimo passo: parere del proprietario sulle schermate e, con il suo sì, unione della PR.
+- Già verificato (non rifare): revisione indipendente, sei difetti corretti e controllati nel browser; catena intera il 25/12, 756 verdi su 757 dopo le correzioni (`system-diagnostics` rossa per il nome della macchina); le prove `*-browser` non rifatte, a interruttore spento non cambia nulla di visibile.
+- Limiti: in PindotUI Jost non ha il cirillico, il russo usa il carattere di sistema; il tema scuro è ricavato dalla modalità «buio», PindotUI non ne ha uno; PindotUI non ha un pezzo per la barra delle sezioni, la barra resta quella dell'autore ridisegnata; PindotUI è AGPL e Yuvomi MIT, quindi resta solo nel fork e in una proposta all'autore entra solo con una scelta del proprietario sulla licenza. Non provata su telefoni veri.
+- Prossimo passo: unione della PR (sì del proprietario del 25/12) e proposta all'autore, che apre il proprietario da un link compilato.
 
 ## Consegna 2026-12-25 (thread «Automatizzare gli aggiornamenti sul Dell») · IN CORSO
 - Stato: ramo `claude/project-thread-l7cb7x`, sopra `claude/project-thread-p25vi6` (passi 1, 2 e 3 della nuova interfaccia, già installati). Unendolo in `vista-semplice` entrano entrambi e parte la prima pubblicazione.
@@ -53,12 +53,6 @@
 - Proposte aperte: nessuna
 - Prossimo passo: sentire com'è andata sui telefoni, poi guardare le PR.
 
-## La Vista semplice in breve
-- Si accende in Impostazioni, Questo dispositivo. Vale per il singolo telefono (`localStorage`, chiave `yuvomi-vista`).
-- Barra: Oggi, Calendario, Liste, Soldi, Altro. Liste tiene insieme Spesa, Attività e Note. Soldi ha Tra noi, Movimenti e Andamento, con Conti, Piano, Abbonamenti e Prestiti sotto «Gestione».
-- Altro dice a che cosa serve ogni spazio, prima quelli legati a ciò che già si usa. Tre suggerimenti, ciascuno chiudibile per sempre.
-- Da guardare sui telefoni veri: Note che scorrono su iPhone (l'autore usa `overflow: hidden` per un difetto di iOS, da noi è `visible`), campi visibili con la tastiera aperta, gesto Indietro su Android.
-
 ## Decisioni
 | n | data | tema | decisione | nota |
 |---|---|---|---|---|
@@ -71,6 +65,8 @@
 | 7 | 2026-12-24 | aspetto | «Due colori»: un colore per persona, verde per il resto | |
 | 8 | 2026-12-24 | testi | Mai colloquiali, registro neutro | |
 | 9 | 2026-12-24 | ordine | Prima struttura e Finanze | |
+| 10 | 2026-12-25 | aspetto | PindotUI al posto di «Due colori» | scelta del proprietario |
+| 11 | 2026-12-25 | interfaccia | Una sola interfaccia, quella nuova, anche nel fork; proporla all'autore | parole del proprietario; supera la 4 per l'interruttore |
 
 ## PR aperte all'autore
 | PR | che cosa | ramo |
@@ -100,5 +96,5 @@ Limiti noti dell'app: Divisione e Budget sono registri separati (issue 2593), i 
 ## Riallineare a una versione nuova
 1. `git fetch https://github.com/ulsklyc/yuvomi.git tag <versione>` e unire il tag in `vista-semplice`. Il primo tag dopo la 2.101.1 dovrebbe contenere già la nostra base: controllare con `git merge-base --is-ancestor a67d12877 <versione>`.
 2. Guardare gli agganci uno per uno: `grep -rn coppia public`.
-3. `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:coppia`, `controllo.cjs`, poi la catena intera e le prove nel browser.
+3. `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:coppia`, poi la catena intera e le prove nel browser.
 4. Solo dopo, unire: l'immagine si pubblica da sola. Se cambia lo schema del database, provarla prima su una copia finta.

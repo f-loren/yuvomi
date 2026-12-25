@@ -139,13 +139,10 @@
   } catch (e) { /* Storage nicht verfuegbar → Standardwert */ }
 })();
 
-// coppia: the view chosen on this device, before the first paint (public/coppia/vista.ts).
+// coppia: the fork has one interface, marked before the first paint (public/coppia/vista.ts).
 (function () {
-  var vista = localStorage.getItem('yuvomi-vista');
-  if (vista !== 'semplice' && vista !== 'nuova') return;
-  document.documentElement.setAttribute('data-vista', vista);
-  if (vista !== 'nuova') return;
-  // The status bar has the page background of the new interface: the pair of public/coppia/tema.ts.
+  document.documentElement.setAttribute('data-vista', 'nuova');
+  // The status bar has its page background: the pair of public/coppia/tema.ts.
   var scelto = document.documentElement.getAttribute('data-theme');
   var metas = document.querySelectorAll('meta[name="theme-color"]');
   for (var i = 0; i < metas.length; i++) {
