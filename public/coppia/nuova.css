@@ -742,6 +742,12 @@ html[data-vista="nuova"] .pz .coppia-mostra {
 
 /* ---- Fixed expenses: a PindotUI section that opens ---- */
 
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vista="nuova"] .pz .coppia-fisse > summary > .chev {
+    transition: transform var(--duration-lg) var(--ease-in-out);
+  }
+}
+
 html[data-vista="nuova"] .pz .coppia-fisse > summary b,
 html[data-vista="nuova"] .pz .coppia-fisse > summary small {
   display: block;

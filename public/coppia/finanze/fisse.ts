@@ -9,6 +9,7 @@ import { closeDetailView, openDetailView } from '/components/detail-view.ts';
 import { isNavModuleReadOnly } from '/permissions.ts';
 import { todayKey } from '/shared/date.ts';
 import { nextRunNotBefore } from '/shared/interval-date.ts';
+import { expandIn } from '/utils/collapse.ts';
 import { dateText } from '/utils/date-format.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw } from '/utils/lit-draw.ts';
@@ -50,14 +51,32 @@ export function fisseMarkup(contesto: Contesto, aperta: boolean | null, segna: (
   const guasta = (fisse ?? []).some(guasto);
   const stato = !fisse ? dire('errore') : !fisse.length ? dire('nessunaFissa')
     : [guasta ? dire('daVerificare') : '', dire('attive', { n: String(attive.length) }), prossima ? dire('prossima', { data: dateText(prossima) }) : ''].filter(Boolean).join(', ');
-  return html`<details class="sezione coppia-fisse" ?open=${aperta ?? guasta} @toggle=${(e: Event) => segna((e.target as HTMLDetailsElement).open)}>
-    <summary data-fuoco="fisse"><span><b>${dire('fisse')}</b><small ?data-guasto=${guasta}>${stato}</small></span><i data-lucide="chevron-down" class="ic ic-media chev" aria-hidden="true"></i></summary>
+  // Guarded to user activation so redraws never replay the opening animation.
+  let daAprire = false;
+  const tocca = (e: Event) => {
+    daAprire = !((e.currentTarget as HTMLElement).parentElement as HTMLDetailsElement).open;
+  };
+  const cambia = (e: Event) => {
+    const dettagli = e.currentTarget as HTMLDetailsElement;
+    segna(dettagli.open);
+    if (daAprire && dettagli.open) {
+      daAprire = false;
+      const corpo = dettagli.querySelector('.coppia-fisse__corpo');
+      if (corpo?.childElementCount) void expandIn(corpo);
+    } else {
+      daAprire = false;
+    }
+  };
+  return html`<details class="sezione coppia-fisse" ?open=${aperta ?? guasta} @toggle=${cambia}>
+    <summary data-fuoco="fisse" @click=${tocca}><span><b>${dire('fisse')}</b><small ?data-guasto=${guasta}>${stato}</small></span><i data-lucide="chevron-down" class="ic ic-media chev" aria-hidden="true"></i></summary>
+    <div class="coppia-fisse__corpo">
     ${fisse?.length ? html`<ul>${fisse.map((f) => html`<li><button type="button" class="coppia-mov" data-fuoco="f${f.id}" @click=${() => apriVoceFissa(contesto, f)}>
       <span class="coppia-mov__cosa"><b>${f.title}</b><small>${f.paused_at ? dire('sospesa') : `${dire(f.frequency)}, ${quando(f)}`}</small>
         <small class="sr-only">${dire('da')}: ${f.payer_name ?? '?'}</small>
         ${guasto(f) ? html`<small data-guasto>${guasto(f)}</small>` : nothing}</span>
       <span class="pill coppia-mov__importo" data-tinta=${f.paused_at ? nothing : tinta(membri, f.payer_id)}>${formatMoney(f.amount, f.currency)}</span></button></li>`)}</ul>` : nothing}
     ${fisse && !isNavModuleReadOnly('budget') ? html`<div class="coppia-fisse__nuova"><button type="button" class="btn btn--secondary" data-fuoco="nuovaFissa" @click=${() => apriFissa(contesto)}>${dire('nuovaFissa')}</button></div>` : nothing}
+    </div>
   </details>`;
 }
 
