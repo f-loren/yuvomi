@@ -29,7 +29,7 @@ function cloudPaths() {
         operationId: 'getCloudBackup',
         tag: 'Backup',
         admin: true,
-        description: '`recovery_key` says whether the public half of a recovery key is stored, `configured` and `connected` describe the Google Drive connection of the document storage, `account_email` its account. `enabled` is the switch of the Drive backup, `scheduled` whether the server runs automatic backups at all (`BACKUP_ENABLED`; without them nothing is uploaded on its own), `keep` how many copies stay in Drive, `last_upload` the time of the last successful upload, `last_error` the class of the last failure or `null`.',
+        description: '`recovery_key` says whether the public half of a recovery key is stored, `configured` and `connected` describe the Google Drive connection of the document storage, `account_email` its account. `enabled` is the switch of the Drive backup, `scheduled` whether the server runs automatic backups at all (`BACKUP_ENABLED`, a valid `BACKUP_SCHEDULE`; without them nothing is uploaded on its own), `keep` how many copies stay in Drive, `last_upload` the time of the last successful upload, `last_error` the class of the last failure or `null`.',
       }),
     },
     '/api/v1/backup/cloud/recovery-key/new': {

@@ -45,13 +45,14 @@ const cfg = (/** @type {string} */ key) => /** @type {any} */ (dbmod.get().prepa
 const setCfg = (/** @type {string} */ key, /** @type {string} */ value) => dbmod.get().prepare('INSERT OR REPLACE INTO sync_config (key, value) VALUES (?, ?)').run(key, value);
 const FOLDER = 'application/vnd.google-apps.folder';
 
-/** Google Drive as far as the backup uses it. @type {{ files: Map<string, any>, corrupt: boolean, refuse: Error | null }} */
-const google = { files: new Map(), corrupt: false, refuse: null };
+/** Google Drive as far as the backup uses it. @type {{ files: Map<string, any>, corrupt: boolean, refuse: Error | null, silent: boolean }} */
+const google = { files: new Map(), corrupt: false, refuse: null, silent: false };
 drive.__setGoogleApiFactoryForTests({
   createOAuth2: () => ({ setCredentials() {}, on() {} }),
   createDrive: () => ({
     files: {
       async list(/** @type {any} */ { q }) {
+        if (google.silent) return new Promise(() => {});
         const name = q.match(/name = '([^']+)'/)?.[1];
         const parent = q.match(/'([^']+)' in parents/)?.[1];
         return { data: { files: [...google.files.values()].filter((f) => (!name || f.name === name) && (!parent || f.parents?.includes(parent))) } };
@@ -106,6 +107,7 @@ beforeEach(() => {
   google.files.clear();
   google.corrupt = false;
   google.refuse = null;
+  google.silent = false;
   dbmod.get().prepare("DELETE FROM sync_config WHERE key LIKE 'backup_%' OR key LIKE 'document_storage_%'").run();
 });
 
@@ -247,6 +249,24 @@ test('a copy that arrived different, or a refusal of Google, is a failure with i
   google.refuse = null;
   await call('POST', '/cloud/google-drive/trigger');
   assert.equal((await call('GET', '/cloud')).body.data.last_error, null, 'the next success clears it');
+});
+
+test('a Google that never answers is a failure too, and does not hold the run', async (t) => {
+  await ready();
+  const file = await scheduler.createLocalBackup();
+  google.silent = true;
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  /** @type {any} */
+  let outcome;
+  const run = cloud.uploadBackup(dbmod.get(), file).catch((err) => { outcome = err; });
+  const start = Date.now();
+  while (!outcome && Date.now() - start < 5000) {
+    t.mock.timers.tick(60_000);
+    await new Promise((next) => setImmediate(next));
+  }
+  assert.equal(outcome?.name, 'TimeoutError');
+  await run;
+  assert.equal(cfg('backup_drive_last_error'), 'timeout');
 });
 
 test('the nightly run uploads, and a failed upload reaches the administrators while the local copy counts', async () => {

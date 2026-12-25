@@ -25,7 +25,7 @@ function refusal(cause: unknown) {
 }
 
 /** `scheduled`: without the server's schedule the switch alone uploads nothing. */
-const status = (db: ReturnType<typeof getDb>) => ({ ...driveBackup.getStatus(db), scheduled: getSchedulerStatus(db).enabled });
+const status = (db: ReturnType<typeof getDb>) => ({ ...driveBackup.getStatus(db), scheduled: getSchedulerStatus(db).running });
 
 router.get('/', requireAdmin, validateRequest(), (_req: any, res: any) => {
   res.json({ data: status(getDb()) });

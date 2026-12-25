@@ -22,8 +22,33 @@ const LAST_ERROR = 'backup_drive_last_error';
 /** Copies kept in Drive, about a month of nightly backups. */
 export const KEEP = 30;
 const BACKUP_NAME_RE = /^yuvomi-backup-\d{4}-\d{2}-\d{2}T[\d-]+Z\.db\.age$/;
-// Without it a stalled upload would hold up the next restore.
-const REQUEST = { timeout: 300_000 };
+// A call that never answers would hide the failure and hold up every later restore.
+const CALL_MS = 60_000;
+/** For the whole file, so that a slow home line still gets through. */
+const UPLOAD_MS = 30 * 60_000;
+
+/**
+ * @template T
+ * @param {number} ms
+ * @param {(signal: AbortSignal) => Promise<T>} work
+ * @returns {Promise<T>}
+ */
+async function within(ms, work) {
+  const stop = new AbortController();
+  /** @type {NodeJS.Timeout | undefined} */
+  let timer;
+  try {
+    return await Promise.race([work(stop.signal), new Promise((_resolve, reject) => {
+      timer = setTimeout(() => {
+        const late = new DOMException('Google Drive did not answer in time.', 'TimeoutError');
+        reject(late);
+        stop.abort(late);
+      }, ms);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** The push text for a failed upload; the local backup exists, so the scheduler's own sentence would be wrong. */
 const PUSH_BODY = {
@@ -96,12 +121,12 @@ export async function uploadBackup(db, filePath) {
     assertReady(db);
     const sealed = /** @type {{ name: string, buffer: Buffer }} */ (await sealBackup(db, filePath));
     const { drive } = googleDrive.openUploadConnection(db);
-    const folder = await googleDrive.ensureFolder(drive, 'Backups');
-    const { data } = await drive.files.create({
+    const folder = await within(CALL_MS, () => googleDrive.ensureFolder(drive, 'Backups'));
+    const { data } = await within(UPLOAD_MS, (signal) => drive.files.create({
       requestBody: { name: sealed.name, parents: [folder.id] },
       media: { mimeType: 'application/octet-stream', body: Readable.from([sealed.buffer]) },
       fields: 'id,md5Checksum',
-    }, REQUEST);
+    }, { signal }));
     if (data.md5Checksum !== createHash('md5').update(sealed.buffer).digest('hex')) {
       throw new Error('Google Drive stored a different file than the one sent.');
     }
@@ -121,19 +146,19 @@ export async function uploadBackup(db, filePath) {
 /** A failed rotation leaves a copy too many, never an error: the upload has succeeded. */
 async function rotate(/** @type {any} */ drive, /** @type {string} */ folderId, /** @type {string | null | undefined} */ freshId) {
   try {
-    const { data } = await drive.files.list({
+    const { data } = await within(CALL_MS, (signal) => drive.files.list({
       q: `'${folderId}' in parents and trashed = false`,
       spaces: 'drive',
       fields: 'files(id,name)',
       orderBy: 'name desc',
       pageSize: 1000,
-    }, REQUEST);
+    }, { signal }));
     const old = (data.files ?? [])
       .filter((/** @type {{ name: string }} */ f) => BACKUP_NAME_RE.test(f.name))
       .sort((/** @type {{ name: string }} */ a, /** @type {{ name: string }} */ b) => (a.name < b.name ? 1 : -1))
       .slice(KEEP)
       .filter((/** @type {{ id: string }} */ f) => f.id !== freshId);
-    for (const file of old) await drive.files.delete({ fileId: file.id }, REQUEST);
+    for (const file of old) await within(CALL_MS, (signal) => drive.files.delete({ fileId: file.id }, { signal }));
   } catch (err) {
     log.warn('Could not remove old backups from Google Drive:', err);
   }

@@ -38,6 +38,9 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
   card.id = 'coppia-backup-cloud';
   container.querySelector('#backup-webdav-card')?.before(card);
 
+  /** The key on screen, until it is confirmed or cancelled: a redraw must not lose it. */
+  let nuova: string | null = null;
+
   const fuoco = (sel: string) => card.querySelector<HTMLElement>(sel)?.focus();
 
   const errore = (guasto: string) => {
@@ -45,7 +48,7 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
     return guasto === 'upload_failed' ? dire('bkNonRiuscito') : `${dire('bkNonRiuscito')} (${guasto})`;
   };
 
-  function disegna(stato: Stato, nuova: string | null = null) {
+  function disegna(stato: Stato) {
     const pronto = stato.recovery_key && stato.connected;
     const collegamento = stato.connected ? stato.account_email ?? dire('bkCollegato') : dire(stato.configured ? 'bkNonCollegato' : 'bkNonConfigurato');
     draw(card, html`<h3 class="settings-card__title">${dire('bkTitolo')}</h3>
@@ -74,11 +77,11 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
   }
 
   /** The key counts only once it has been pasted back: proof that a copy exists outside the server. */
-  function pannello(stato: Stato, nuova: string) {
+  function pannello(stato: Stato, chiave: string) {
     return html`<form class="settings-form" novalidate @submit=${(e: Event) => { e.preventDefault(); void conferma(e.currentTarget as HTMLFormElement); }}>
       <h4 id="coppia-backup-nuova">${dire('bkNuova')}</h4>
       <p class="form-hint">${dire('bkConserva')}${stato.recovery_key ? ` ${dire('bkPrecedente')}` : ''}</p>
-      <div class="settings-token-output">${campoChiave(nuova, null, 'coppia-backup-nuova')}</div>
+      <div class="settings-token-output">${campoChiave(chiave, null, 'coppia-backup-nuova')}</div>
       <div class="row-carrier settings-group">${settingRowTemplate({
         label: dire('bkVerifica'), labelFor: 'coppia-backup-verifica', field: true,
         control: html`<input class="form-input" type="text" id="coppia-backup-verifica" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
@@ -88,7 +91,7 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
       <p class="form-error" id="coppia-backup-errore" role="alert" hidden></p>
       <div class="settings-form-actions">
         <button type="submit" class="btn btn--primary">${dire('bkConferma')}</button>
-        <button type="button" class="btn btn--secondary" @click=${() => { disegna(stato); fuoco('#coppia-backup-crea'); }}>${dire('chiudi')}</button>
+        <button type="button" class="btn btn--secondary" @click=${() => { nuova = null; disegna(stato); fuoco('#coppia-backup-crea'); }}>${dire('chiudi')}</button>
       </div>
     </form>`;
   }
@@ -96,7 +99,8 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
   async function crea(stato: Stato, bottone: HTMLButtonElement) {
     bottone.disabled = true;
     try {
-      disegna(stato, (await api.get('/backup/cloud/recovery-key/new')).data.key);
+      nuova = (await api.get('/backup/cloud/recovery-key/new')).data.key;
+      disegna(stato);
       fuoco('.settings-token-output button');
     } catch (err) {
       showToast(errorSentence(err), 'danger');
@@ -108,18 +112,22 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
     const campo = form.querySelector<HTMLInputElement>('#coppia-backup-verifica')!;
     const avviso = form.querySelector<HTMLElement>('#coppia-backup-errore')!;
     const bottone = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    // Only the key on screen: a password manager offers the replaced one too.
+    const uguale = campo.value.trim().toUpperCase() === nuova;
     avviso.hidden = true;
     bottone.disabled = true;
     try {
-      disegna((await api.put('/backup/cloud/recovery-key', { key: campo.value })).data);
+      if (!uguale) throw new Error('another key');
+      const { data } = await api.put('/backup/cloud/recovery-key', { key: nuova });
+      nuova = null;
+      disegna(data);
       showToast(dire('bkSalvata'), 'success');
       fuoco('#coppia-backup-crea');
     } catch (err) {
-      const sbagliata = (err as { data?: { reason?: string } })?.data?.reason === 'recovery_key_invalid';
-      avviso.textContent = sbagliata ? dire('bkNonValida') : errorSentence(err);
+      avviso.textContent = uguale ? errorSentence(err) : dire('bkNonValida');
       avviso.hidden = false;
       bottone.disabled = false;
-      if (sbagliata) campo.setAttribute('aria-invalid', 'true');
+      if (!uguale) campo.setAttribute('aria-invalid', 'true');
       campo.focus();
     }
   }
@@ -145,6 +153,7 @@ export function montaBackupCloud(container: ParentNode, campoChiave: CampoChiave
     }
   }
 
+  card.parentElement?.addEventListener('coppia:backup', leggi);
   return leggi();
 }
 

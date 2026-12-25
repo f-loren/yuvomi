@@ -546,6 +546,7 @@ async function loadBackupSchedulerStatus(container: HTMLElement) {
           } else {
             window.yuvomi?.showToast(backupReasonSentence(result?.reason), 'danger');
           }
+          if (vistaNuova()) triggerBtn.dispatchEvent(new Event('coppia:backup', { bubbles: true })); // coppia: the cloud card shows its part of the run
           // In beiden Fällen: die Zeilen sollen den Lauf zeigen, der gerade war.
           loadBackupSchedulerStatus(container);
         } catch (err) {
