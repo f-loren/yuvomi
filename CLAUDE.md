@@ -8,7 +8,7 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Ha una so
 - Skill: secondo la carta (plugin carta-skill) · Stato, decisioni e consegna: `coppia/STATO.md`
 - Sessioni: chiudere verso 200k con consegna; dopo un'ora di pausa, sopra 150k sessione nuova
 - Stack: web, JS/TS senza framework, Vite, lit-html, Node 24 · Uso: telefono (Android e iPhone) e computer
-- Avvio: `npm ci && npm run build && bash coppia/prova/avvia.sh` · Test veloce: `npm run test:coppia`
+- Avvio: `npm ci && npm run build && bash coppia/prova/avvia.sh` · Test veloce: `npm run test:coppia` · Ultimo tagliando: 2026-12-26
 
 ## Rami
 - `vista-semplice`: il ramo del fork. Qui stanno l'interfaccia, questo file e `coppia/`. Le sessioni partono da qui.
@@ -18,7 +18,7 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Ha una so
 ## Regole del fork
 - `theme-init.js` segna ogni pagina con `data-vista="nuova"`. Senza il segno, come nelle prove Node dell'autore, ogni aggancio risponde come l'autore e quelle prove passano senza cambiarle.
 - Il codice nostro sta in `public/coppia/`; le pagine nostre sono file sottili in `public/pages/<nome>/index.ts` (casa, profilo, finanze) con una riga in `DESIGN.md`. Nei file dell'autore solo agganci di poche righe, con il commento «coppia» (`grep -rn coppia public`).
-- Mai toccare server, database, dipendenze, `budget/tabs.ts`, `settings/registry.ts` o gli indirizzi `?tab=`.
+- Mai toccare server, database, dipendenze, `budget/tabs.ts`, `settings/registry.ts` o gli indirizzi `?tab=`. Unica eccezione: il backup cifrato (decisione 12).
 - Il CSS nostro sta in `@layer extensions`, sotto `html[data-vista="nuova"]` (in `nuova.css`) o con classi `.coppia-*`. Le parole stanno in `public/coppia/parole.ts`, in italiano, russo e inglese. PindotUI: la copia sta in `coppia/pindot/` (AGPL-3.0, mai in una proposta all'autore con la licenza così com'è), `node coppia/pindot-pagine.mjs` ne ricava il foglio servito.
 - Testi in registro neutro: etichette nominali (Saldo, Registra spesa), mai frasi colloquiali.
 - Soldi: ogni registrazione passa da `finanze/tentativo.ts`; chi tocca `corpoSpesa` tiene verde la prova dei centesimi con `buildSplits` del server.
@@ -38,7 +38,6 @@ Fork personale di [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi). Ha una so
 - `test:page-golden`: le istantanee degli stili sono quelle dell'aspetto dell'autore, quindi con la nuova interfaccia risultano diverse e non si riscrivono; contano le istantanee del markup. Le altre prove nel browser dell'autore vedono la nuova interfaccia: una rossa va confrontata con ciò che cambia l'aspetto.
 
 ## Installare
-- Prima una copia dei dati, sempre: una versione più vecchia non riapre un database aggiornato.
-- Ogni immagine Docker ha un nome nuovo, così si può tornare indietro.
+- Una versione più vecchia non riapre un database aggiornato: lo script tiene una copia dei dati finché la versione nuova non risponde.
 - L'immagine la pubblica GitHub Actions a ogni unione in `vista-semplice` che cambia l'app (`.github/workflows/coppia-image.yml`): `ghcr.io/f-loren/yuvomi-vista-semplice:<versione>-<data>-<ora UTC>`, più `stabile` sull'ultima. Quindi si unisce solo ciò che può essere installato.
-- I comandi con sudo li lancia il proprietario.
+- Nessuna sessione di codice, di qualunque assistente, installa sul server: a immagine pubblicata si avvisa chi lo gestisce, che usa il suo script di aggiornamento. Ogni altro comando con sudo lo lancia il proprietario.
