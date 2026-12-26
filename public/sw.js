@@ -830,6 +830,7 @@ function isMutableAppResource(pathname) {
     || pathname === '/index.html'
     || pathname === '/manifest.json'
     || pathname === '/manifest.webmanifest'
+    || /\.webmanifest$/i.test(pathname) // coppia: /coppia/manifest.webmanifest is network-first too
     || /\.(css|m?js|json|html)$/i.test(pathname);
 }
 

@@ -94,11 +94,20 @@ test('one interface: every page is marked before the first paint, whatever a pho
   assert.doesNotMatch(avvio, /yuvomi-vista/);
 });
 
-test('the installed app: the author\'s manifest with dark system bars, linked from the page', () => {
+test('the installed app: the author\'s manifest with dark system bars, linked from the page and fetched network-first', () => {
   const autore = JSON.parse(file('manifest.json'));
   assert.deepEqual(JSON.parse(file('coppia/manifest.webmanifest')),
     { ...autore, theme_color: FONDO[1], background_color: FONDO[1] });
   assert.match(file('index.html'), /rel="manifest" href="\/coppia\/manifest\.webmanifest"/);
+  const fnSrc = file('sw.js').match(/function isMutableAppResource\(pathname\)\s*\{[\s\S]*?\n\}/)?.[0];
+  assert.ok(fnSrc, 'isMutableAppResource missing from sw.js');
+  const isMutable = new Function('pathname', `${fnSrc}\nreturn isMutableAppResource(pathname);`);
+  assert.equal(isMutable('/coppia/manifest.webmanifest'), true);
+  assert.equal(isMutable('/icons/icon-192.png'), false);
+});
+
+test('the bottom bar clips the sliding indicator horizontally so landscape-to-portrait rotation keeps scale 1', () => {
+  assert.match(file('coppia/nuova.css'), /html\[data-vista="nuova"\] \.nav-bottom\s*\{[^}]*overflow-x:\s*clip\b/);
 });
 
 test('a new entry still means the ledger', () => {
