@@ -1,6 +1,7 @@
 /**
  * Module: a section page made of rows (coppia)
- * Purpose: Casa and Profilo share it: title, search, the active features, then what the page adds.
+ * Purpose: Shared frame, search bar and feature rows for section pages (Casa, Finanze) and the
+ *          inactive-features list shown in Settings › Funzioni.
  * Dependencies: ./sezioni.ts, ./pezzi.ts, ./scoprire.ts.
  */
 import { html, nothing } from 'lit-html';
@@ -36,7 +37,7 @@ export function righeFunzioni(sezione: Sezione): Riga[] {
   });
 }
 
-/** What is off or hidden, of every section: one list, in Profilo. */
+/** What is off or hidden, of every section: one list, in Settings › Funzioni. */
 export function righeDisponibili(): Riga[] {
   return daScoprire(navItems()).map((x) => ({ titolo: x.voce.label, frase: frase(x), icona: x.voce.icon!, tocca: () => offri(x), id: x.voce.navId ?? x.voce.module }));
 }

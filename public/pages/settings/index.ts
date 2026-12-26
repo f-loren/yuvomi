@@ -9,15 +9,12 @@
 
 import { auth } from '/api.js';
 import { getLocale } from '/i18n.js';
-import {
-  SETTINGS_STORAGE_KEY,
-  filterSettingsDomains,
-  findSettingsLeaf,
-  movedSettingsUrl,
-  readStoredSettingsDestination, settingsOverviewShown, markSettingsOverviewEntry, type SettingsUser,
-} from '/settings/registry.ts';
+import { SETTINGS_STORAGE_KEY, filterSettingsDomains, findSettingsLeaf, movedSettingsUrl,
+  readStoredSettingsDestination, settingsOverviewShown, markSettingsOverviewEntry, type SettingsUser } from '/settings/registry.ts';
 import { renderSettingsShell } from '/settings/shell/index.ts';
 import { navigate } from '/shell/navigation.ts';
+import { aggiornaAlberoPagina, renderAlberoPagina } from '/coppia/impostazioni.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 
 const SETTINGS_ROOT = '/settings';
 const ACCOUNT_LEAF = '/settings/personal/account';
@@ -59,6 +56,7 @@ export async function render(container: HTMLElement, { user }: { user?: Settings
 
     const path = window.location.pathname;
     const query = new URLSearchParams(window.location.search);
+    if (vistaNuova()) { await renderAlberoPagina(container, path, query, currentUser, redirectTo, renderSettingsShell); return; } // coppia
     const view = query.get('view');
 
     // OAuth callback (?sync_ok / ?sync_error) lands on /settings and belongs in the
@@ -133,6 +131,7 @@ export async function update({ user, path, query }: { user?: SettingsUser | null
   renderedLocale = currentLocale;
 
   const search = query ?? new URLSearchParams();
+  if (vistaNuova()) return aggiornaAlberoPagina(mountedContainer, path ?? '', search, user, !localeChanged, renderSettingsShell); // coppia
   const view = search.get('view');
   const hasOAuthResult = search.has('sync_ok') || search.has('sync_error');
 

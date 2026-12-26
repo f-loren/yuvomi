@@ -12,6 +12,8 @@ import { settingsSheetSections, type SettingsDomain, type SettingsLeaf, type Set
 import { hydrateIcons } from './common.ts';
 import { breadcrumb, leafHeader, moduleStatus } from './leaf-header.ts';
 import { revealSettingsOption, sheetSectionId, revealSheetSection, sheetJump, wireSheetJump, syncJumpLabels } from './reveal.ts';
+import { voceFoglio } from '/coppia/impostazioni.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 
 // Below this threshold a leaf feels instant; a skeleton would only flash there.
 const SKELETON_DELAY_MS = 120;
@@ -95,7 +97,9 @@ export async function renderLeafContent(content: HTMLElement, leaf: SettingsLeaf
   // with the page fade of the router. The new nodes carry the class, so the
   // animation runs anew on each change (settings-shell.css).
   const swapping = Boolean(content.querySelector(':scope > .settings-leaf'));
-  const sections = settingsSheetSections(leaf, user);
+  const voce = vistaNuova() ? voceFoglio(leaf, user, query) : null; // coppia
+  const activeLeaf = voce ? voce.leaf : leaf; // coppia
+  const sections = voce ? voce.sections : settingsSheetSections(leaf, user); // coppia
   const scopes = ['mine', 'household']
     .map((scope) => ({ scope, inScope: sections.filter((section) => section.scope === scope) }))
     .filter(({ inScope }) => inScope.length);
@@ -104,13 +108,13 @@ export async function renderLeafContent(content: HTMLElement, leaf: SettingsLeaf
   // "For the household" above "Meal plan" above "Visible meals": three heads, of
   // which the top one distinguished nothing. Whether a sheet belongs entirely to
   // the household is already said by the status line above it.
-  const scoped = Boolean(leaf.module) && new Set(sections.map((section) => section.scope)).size > 1;
-  const headingId = `settings-sheet-title-${leaf.id}`;
+  const scoped = Boolean(activeLeaf.module) && new Set(sections.map((section) => section.scope)).size > 1;
+  const headingId = `settings-sheet-title-${activeLeaf.id}`;
 
   const carriers = (inScope: readonly SettingsSection[]): Markup => html`${inScope.map((section) => html`<div class="settings-sheet-section"
     id="${sheetSectionId(section.id)}" data-section-id="${section.id}" data-part=${section.props?.part || nothing} data-pending></div>`)}`;
   const scopeBlock = (scope: string, inScope: readonly SettingsSection[]): Markup => {
-    const titleId = `settings-scope-${leaf.id}-${scope}`;
+    const titleId = `settings-scope-${activeLeaf.id}-${scope}`;
     return html`<section class="settings-scope settings-scope--${scope}" aria-labelledby="${titleId}" data-pending
       ><h2 class="settings-scope__title" id="${titleId}">${t(scope === 'mine' ? 'settings.scopeMine' : 'settings.scopeHousehold')}</h2
       >${carriers(inScope)}</section>`;
@@ -123,11 +127,11 @@ export async function renderLeafContent(content: HTMLElement, leaf: SettingsLeaf
   // The leaf change loads modules and then their data. aria-busy applies at once;
   // the skeleton comes only after a short delay, so that a leaf from the module
   // cache does not flash briefly.
-  draw(content, html`${breadcrumb(domain, leaf)}${leafHeader(leaf, user, headingId, swapping)
-  }<div class="settings-leaf${swapping ? ' settings-sheet-enter' : ''}" aria-busy="true"
-    >${moduleStatus(leaf, user)}${sheetJump(leaf, user, headingId)
+  draw(content, html`${voce ? nothing : breadcrumb(domain, activeLeaf)}${voce ? nothing : leafHeader(activeLeaf, user, headingId, swapping)
+  }<div class="settings-leaf${swapping ? ' settings-sheet-enter' : ''}" data-voce=${voce?.id || nothing} aria-busy="true"
+    >${moduleStatus(activeLeaf, user)}${sheetJump(activeLeaf, user, headingId)
     }${scopes.map(({ scope, inScope }) => (scoped ? scopeBlock(scope, inScope) : carriers(inScope)))}</div>`);
-  const heading = content.querySelector<HTMLElement>('.settings-leaf-header__title')!;
+  const heading = content.querySelector<HTMLElement>('.settings-leaf-header__title') ?? page?.querySelector<HTMLElement>('h1'); // coppia
   const leafContainer = content.querySelector<HTMLElement>(':scope > .settings-leaf')!;
   const jump = leafContainer.querySelector<HTMLElement>('.settings-sheet-jump');
   wireSheetJump(leafContainer);
@@ -159,10 +163,10 @@ export async function renderLeafContent(content: HTMLElement, leaf: SettingsLeaf
     // A search hit ends at the option, a redirect at the section, otherwise the
     // heading of the leaf - unless the leaf was preselected (S3): then the focus
     // stays where it was, as with every preselection without a gesture.
-    heading.tabIndex = -1;
+    if (heading) heading.tabIndex = -1; // coppia
     if (revealSettingsOption(leafContainer, query?.get?.('option'))) return;
     if (revealSheetSection(leafContainer, query?.get?.('section'))) return;
-    if (quiet) return;
+    if (quiet || !heading) return; // coppia
     requestAnimationFrame(() => {
       if (!leafContainer.contains(document.activeElement)) heading.focus({ preventScroll: true });
     });

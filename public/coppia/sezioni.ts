@@ -8,16 +8,16 @@ import { t } from '/i18n.js';
 import { MODULE_ICON } from '/nav-icons.ts';
 import { currentKitchenDestination, navCatalog } from '/shell/router/nav-items.ts';
 import type { Navigate } from '/shell/navigation.ts';
-import type { NavItem } from '/shell/router/state.ts';
+import { routerState, type NavItem } from '/shell/router/state.ts';
+import { indirizzoImpostazioni } from './albero.ts';
 import { dire } from './parole.ts';
 import { vistaNuova } from './vista.ts';
 
-export type Sezione = 'oggi' | 'calendario' | 'casa' | 'finanze' | 'profilo';
+export type Sezione = 'oggi' | 'calendario' | 'casa' | 'finanze' | 'impostazioni';
 
 const SEZIONI: Record<string, Sezione> = {
   dashboard: 'oggi', calendar: 'calendario', budget: 'finanze',
-  settings: 'profilo', health: 'profilo', rewards: 'profilo',
-  casa: 'casa', profilo: 'profilo',
+  settings: 'impostazioni', casa: 'casa',
 };
 
 /** What has no section of its own, extensions included, is in Casa: nothing can get lost. */
@@ -32,7 +32,7 @@ export function rotteNuove() {
     titleKey: dire(path),
   });
   // Finanze carries the module of the author: switched off, no right and read only apply to it too.
-  return [rotta('casa', 'casa'), rotta('finanze', 'budget'), rotta('profilo', 'profilo')];
+  return [rotta('casa', 'casa'), rotta('finanze', 'budget')];
 }
 
 /** Guests and wall displays have a fixed list without settings: they keep the author's navigation. */
@@ -48,7 +48,7 @@ export function vociSezioni(items: NavItem[]): NavItem[] {
     calendario && { ...calendario, label: dire('calendario'), navId: 'calendario' },
     { path: '/casa', module: 'casa', navId: 'casa', label: dire('casa'), icon: 'house' },
     finanze && { ...finanze, path: '/finanze', navHref: '/finanze', label: dire('finanze'), navId: 'finanze' },
-    { path: '/profilo', module: 'profilo', navId: 'profilo', label: dire('profilo'), icon: 'circle-user-round' },
+    { path: '/settings', module: 'settings', navId: 'impostazioni', label: dire('impostazioni'), icon: 'settings' },
   ].filter((item) => !!item);
 }
 
@@ -82,9 +82,12 @@ export const PAGINA_GRUPPI = `/budget?tab=split-expenses&${COMPLETA}=1`;
  * The balance has one page: tiles, notifications and old links that name the author's page open
  * Finanze. Any other tab, and any other parameter than the group, stays where it points.
  */
-export function deviato(path: string): string {
+export function deviato(path: string, user = routerState.currentUser): string {
   const [base, query = ''] = path.split('?');
   if (!vistaNuova()) return path;
+  if (base === '/profilo' || base === '/settings' || base.startsWith('/settings/')) {
+    return indirizzoImpostazioni(path, user);
+  }
   if (base !== '/budget') return path;
   const q = new URLSearchParams(query);
   const altro = [...q.keys()].some((k) => k !== 'tab' && k !== 'group');
@@ -95,10 +98,17 @@ export function deviato(path: string): string {
 /** Wraps the author's navigate(). The start and the Back key pass `false`: no new entry in the history. */
 export const conDeviazioni = (navigate: Navigate): Navigate => (path, ...resto) => {
   const senzaVoce = resto[0] === false;
-  // At the start the author passes the bare path; the tab stands in the address.
+  // At the start the author passes the bare path; the query stands in the address.
   const intero = senzaVoce && !path.includes('?') ? path + location.search : path;
-  const meta = deviato(intero);
-  if (meta === intero) return navigate(path, ...resto);
+  const meta = !routerState.currentUser && senzaVoce && intero.startsWith('/settings')
+    ? intero
+    : deviato(intero);
+  if (meta === intero) {
+    if (vistaNuova() && senzaVoce && intero.startsWith('/settings') && !path.includes('?') && location.search) {
+      return navigate(intero, ...resto);
+    }
+    return navigate(path, ...resto);
+  }
   if (senzaVoce) history.replaceState({ path: meta }, '', meta);
   return navigate(meta, ...resto);
 };

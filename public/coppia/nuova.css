@@ -43,7 +43,7 @@
 .coppia-altro__corpo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .coppia-cerca {
@@ -87,6 +87,16 @@
 
   html[data-vista="nuova"] .nav-bottom .nav-item__label {
     font-size: 0.75rem;
+  }
+
+  @media (max-width: 399px) {
+    html[data-vista="nuova"] .nav-bottom {
+      padding-inline: var(--space-1);
+    }
+
+    html[data-vista="nuova"] .nav-bottom .nav-item__label {
+      font-size: 0.6875rem;
+    }
   }
 
   html[data-vista="nuova"] :is(.page-fab:not(.page-fab-group > .page-fab), .page-fab-group) {
@@ -416,7 +426,7 @@ html[data-vista="nuova"] .coppia-cerca.inp {
 }
 
 html[data-vista="nuova"] .coppia-gruppo__titolo {
-  margin: 0 0 var(--spazio-2);
+  margin: 0 0 var(--space-3);
   padding-inline: var(--spazio-5);
   color: var(--color-text-primary);
   font-size: var(--corpo-titolo-3);
@@ -968,6 +978,226 @@ html[data-vista="nuova"] .modal-panel__title {
     grid-column: 2;
     grid-row: 1 / 4;
   }
+}
+
+/* ---- Settings tree (coppia) ---- */
+
+html[data-vista="nuova"] .settings-shell__navigation {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-vista="nuova"] .settings-shell__content {
+  max-inline-size: var(--layout-reading);
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+html[data-vista="nuova"] .settings-page--leaf .settings-shell-header {
+  display: flex;
+}
+
+html[data-vista="nuova"] .settings-shell-header {
+  border: 0;
+  background: var(--color-bg);
+}
+
+html[data-vista="nuova"] .settings-shell-header[data-mode^="coppia-"] > .module-seal--head {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-shell-header[data-mode="coppia-radice"] {
+  min-block-size: 64px;
+}
+
+html[data-vista="nuova"] .settings-shell-header[data-mode="coppia-livello"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+}
+
+.coppia-testata__indietro {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--target-lg);
+  block-size: var(--target-lg);
+  margin-inline-start: calc(-1 * var(--space-4));
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.coppia-testata__indietro svg {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+}
+
+.coppia-testata__testo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.coppia-testata__percorso {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--type-secondary);
+  line-height: var(--line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coppia-testata__titolo {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-page-title-mobile);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.coppia-impostazioni {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block-start: var(--space-3);
+}
+
+.coppia-riquadri {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+html[data-vista="nuova"] .pz .coppia-riquadro {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--riga-altezza);
+  padding: var(--space-2) 10px;
+}
+
+html[data-vista="nuova"] .pz .coppia-riquadro__ic {
+  inline-size: 36px;
+  block-size: 36px;
+}
+
+.coppia-riquadro__titolo {
+  min-inline-size: 0;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+}
+
+.coppia-persona__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  color: var(--color-text-on-accent);
+  font-size: var(--type-caption);
+  font-weight: 600;
+}
+
+.coppia-persona__avatar--ink {
+  color: var(--color-ink-on-bright);
+}
+
+.coppia-persona__avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* ---- Settings voices and split sections (coppia) ---- */
+
+html[data-vista="nuova"] .settings-leaf[data-voce] {
+  padding-block-start: var(--space-3);
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce] .settings-section:has(> #logout-btn) {
+  display: none;
+}
+
+/* Split personal-account */
+html[data-vista="nuova"] .settings-leaf[data-voce="dati-personali"] #settings-section-personal-account > .settings-section > :is(.settings-card, #passkeys-card):not(:has(#profile-form)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="altri-dispositivi"] #settings-section-personal-account > .settings-section > :is(.settings-card, #passkeys-card):not(#signed-in-devices, :has(#logout-others-btn)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="password-accesso"] #settings-section-personal-account > .settings-section > .settings-card:is(:has(#profile-form), #signed-in-devices, :has(#logout-others-btn)) {
+  display: none;
+}
+
+/* Split personal-appearance */
+html[data-vista="nuova"] .settings-leaf[data-voce="tema"] #settings-section-personal-appearance > .settings-section:not(:has(#theme-toggle)),
+html[data-vista="nuova"] .settings-leaf[data-voce="tema"] #settings-section-personal-appearance > .settings-section:has(#theme-toggle) > .settings-section__title {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance > .settings-section:not(:has(#locale-select)),
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance .settings-setting-row:has(#data-language-select),
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance > .settings-section:has(#locale-select) > .settings-group__footer,
+html[data-vista="nuova"] .settings-leaf[data-voce="lingua"] #settings-section-personal-appearance > .settings-section:has(#locale-select) > .settings-section__title {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#theme-toggle),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#module-colors-group),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#locale-select),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#currency-select),
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance > .settings-section:has(#locale-select):not(:has(#data-language-select)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="regione"] #settings-section-personal-appearance .settings-setting-row:has(#data-language-select) {
+  border-block-start: 0;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance > .settings-section:not(:has(#currency-select)),
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance > .settings-section:has(#currency-select) > .settings-section__title,
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance .settings-setting-row:not(:has(#currency-select)) {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance #custom-formats,
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance #formats-household-hint {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="finanze"] #settings-section-personal-appearance .settings-setting-row:has(#currency-select) {
+  border-block-start: 0;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="colori"] #settings-section-personal-appearance > .settings-section:not(:has(#module-colors-group)),
+html[data-vista="nuova"] .settings-leaf[data-voce="colori"] #settings-section-personal-appearance > .settings-section:has(#module-colors-group) > .settings-section__title {
+  display: none;
+}
+
+/* Split personal-notifications */
+html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:not(:has(#push-toggle)),
+html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:has(#push-toggle) > .settings-section__title {
+  display: none;
+}
+
+html[data-vista="nuova"] .settings-leaf[data-voce="canali-notifica"] #settings-section-personal-notifications > .settings-section:not(#notification-channels-section),
+html[data-vista="nuova"] .settings-leaf[data-voce="canali-notifica"] #settings-section-personal-notifications #notification-channels-section > .settings-section__title {
+  display: none;
 }
 
 }
