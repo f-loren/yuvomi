@@ -94,10 +94,11 @@ test('one interface: every page is marked before the first paint, whatever a pho
   assert.doesNotMatch(avvio, /yuvomi-vista/);
 });
 
-test('the installed app: the author\'s manifest with dark system bars, linked from the page and fetched network-first', () => {
+test('the installed app: the author\'s manifest without fixed colours, linked from the page and fetched network-first', () => {
   const autore = JSON.parse(file('manifest.json'));
-  assert.deepEqual(JSON.parse(file('coppia/manifest.webmanifest')),
-    { ...autore, theme_color: FONDO[1], background_color: FONDO[1] });
+  delete autore.theme_color;
+  delete autore.background_color;
+  assert.deepEqual(JSON.parse(file('coppia/manifest.webmanifest')), autore);
   assert.match(file('index.html'), /rel="manifest" href="\/coppia\/manifest\.webmanifest"/);
   const fnSrc = file('sw.js').match(/function isMutableAppResource\(pathname\)\s*\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSrc, 'isMutableAppResource missing from sw.js');
