@@ -412,6 +412,7 @@ test('R17 Z1: die Variante steht nur im Markup der Module, die DESIGN.md nennt',
 // Messarbeit (Handoff/Messmatrix), nicht dieser Guard.
 const TITLE_TOOLS = 'page-toolbar--title-tools';
 const TITLE_TOOLS_MODULES = [
+  'coppia/impostazioni.ts', // coppia: names the class only to take it off the header of the settings tree
   'pages/birthdays/shell.ts', 'pages/contacts/shell.ts', 'pages/documents/index.ts', 'pages/health/index.ts', 'pages/inventory/shell.ts', 'pages/notes/shell.ts', 'pages/tasks/views/skeleton.ts', 'pages/waste/shell.ts', 'settings/shell/leaf-header.ts',
 ];
 
