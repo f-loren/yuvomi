@@ -83,6 +83,12 @@
     --fab-safe-zone: calc(var(--fab-size) + var(--space-3) + var(--space-4));
   }
 
+  /* Clip the sliding tab indicator horizontally so rotating back to portrait
+   * cannot widen the layout viewport before ResizeObserver repositions it. */
+  html[data-vista="nuova"] .nav-bottom {
+    overflow-x: clip;
+  }
+
   html[data-vista="nuova"] .nav-bottom__items {
     padding-inline: var(--space-1);
   }
