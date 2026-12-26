@@ -5,7 +5,7 @@
  */
 import { html, nothing } from 'lit-html';
 import { getNumberFormat } from '/i18n.js';
-import { closeDetailView, openDetailView } from '/components/detail-view.ts';
+import { closeDetailView, openDetailView } from '/components/detail-view/index.ts';
 import { isNavModuleReadOnly } from '/permissions.ts';
 import { todayKey } from '/shared/date.ts';
 import { nextRunNotBefore } from '/shared/interval-date.ts';

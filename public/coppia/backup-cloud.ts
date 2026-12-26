@@ -10,7 +10,7 @@ import { t } from '/i18n.js';
 import { bindInstantSwitch, createInfoRow, createRetryState, settingRowTemplate, settingSwitchRowTemplate } from '/settings/components.ts';
 import { dateTimeText } from '/utils/date-format.ts';
 import { errorSentence, errorSentenceWithDetail, loadErrorSentence } from '/utils/friendly-error.ts';
-import { draw } from '/utils/lit-draw.ts';
+import { draw, type Markup } from '/utils/lit-draw.ts';
 import { safeUrl } from '/utils/safe-url.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from './parole.ts';
@@ -28,7 +28,7 @@ interface Stato {
 }
 
 /** Draws a key with its copy button, as the card of the database key does. */
-type CampoChiave = (key: string, path: string | null, labelledBy: string) => Node;
+type CampoChiave = (key: string, path: string | null, labelledBy: string) => Markup;
 
 const DRIVE = '/settings/modules/documents?section=documents-storage';
 

@@ -114,7 +114,7 @@ test('am Display faellt nur die SCHREIB-Seite der Wischgeste weg, die Lese-Seite
 // Die Darstellung dahinter - ein Guard, weil CSS still versagt
 // --------------------------------------------------------
 
-const { readFileSync } = await import('node:fs');
+const { readFileSync } = await import('./read-source.js');
 const { stylesheet, elementOf, select, parseHtml, token, DESKTOP } = await import('./css-cascade.js');
 const { setPermissions, clearPermissions } = await import('../public/permissions.ts');
 const blatt = (/** @type {string} */ name) => readFileSync(new URL(`../public/styles/${name}`, import.meta.url), 'utf8');
@@ -279,7 +279,7 @@ test('der Seitenaufbau von Aufgaben und Kalender uebergeht am Display ein gespei
       [WAND, [], 'am Display uebergeht der Aufbau den gespeicherten Wert'],
     ]) {
       store.clear();
-      store.set('yuvomi:taskAssignedToMe', '1');
+      store.set(`yuvomi:taskAssignedToMe:${/** @type {{ id: number }} */ (user).id}`, '1');
       tasks.state.filters.assigned_to = [];
       await aufbauen(tasksPage, user);
       assert.equal(tasks.state.currentUserId, user.id, 'Vorbedingung: der Aufbau hat dieses Konto uebernommen');
@@ -299,7 +299,7 @@ test('der Seitenaufbau von Aufgaben und Kalender uebergeht am Display ein gespei
       [WAND, false, 'am Display uebergeht der Aufbau den gespeicherten Wert'],
     ]) {
       store.clear();
-      store.set('yuvomi:calendar:assignedToMe', '1');
+      store.set(`yuvomi:calendar:assignedToMe:${/** @type {{ id: number }} */ (user).id}`, '1');
       calendar.state.assignedToMe = null;
       await aufbauen({ render: renderCalendar }, user);
       assert.equal(calendar.state.currentUserId, user.id, 'Vorbedingung: der Aufbau hat dieses Konto uebernommen');

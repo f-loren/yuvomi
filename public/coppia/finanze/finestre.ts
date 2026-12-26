@@ -7,7 +7,7 @@
 import { html, nothing } from 'lit-html';
 import { getNumberFormat, t } from '/i18n.js';
 import { attachmentLinksNode } from '/components/document-attach.ts';
-import { closeDetailView, openDetailView } from '/components/detail-view.ts';
+import { closeDetailView, openDetailView } from '/components/detail-view/index.ts';
 import { closeModal, confirmModal, constraintErrors, openModal, reportFieldErrors } from '/components/modal.js';
 import { isNavModuleReadOnly } from '/permissions.ts';
 import { todayKey } from '/shared/date.ts';
