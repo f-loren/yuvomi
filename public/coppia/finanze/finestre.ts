@@ -14,10 +14,12 @@ import { todayKey } from '/shared/date.ts';
 import { amountFieldError, amountFieldHtml, setAmountUnit } from '/utils/amount-field.ts';
 import { budgetCategoryLabel } from '/utils/category-labels.ts';
 import { dateText } from '/utils/date-format.ts';
+import { advancedSectionMarkup } from '/utils/fold-markup.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw, fieldDefault, foreign } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { amountToInput, formatMoney, toAmountDecimalString } from '/utils/money.ts';
+import { withBusy } from '/utils/tactile.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
 import { corpoSpesa, debitiMiei, divisione, parti, predefinitaSuperata, quotePredefinite, righeSaldo, sceltaDi, valoriAttuali } from './conto.ts';
@@ -89,39 +91,49 @@ export function apriModulo({ titolo, campi, conferma, modifica = false, pronto, 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (preparo) return;
+        if (!una.inSospeso()) {
+          avvisa('');
+          if (reportFieldErrors(constraintErrors(form))) return;
+        }
         preparo = true;
-        bottone.setAttribute('aria-busy', 'true');
         try {
-          let dati: unknown = null;
-          if (!una.inSospeso()) {
-            avvisa('');
-            if (reportFieldErrors(constraintErrors(form))) return;
-            dati = await corpo(form, avvisa);
-            // Closed while the fields were being prepared: nothing was asked for any more.
-            if (dati === null || !form.isConnected) return;
-          }
-          const esito = await una.manda(dati);
-          if (esito.stato === 'fatto') {
-            await finestra.close({ force: true });
-            showToast(fatto, 'success');
-            await ricarica();
-          } else if (esito.stato !== 'occupato') {
-            const incerto = esito.stato === 'incerto';
-            if (!form.isConnected) {
-              // Closed while the answer was on its way: the form can no longer say it.
-              showToast(incerto ? dire('incertoChiuso') : frase(esito.errore), 'danger');
-              await ricarica();
-              return;
+          const campoFuoco = await withBusy(bottone, async (): Promise<HTMLElement | null> => {
+            try {
+              let dati: unknown = null;
+              if (!una.inSospeso()) {
+                dati = await corpo(form, avvisa);
+                // Closed while the fields were being prepared: nothing was asked for any more.
+                if (dati === null || !form.isConnected) {
+                  return form.isConnected && form.contains(document.activeElement) && document.activeElement !== bottone
+                    ? document.activeElement as HTMLElement
+                    : null;
+                }
+              }
+              const esito = await una.manda(dati);
+              if (esito.stato === 'fatto') {
+                await finestra.close({ force: true });
+                showToast(fatto, 'success');
+                await ricarica();
+              } else if (esito.stato !== 'occupato') {
+                const incerto = esito.stato === 'incerto';
+                if (!form.isConnected) {
+                  // Closed while the answer was on its way: the form can no longer say it.
+                  showToast(incerto ? dire('incertoChiuso') : frase(esito.errore), 'danger');
+                  await ricarica();
+                  return null;
+                }
+                blocco.disabled = incerto;
+                bottone.textContent = incerto ? dire('riprova') : conferma;
+                avvisa(incerto ? dire('incerto') : frase(esito.errore));
+              }
+            } catch (errore) {
+              avvisa(errorSentence(errore));
             }
-            blocco.disabled = incerto;
-            bottone.textContent = incerto ? dire('riprova') : conferma;
-            avvisa(incerto ? dire('incerto') : frase(esito.errore));
-          }
-        } catch (errore) {
-          avvisa(errorSentence(errore));
+            return null;
+          }, { loadingClass: 'btn--loading' });
+          campoFuoco?.focus();
         } finally {
           preparo = false;
-          bottone.removeAttribute('aria-busy');
         }
       });
     },
@@ -159,8 +171,7 @@ export function campiVoce({ dati, opzioni, io }: Contesto, { voce, scelta, valor
         <yuvomi-datepicker name="date" type="date" value="${voce?.expense_date ?? todayKey()}"></yuvomi-datepicker></label>
       ${dopoData ?? nothing}
       ${allegati ?? nothing}
-      <details class="coppia-altri" ?open=${Boolean(voce?.budget_category || voce?.description)}>
-        <summary>${dire('altriDati')}</summary>
+      ${advancedSectionMarkup(html`
         <label class="form-field"><span class="form-label">${dire('categoria')}</span><select class="form-input" name="category">
           <option value="">${dire('senzaCategoria')}</option>
           ${categorie.map((c) => html`<option value="${c}" ?selected=${c === voce?.budget_category}>${categoriaDi(c, opzioni)}</option>`)}</select></label>
@@ -168,7 +179,7 @@ export function campiVoce({ dati, opzioni, io }: Contesto, { voce, scelta, valor
           ${valute.map((v) => html`<option value="${v}" ?selected=${v === valuta}>${v}</option>`)}</select></label>
         <label class="form-field"><span class="form-label">${dire('nota')}</span>
           <textarea class="form-input" name="note" rows="3" maxlength="5000" .defaultValue=${voce?.description ?? ''}></textarea></label>
-      </details>`;
+      `, { label: dire('altriDati'), open: Boolean(voce?.budget_category || voce?.description) })}`;
 }
 
 /** What campiVoce() asked for; null when the amount was reported at its field. */

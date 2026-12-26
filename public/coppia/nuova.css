@@ -60,6 +60,13 @@
   font: inherit;
   font-size: var(--type-body);
   cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coppia-cerca:active {
+    transform: scale(var(--press-scale-lg));
+  }
 }
 
 .coppia-cerca svg {
@@ -359,14 +366,23 @@ html[data-vista="nuova"] :is(.list-group__title, .list-group__toggle, .dashboard
 }
 
 /* The one yellow of a screen: what the author draws as the main command. */
-html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static),
+html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--success, .btn--error-static),
 html[data-vista="nuova"] .pz .btn.pri {
   background: var(--colore-giallo);
-  color: #1C1B19;
 }
 
-html[data-vista="nuova"] .btn--primary.btn--loading::after {
-  border-top-color: var(--color-ink-on-vivid);
+html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--loading, .btn--success, .btn--error-static),
+html[data-vista="nuova"] .pz .btn.pri {
+  color: var(--colore-buio);
+}
+
+html[data-vista="nuova"] :is(.btn--primary, .page-fab).btn--loading::after {
+  border-color: var(--derivato-velo-foglio);
+  border-top-color: var(--colore-buio);
+}
+
+html[data-vista="nuova"] :is(.btn--primary, .page-fab).btn--loading:disabled {
+  opacity: 1;
 }
 
 html[data-vista="nuova"] .btn--secondary:not(.btn--loading, .btn--success, .btn--error-static) {
@@ -410,7 +426,30 @@ html[data-vista="nuova"] .nav-bottom__items {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html[data-vista="nuova"] .pz .btn:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
+    background: var(--tasto-sopra);
+    background: color-mix(in srgb, var(--colore-tasto), var(--colore-inchiostro) var(--tint-state));
+  }
+
+  html[data-vista="nuova"] .pz .btn.pri:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
+    background: var(--colore-giallo-sopra);
+    background: color-mix(in srgb, var(--colore-giallo), var(--colore-buio) var(--tint-state));
+  }
+}
+
 /* ---- Our pages ---- */
+
+html[data-vista="nuova"] .pz {
+  --durata-rapida: var(--duration-sm);
+  --movimento-curva: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vista="nuova"] .pz .btn:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
+    transform: scale(var(--press-scale-lg));
+  }
+}
 
 /* The author's row lists are a column with a gap; ours are PindotUI cards. */
 html[data-vista="nuova"] .coppia-nuova .page-toolbar {
@@ -655,10 +694,12 @@ html[data-vista="nuova"] .pz .coppia-mov {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--transition-fast);
 }
 
 html[data-vista="nuova"] .pz .coppia-mov:active {
   background: var(--color-fill-well);
+  transition-duration: var(--duration-2xs);
 }
 
 html[data-vista="nuova"] .pz .coppia-mov:focus-visible {
@@ -743,6 +784,12 @@ html[data-vista="nuova"] .pz .coppia-mostra {
 
 /* ---- Fixed expenses: a PindotUI section that opens ---- */
 
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vista="nuova"] .pz .coppia-fisse > summary > .chev {
+    transition: transform var(--duration-lg) var(--ease-in-out);
+  }
+}
+
 html[data-vista="nuova"] .pz .coppia-fisse > summary b,
 html[data-vista="nuova"] .pz .coppia-fisse > summary small {
   display: block;
@@ -813,10 +860,6 @@ html[data-vista="nuova"] .pz .coppia-fisse__nuova .btn {
 html[data-vista="nuova"] .modal-panel__title {
   min-inline-size: 0;
   overflow-wrap: anywhere;
-}
-
-.coppia-altri > .form-field {
-  margin-block-start: var(--space-4);
 }
 
 .coppia-modulo,
@@ -900,26 +943,27 @@ html[data-vista="nuova"] .modal-panel__title {
   border-radius: 999px;
   background: var(--color-field-bg, var(--color-fill-well));
   overflow-wrap: anywhere;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .coppia-pillola input:checked + span {
   background: var(--color-surface);
   box-shadow: inset 0 0 0 2px var(--color-text-primary);
-  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coppia-pillola input:enabled:active + span {
+    transform: scale(var(--press-scale-sm));
+    transition-duration: var(--duration-2xs);
+  }
 }
 
 .coppia-pillola input:focus-visible + span {
   outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
-}
-
-.coppia-altri summary {
-  display: flex;
-  align-items: center;
-  min-block-size: 48px;
-  color: var(--color-accent);
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .coppia-dettaglio + .coppia-dettaglio {

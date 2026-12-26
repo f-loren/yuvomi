@@ -9,12 +9,14 @@ import { closeDetailView, openDetailView } from '/components/detail-view.ts';
 import { isNavModuleReadOnly } from '/permissions.ts';
 import { todayKey } from '/shared/date.ts';
 import { nextRunNotBefore } from '/shared/interval-date.ts';
+import { expandIn } from '/utils/collapse.ts';
 import { dateText } from '/utils/date-format.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { randomIdempotencyKey } from '/utils/health-meds.ts';
 import { formatMoney } from '/utils/money.ts';
+import { withBusy } from '/utils/tactile.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
 import { comeSpesa, corpoFissa, FREQUENZE, sceltaDi, tinta } from './conto.ts';
@@ -49,14 +51,32 @@ export function fisseMarkup(contesto: Contesto, aperta: boolean | null, segna: (
   const guasta = (fisse ?? []).some(guasto);
   const stato = !fisse ? dire('errore') : !fisse.length ? dire('nessunaFissa')
     : [guasta ? dire('daVerificare') : '', dire('attive', { n: String(attive.length) }), prossima ? dire('prossima', { data: dateText(prossima) }) : ''].filter(Boolean).join(', ');
-  return html`<details class="sezione coppia-fisse" ?open=${aperta ?? guasta} @toggle=${(e: Event) => segna((e.target as HTMLDetailsElement).open)}>
-    <summary data-fuoco="fisse"><span><b>${dire('fisse')}</b><small ?data-guasto=${guasta}>${stato}</small></span><i data-lucide="chevron-down" class="ic ic-media chev" aria-hidden="true"></i></summary>
+  // Guarded to user activation so redraws never replay the opening animation.
+  let daAprire = false;
+  const tocca = (e: Event) => {
+    daAprire = !((e.currentTarget as HTMLElement).parentElement as HTMLDetailsElement).open;
+  };
+  const cambia = (e: Event) => {
+    const dettagli = e.currentTarget as HTMLDetailsElement;
+    segna(dettagli.open);
+    if (daAprire && dettagli.open) {
+      daAprire = false;
+      const corpo = dettagli.querySelector('.coppia-fisse__corpo');
+      if (corpo?.childElementCount) void expandIn(corpo);
+    } else {
+      daAprire = false;
+    }
+  };
+  return html`<details class="sezione coppia-fisse" ?open=${aperta ?? guasta} @toggle=${cambia}>
+    <summary data-fuoco="fisse" @click=${tocca}><span><b>${dire('fisse')}</b><small ?data-guasto=${guasta}>${stato}</small></span><i data-lucide="chevron-down" class="ic ic-media chev" aria-hidden="true"></i></summary>
+    <div class="coppia-fisse__corpo">
     ${fisse?.length ? html`<ul>${fisse.map((f) => html`<li><button type="button" class="coppia-mov" data-fuoco="f${f.id}" @click=${() => apriVoceFissa(contesto, f)}>
       <span class="coppia-mov__cosa"><b>${f.title}</b><small>${f.paused_at ? dire('sospesa') : `${dire(f.frequency)}, ${quando(f)}`}</small>
         <small class="sr-only">${dire('da')}: ${f.payer_name ?? '?'}</small>
         ${guasto(f) ? html`<small data-guasto>${guasto(f)}</small>` : nothing}</span>
       <span class="pill coppia-mov__importo" data-tinta=${f.paused_at ? nothing : tinta(membri, f.payer_id)}>${formatMoney(f.amount, f.currency)}</span></button></li>`)}</ul>` : nothing}
     ${fisse && !isNavModuleReadOnly('budget') ? html`<div class="coppia-fisse__nuova"><button type="button" class="btn btn--secondary" data-fuoco="nuovaFissa" @click=${() => apriFissa(contesto)}>${dire('nuovaFissa')}</button></div>` : nothing}
+    </div>
   </details>`;
 }
 
@@ -141,22 +161,22 @@ const cambiaStato = (contesto: Contesto, fissa: Fissa) => async (corpo: unknown,
 /** The series with a request on its way: a second tap would turn the state back. */
 const inCorso = new Set<number>();
 
-async function sospendiRiprendi(contesto: Contesto, fissa: Fissa, bottone: HTMLElement): Promise<void> {
+async function sospendiRiprendi(contesto: Contesto, fissa: Fissa, bottone: HTMLButtonElement): Promise<void> {
   if (inCorso.has(fissa.id)) { await closeDetailView({ force: true }); return; }
   inCorso.add(fissa.id);
   try {
-    // How many dates have passed is a matter of today, not of when the page was loaded. Read with the
-    // entry still open: a dialog arriving late would close the one opened meanwhile.
-    bottone.setAttribute('aria-busy', 'true');
-    const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : undefined;
-    if (!bottone.isConnected) return;
-    await closeDetailView({ force: true });
-    await girare(contesto, fissa, ora);
+    await withBusy(bottone, async () => {
+      // How many dates have passed is a matter of today, not of when the page was loaded. Read with the
+      // entry still open: a dialog arriving late would close the one opened meanwhile.
+      const ora = fissa.paused_at ? (await leggiFisse(contesto.dati.gruppo.id)).find((f) => f.id === fissa.id) : undefined;
+      if (!bottone.isConnected) return;
+      await closeDetailView({ force: true });
+      await girare(contesto, fissa, ora);
+    }, { loadingClass: 'btn--loading' });
   } catch (errore) {
     showToast(errorSentence(errore), 'danger');
     await contesto.ricarica();
   } finally {
-    bottone.removeAttribute('aria-busy');
     inCorso.delete(fissa.id);
   }
 }
