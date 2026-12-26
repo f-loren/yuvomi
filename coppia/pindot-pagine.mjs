@@ -17,7 +17,8 @@ const PZ = `${ON} .pz`;
 
 // PindotUI sets these on its whole-page classes, which are left out, or from its script; the pieces
 // ask for them. `initial` leaves the piece's own fallback in place.
-const LASCIATI = '--barra-alta:var(--campo-altezza);--scelta-corpo:initial;--scelta-interlinea:initial;--tab-interlinea:initial';
+const LASCIATI = '--barra-alta:var(--campo-altezza);--scelta-corpo:initial;--scelta-interlinea:initial;--tab-interlinea:initial;'
+  + '--riepilogo-sopra:calc(var(--barra-alta) + var(--spazio-6));--riepilogo-sotto:initial';
 
 /** One selector of the library, or null when it speaks of a whole page. */
 function dentro(selettore) {

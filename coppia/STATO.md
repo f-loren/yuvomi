@@ -2,25 +2,26 @@
 
 Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 
-## Consegna 2026-12-26 (thread «Fare la manutenzione del progetto»)
-- Stato: `vista-semplice` a `8fd18611`, versione 2.102.0 dell'autore, database allo schema 300 (la 2.101.1 non lo riapre). Dentro: interfaccia unica con PindotUI 2026.12.7, Impostazioni ad albero e Casa a riquadri, animazioni corrette, Finanze con saldo, scontrini e spese fisse, backup cifrato su Google Drive, immagine pubblicata a ogni unione.
+## Consegna 2026-12-26 (thread «Aggiornare PindotUI alla 2026.12.9»)
+- Stato: versione 2.102.0 dell'autore, database allo schema 300 (la 2.101.1 non lo riapre). Dentro: interfaccia unica con PindotUI 2026.12.9, Impostazioni ad albero e Casa a riquadri, animazioni corrette, Finanze con saldo, scontrini e spese fisse, backup cifrato su Google Drive, immagine pubblicata a ogni unione.
 - Checklist:
   - [x] 2.102.0 unita con la PR 12 e pubblicata; prove nell'archivio, prima consegna
-  - [ ] conferma dell'installazione della 2.102.0
+  - [x] 2.102.0 installata il 26/12, schema 300, migrazioni senza errori
   - [~] backup cifrato: resta da verificare il primo caricamento, poi un ripristino vero su un'installazione di prova (thread «Aggiungere il backup cifrato su cloud»)
-  - [ ] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`), procedura sotto
+  - [x] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`): nessun cambiamento visibile, i pezzi nuovi (miniature, ricerca con le parole, riepilogo) sono nel foglio ma nessuna pagina li usa
+  - [ ] PindotUI 2026.12.10 (`1ef4979`), solo correzioni: il fork usa il CSS e non lo script, quindi qui cambierebbe una riga di un pezzo non usato; si può saltare fino alla prossima versione
   - [~] prova sui telefoni veri, Android e iPhone: tastiera aperta, gesto Indietro, margine in basso su iPhone, scorrimento delle Note, foto di uno scontrino, tema scuro
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (serve un file di esempio), risparmi; poi Oggi, Calendario e Profilo
-- Già verificato (non rifare): catena intera del 26/12 sulla 2.102.0, 773 passi, uno rosso corretto e rifatto; aggiornamento 297 → 300 su un database cifrato finto; ripristino di una copia `.age` della 2.101.1.
+- Già verificato (non rifare): catena intera del 26/12 sulla 2.102.0, 773 passi, uno rosso corretto e rifatto; aggiornamento 297 → 300 su un database cifrato finto; ripristino di una copia `.age` della 2.101.1; PindotUI 2026.12.9 a confronto con la 2026.12.7 su undici schermate, telefono chiaro e scuro e computer, stesse misure e stessi stili per ogni elemento.
 - Decisioni nuove: nessuna
 - Proposte aperte: nessuna
-- Prossimo passo: conferma dell'installazione, poi PindotUI 2026.12.9 in un ramo nuovo.
+- Prossimo passo: prove sui telefoni veri.
 
 ## Come è fatto e limiti noti
 
 ### PindotUI
 - `coppia/pindot/` è la copia di `strumenti/copia.sh`, mai modificata a mano; `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css` (pezzi solo dentro `.pz`) e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
-- Versione nuova: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`.
+- Versione nuova: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`. Se quest'ultima segnala una variabile senza definizione, la libreria la definisce su `html`, che resta fuori: aggiungerla a `LASCIATI` in `pindot-pagine.mjs`.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
 
