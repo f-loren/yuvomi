@@ -3,18 +3,20 @@
  * Purpose: Field, encoding and visibility rule for the backup key in the
  *          restore dialog. Its own module, so that the rule runs as a program
  *          in the Node test and is not only checked as text.
- * Dependencies: /i18n.js, /settings/components.ts, /utils/friendly-error.ts.
+ * Dependencies: lit-html, /i18n.js, /settings/components.ts, /utils/friendly-error.ts.
  */
 
 import { MOTIVI_RECUPERO } from '/coppia/backup-cloud.ts'; // coppia
+import { html } from 'lit-html';
 import { t } from '/i18n.js';
-import { settingRowHtml } from '/settings/components.ts';
+import type { Markup } from '/utils/lit-draw.ts';
+import { settingRowTemplate } from '/settings/components.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 
 const HINT_ID = 'backup-restore-key-hint';
 const HTTP_ID = 'backup-restore-key-http';
-/** Error box of the restore form; it lives in admin-backup.ts. */
-export const RESTORE_ERROR_ID = 'backup-restore-error';
+/** Error box of the restore form; it lives in admin-backup/restore.ts. */
+const RESTORE_ERROR_ID = 'backup-restore-error';
 
 /**
  * Value for the field's `aria-describedby`. Over HTTP the warning belongs to
@@ -37,22 +39,22 @@ export function keyFieldDescribedBy(protocol: string, { withError = false }: { w
   return ids.join(' ');
 }
 
-/** Markup of the field; `keyFieldDescribedBy()` sets `aria-describedby` when it is shown. */
-export function backupKeyFieldHtml(protocol = '') {
+/** The field; `keyFieldDescribedBy()` sets `aria-describedby` anew when it is shown. */
+export function backupKeyField(protocol: string): Markup {
   // One row of the group (R19, a form dialect): label on the left, field on the
   // right, hint and HTTP warning below across the full width.
-  return `
-            <div class="row-carrier settings-group" id="backup-restore-key-group" hidden>
-              ${settingRowHtml({
-                label: t('settings.backupRestoreKeyLabel'),
-                labelFor: 'backup-restore-key',
-                control: `<input class="form-input" type="password" id="backup-restore-key"
-                autocomplete="new-password" autocapitalize="off" spellcheck="false"
-                aria-describedby="${keyFieldDescribedBy(protocol)}" />`,
-                extra: `<p class="form-hint" id="${HINT_ID}">${t('settings.backupRestoreKeyHint')}</p>`
-                  + `<p class="form-hint form-hint--danger" id="${HTTP_ID}" hidden>${t('settings.backupRestoreKeyHttpWarning')}</p>`,
-              })}
-            </div>`;
+  return html`
+    <div class="row-carrier settings-group" id="backup-restore-key-group" hidden>
+      ${settingRowTemplate({
+        label: t('settings.backupRestoreKeyLabel'),
+        labelFor: 'backup-restore-key',
+        control: html`<input class="form-input" type="password" id="backup-restore-key"
+          autocomplete="new-password" autocapitalize="off" spellcheck="false"
+          aria-describedby="${keyFieldDescribedBy(protocol)}" />`,
+        extra: html`<p class="form-hint" id="${HINT_ID}">${t('settings.backupRestoreKeyHint')}</p
+          ><p class="form-hint form-hint--danger" id="${HTTP_ID}" hidden>${t('settings.backupRestoreKeyHttpWarning')}</p>`,
+      })}
+    </div>`;
 }
 
 /** Reasons where the backup's key helps: show the field. */
@@ -97,7 +99,7 @@ type RestoreError = {
  * Reason from server/db.js or server/routes/backup.js -> text. The keys are
  * written out in full, so that the i18n guards find them as a call.
  */
-export const REASON_TEXT: Readonly<Record<string, (err: RestoreError | undefined) => string>> = Object.freeze({
+const REASON_TEXT: Readonly<Record<string, (err: RestoreError | undefined) => string>> = Object.freeze({
   ...MOTIVI_RECUPERO, // coppia
   // The limit is set in the installation's env; without a readable value the
   // general sentence is preferred over one with a gap.

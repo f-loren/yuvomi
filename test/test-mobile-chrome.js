@@ -17,12 +17,13 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import test from 'node:test';
 
 import { eachRule } from './css-rules.js';
 import { pageSourceFiles, pageSource, healthSource, routerSource } from './page-files.js';
 import { appSources } from './app-sources.js';
+import { readFileSync } from './read-source.js';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const layoutCss = read('../public/styles/layout.css');
@@ -411,6 +412,7 @@ test('R17 Z1: die Variante steht nur im Markup der Module, die DESIGN.md nennt',
 // Messarbeit (Handoff/Messmatrix), nicht dieser Guard.
 const TITLE_TOOLS = 'page-toolbar--title-tools';
 const TITLE_TOOLS_MODULES = [
+  'coppia/impostazioni.ts', // coppia: names the class only to take it off the header of the settings tree
   'pages/birthdays/shell.ts', 'pages/contacts/shell.ts', 'pages/documents/index.ts', 'pages/health/index.ts', 'pages/inventory/shell.ts', 'pages/notes/shell.ts', 'pages/tasks/views/skeleton.ts', 'pages/waste/shell.ts', 'settings/shell/leaf-header.ts',
 ];
 

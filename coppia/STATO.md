@@ -1,15 +1,28 @@
 # Stato del fork
 
-## Consegna 2026-12-25, sera (impostazioni ad albero e animazioni) · IN CORSO
+## Consegna 2026-12-26 (thread «Unire le novità della versione 2.102.0») · IN CORSO
+- Stato: ramo `claude/project-thread-72z270` sopra `vista-semplice` (`4d2009f52`), con il tag `v2.102.0` dell'autore unito. Database dallo schema 297 al 300: dopo l'installazione la 2.101.1 non riapre più quel database.
+- Lavoro di Gemini del 26/12, già in `vista-semplice`: PR 8 (impostazioni ad albero, Casa a riquadri), 9 (animazioni e comandi di Finanze), 10 (rotazione del telefono, manifesto sempre aggiornato), 11 (barra dei gesti di Android secondo il tema).
+- Checklist:
+  - [x] unione: 8 conflitti; gli agganci del backup cifrato sono passati in `admin-backup/{database-key,restore,scheduler}.ts`, il dettaglio di Finanze in `/components/detail-view/index.ts`
+  - [x] compilazione, typecheck, lint, `test:coppia`, `test:backup-cloud`
+  - [x] schermate prima e dopo, 32 pagine sul telefono e 16 sul computer e nel tema scuro: uguali, tranne Impostazioni › Finanze, che ha la voce nuova «Giorno di inizio del mese di bilancio»
+  - [x] aggiornamento 297 → 300 su un database cifrato finto: stesso numero di righe in ogni tabella; ripristino dall'app di una copia `.age` presa dalla 2.101.1
+  - [x] catena intera, 773 passi: 772 verdi, uno rosso (`test:mobile-chrome`, già rosso con la PR 8 perché allora la catena non era stata eseguita) corretto e rifatto da solo
+  - [ ] unione con il sì del proprietario, poi avviso a FrameClub tecnico
+- Non incluso: le quattro modifiche dell'autore successive al tag (fra cui la passkey al posto del codice all'accesso).
+- Dopo: PindotUI dalla 2026.12.7 alla 2026.12.9, con la procedura della consegna «Rifare l'interfaccia con PindotUI».
+
+## Consegna 2026-12-25, sera (impostazioni ad albero e animazioni) · CHIUSA
 - Il lavoro prosegue con Gemini in Antigravity; regole in `CLAUDE.md` (`GEMINI.md` vi rimanda).
 - Già in `vista-semplice`: PR 1-6 del fork (aggiornamenti automatici, nuova interfaccia unica con PindotUI, backup cifrato). Le voci «IN CORSO» più sotto precedono queste unioni.
 - Checklist:
   - [x] albero, schermate e aspetto approvati dal proprietario; analisi delle animazioni: `coppia/compiti/animazioni-resoconto.md`
-  - [ ] compito 1, ramo `correzioni-movimento`: `coppia/compiti/1-animazioni.md`
-  - [x] compito 2, ramo `impostazioni-albero`: albero completo in `/settings` (quinta voce «Impostazioni» al posto di «Profilo»), parti divise, redirect e ricerca globale con percorso, pagina Casa a riquadri per gruppi, testata e spazi allineati; inviato su GitHub senza PR e senza unire. Da rivedere e provare su telefoni veri prima dell'eventuale unione.
+  - [x] compito 1, ramo `correzioni-movimento`: `coppia/compiti/1-animazioni.md` (PR 9)
+  - [x] compito 2, ramo `impostazioni-albero`: albero completo in `/settings` (quinta voce «Impostazioni» al posto di «Profilo»), parti divise, redirect e ricerca globale con percorso, pagina Casa a riquadri per gruppi, testata e spazi allineati; unito con la PR 8.
   - [ ] dopo i due compiti: PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`), con la procedura della consegna «Rifare l'interfaccia con PindotUI» più sotto
-- Un compito alla volta, ciascuno in un ramo da `vista-semplice`. Nessun codice dei due compiti è ancora scritto. Ogni ramo va rivisto e provato prima della PR; si unisce solo con il sì del proprietario, perché l'unione pubblica l'immagine.
-- Non verificato: nulla è stato provato su telefoni veri; le istruzioni non sono ancora state eseguite.
+- Un compito alla volta, ciascuno in un ramo da `vista-semplice`. Ogni ramo va rivisto e provato prima della PR; si unisce solo con il sì del proprietario, perché l'unione pubblica l'immagine.
+- Non verificato: prove sui telefoni veri.
 
 ## Consegna 2026-12-25 (thread «Aggiungere il backup cifrato su cloud») · IN CORSO
 - Stato: ramo `claude/project-thread-w2anxa`. In «Backup e ripristino» una scheda nuova: chiave di recupero, copia cifrata su Google Drive dopo ogni backup automatico (30 copie), ripristino dall'app con la sola chiave di recupero. Tocca il server e aggiunge la dipendenza `age-encryption`: eccezione scelta dal proprietario (decisione 12).
@@ -60,7 +73,7 @@
   - [x] Sei correzioni proposte all'autore il 23/12 → tabella sotto
   - [~] Prova di qualche giorno su due telefoni veri → raccogliere che cosa non torna
   - [~] Risposte dell'autore alle sei PR → al 24/12 tutte aperte, senza commenti
-  - [ ] Riallineare il ramo quando esce la prossima versione dell'autore
+  - [~] Riallineare il ramo alla 2.102.0 → prima consegna di questa pagina
   - [ ] Seconda serie di correzioni per l'autore (sotto)
 - Già verificato (non rifare):
   - Catena dell'autore, 757 passi: verde, tranne `system-diagnostics` per il nome della macchina.
