@@ -25,6 +25,11 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
 
+### Attese (28/12/2026)
+- Il router dell'autore chiedeva al server il foglio della pagina a ogni cambio di sezione e fino alla risposta teneva ferma la pagina di prima. `public/coppia/fogli.ts` tiene nel documento, spenti con `sheet.disabled`, i fogli già caricati. Chi cerca un foglio nel documento deve saltare quelli spenti: due agganci, in `component-style.ts` e `pages/tasks/index.ts`; riallineando, cercare usi nuovi di `styleSheets` e `link.sheet`.
+- Finanze riparte da ciò che ha mostrato l'ultima visita, solo in memoria e per lo stesso utente; saldo, spese fisse ed elenco restano `inert` finché il server non risponde, così nessun pagamento parte da un saldo vecchio.
+- Limite: la prima apertura di ogni pagina dopo l'avvio aspetta ancora la rete.
+
 ### Finanze
 - `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze.
 - Uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore.

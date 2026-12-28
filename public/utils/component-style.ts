@@ -52,7 +52,7 @@ const noDom = () => typeof document === 'undefined' || !document.head
 
 function loadedLink(href: string): HTMLLinkElement | null {
   for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
-    if (link.getAttribute('href') === href && link.sheet) return link;
+    if (link.getAttribute('href') === href && link.sheet && !link.sheet.disabled) return link; // coppia: not one put away
   }
   return null;
 }

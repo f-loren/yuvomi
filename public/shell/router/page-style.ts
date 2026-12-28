@@ -1,3 +1,4 @@
+import { riprendiFoglio, togliFoglio } from '/coppia/fogli.ts'; // coppia
 import { FONDO } from '/coppia/tema.ts'; // coppia
 import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import { moduleAccentToken } from '/utils/module-accent.ts';
@@ -170,9 +171,22 @@ export function loadPageStyle(moduleName: string | null, routeStyle: string | nu
     return { ready: Promise.resolve(), cleanup: () => {}, abandon: () => {} };
   }
 
-  preloadStyleImports(href);
+  // coppia: the sheet of our pages is in index.html, there is nothing to wait for.
+  if (href.startsWith('/coppia/')) {
+    const old = activePageStyle;
+    return {
+      ready: Promise.resolve(),
+      cleanup: () => { togliFoglio(old); if (activePageStyle === old) activePageStyle = null; },
+      abandon: () => {},
+    };
+  }
+
+  const kept = riprendiFoglio(href); // coppia: loaded before, no request
+  if (!kept) preloadStyleImports(href);
   let link: HTMLLinkElement | HTMLStyleElement;
-  if (extension) {
+  if (kept) {
+    link = kept;
+  } else if (extension) {
     link = extensionStyle(href);
   } else {
     const sheet = document.createElement('link');
@@ -183,20 +197,20 @@ export function loadPageStyle(moduleName: string | null, routeStyle: string | nu
 
   const oldLink = activePageStyle;
 
-  const ready = new Promise((resolve) => {
+  const ready = kept ? Promise.resolve() : new Promise((resolve) => {
     link.onload = resolve;
     link.onerror = resolve;
   });
 
-  document.head.appendChild(link);
+  if (!kept) document.head.appendChild(link);
   activePageStyle = link;
 
   return {
     ready,
-    cleanup: () => { if (oldLink) oldLink.remove(); },
+    cleanup: () => { togliFoglio(oldLink); }, // coppia: put away, not removed
     // Die Seite kommt doch nicht (ueberholt): ihr Blatt geht, das alte gilt weiter.
     abandon: () => {
-      link.remove();
+      togliFoglio(link); // coppia
       if (activePageStyle === link) activePageStyle = oldLink;
     },
   };

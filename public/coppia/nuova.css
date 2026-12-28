@@ -507,6 +507,18 @@ html[data-vista="nuova"] .pz .chev svg {
   min-inline-size: 0;
 }
 
+/* The figures of the last visit, until the server answers: they fade only when the answer is slow. */
+.coppia-finanze > [inert] {
+  opacity: 0.55;
+  transition: opacity var(--duration-sm) 400ms;
+}
+
+@starting-style {
+  .coppia-finanze > [inert] {
+    opacity: 1;
+  }
+}
+
 html[data-vista="nuova"] .pz .coppia-saldo {
   display: flex;
   flex-direction: column;

@@ -451,3 +451,47 @@ test('settings tree: without the new interface mark, URLs stay unchanged', () =>
     assert.equal(impostazioni.indirizzoImpostazioni(url, { role: 'admin' }), url);
   }
 });
+
+test('a page sheet already loaded comes back without a request; without the mark the router removes it as before', async () => {
+  const { loadPageStyle } = await import('../public/shell/router/page-style.ts');
+  /** @type {any[]} */
+  const head = [];
+  const link = () => {
+    /** @type {any} */
+    const l = { getAttribute: (/** @type {string} */ k) => l[k] ?? null, setAttribute() {}, remove: () => { head.splice(head.indexOf(l), 1); l.isConnected = false; } };
+    return l;
+  };
+  const prima = { createElement: document.createElement, head: document.head };
+  Object.assign(document, { createElement: link, head: { appendChild: (/** @type {any} */ l) => { if (l.rel !== 'stylesheet') return; head.push(l); l.isConnected = true; } } });
+  const accesi = () => head.filter((l) => !l.sheet?.disabled).map((l) => l.href);
+  /** @param {string} nome */
+  const visita = (nome, carica = true) => {
+    const quanti = head.length;
+    const stile = loadPageStyle(null, nome);
+    const nuovo = head.length > quanti;
+    if (nuovo && carica) head[head.length - 1].sheet = { disabled: false };
+    return { stile, nuovo };
+  };
+  const vai = (/** @type {string} */ nome, carica = true) => { const { stile, nuovo } = visita(nome, carica); stile.cleanup(); return nuovo; };
+  try {
+    accendi(true);
+    assert.deepEqual([vai('/a.css'), vai('/b.css'), accesi()], [true, true, ['/b.css']]);
+    assert.deepEqual([vai('/a.css'), accesi(), head.length], [false, ['/a.css'], 2], 'back to a page: its sheet, no request');
+    // Our own pages: their sheet is in index.html.
+    assert.deepEqual([vai('/coppia/nuova.css'), accesi()], [false, []]);
+    assert.deepEqual([vai('/a.css'), accesi()], [false, ['/a.css']]);
+    // A page overtaken while it loads leaves the one on screen as it was.
+    visita('/b.css').stile.abandon();
+    visita('/coppia/nuova.css').stile.abandon();
+    assert.deepEqual(accesi(), ['/a.css']);
+    // One that did not load is asked for again.
+    vai('/c.css', false);
+    vai('/a.css');
+    assert.equal(vai('/c.css'), true);
+    accendi(false);
+    vai('/d.css');
+    assert.deepEqual([vai('/e.css'), head.some((l) => l.href === '/d.css')], [true, false]);
+  } finally {
+    Object.assign(document, prima);
+  }
+});
