@@ -1,4 +1,4 @@
-import { riprendiFoglio, togliFoglio } from '/coppia/fogli.ts'; // coppia
+import { foglioCaricato, riprendiFoglio, togliFoglio } from '/coppia/fogli.ts'; // coppia
 import { FONDO } from '/coppia/tema.ts'; // coppia
 import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import { moduleAccentToken } from '/utils/module-accent.ts';
@@ -198,7 +198,7 @@ export function loadPageStyle(moduleName: string | null, routeStyle: string | nu
   const oldLink = activePageStyle;
 
   const ready = kept ? Promise.resolve() : new Promise((resolve) => {
-    link.onload = resolve;
+    link.onload = (event) => { foglioCaricato(link); resolve(event); }; // coppia: the mark
     link.onerror = resolve;
   });
 

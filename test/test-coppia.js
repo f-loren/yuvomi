@@ -469,7 +469,8 @@ test('a page sheet already loaded comes back without a request; without the mark
     const quanti = head.length;
     const stile = loadPageStyle(null, nome);
     const nuovo = head.length > quanti;
-    if (nuovo && carica) head[head.length - 1].sheet = { disabled: false };
+    // A link that failed has a sheet too, as in the browsers.
+    if (nuovo) { const l = head[head.length - 1]; l.sheet = { disabled: false }; if (carica) l.onload(); }
     return { stile, nuovo };
   };
   const vai = (/** @type {string} */ nome, carica = true) => { const { stile, nuovo } = visita(nome, carica); stile.cleanup(); return nuovo; };
@@ -488,6 +489,9 @@ test('a page sheet already loaded comes back without a request; without the mark
     vai('/c.css', false);
     vai('/a.css');
     assert.equal(vai('/c.css'), true);
+    // One left while its imports were on their way, too.
+    visita('/f.css', false).stile.abandon();
+    assert.equal(vai('/f.css'), true);
     accendi(false);
     vai('/d.css');
     assert.deepEqual([vai('/e.css'), head.some((l) => l.href === '/d.css')], [true, false]);
