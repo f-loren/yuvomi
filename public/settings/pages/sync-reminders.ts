@@ -3,7 +3,7 @@ import { api } from '/api.js';
 import { t } from '/i18n.js';
 import { draw, elementsOf } from '/utils/lit-draw.ts';
 import { showToast } from '/utils/toast-show.ts';
-import { dateTimeText } from '/utils/date-format.ts';
+import { lastSyncDetail } from '/utils/date-format.ts';
 import {
   createInlineError,
   createRetryState,
@@ -37,20 +37,6 @@ type ReminderList = {
   writable?: boolean | null;
   waitingUploads?: number;
 };
-
-function formatSyncTime(value: string | null | undefined) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return dateTimeText(date);
-}
-
-function lastSyncDetail(value: string | null | undefined) {
-  const formatted = formatSyncTime(value);
-  return formatted
-    ? t('settings.lastSyncValue', { value: formatted })
-    : t('settings.neverSynced');
-}
 
 function enabledReminderListCount(lists: ReminderList[]) {
   return lists.filter((list) => list.enabled).length;

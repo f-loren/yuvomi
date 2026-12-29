@@ -14,7 +14,7 @@ import { eventGlyphsHtml, localDate } from '../dates.ts';
 import { agendaSegmentKind, eventEndDate, eventLocalCalendarDisplayName } from '../filters-model.ts';
 import { eventTimeText, gridTimeText, timeRangeForEvent } from '../time-text.ts';
 import { bandClasses, bandContinuationHtml, bandSpokenWhen, isBandEvent, isMarkerEvent, multiDayPositionText } from '../bands.ts';
-import { bandInsetStyle, bandedEventBox, findScheduleEntryByKey, openScheduleEntryDetailModal, scheduleBlockTimeRange } from '../overlays.ts';
+import { bandInsetStyle, bandedEventBox, findScheduleEntryByKey, navigateToWasteOccurrence, openScheduleEntryDetailModal, scheduleBlockTimeRange } from '../overlays.ts';
 import { eventForChip, occurrenceAttr } from '../day-items.ts';
 import { openTaskFromCalendar } from '../data.ts';
 import { openEventModal } from '../event-form.ts';
@@ -316,6 +316,33 @@ function allDayChipTitle(ev: CalendarEvent, timeText: string) {
  */
 function allDayChipTimeHtml(timeText: string) {
   return timeText ? `<small class="allday-event__time">${esc(timeText)}</small>` : '';
+}
+
+/** A click in the all-day row of the week and day views: task, waste, schedule entry or event. */
+export function handleAllDayClick(target: Element): void {
+  const taskChip = target.closest<HTMLElement>('.cal-task-chip');
+  if (taskChip) {
+    openTaskFromCalendar(taskChip.dataset.taskId!);
+    return;
+  }
+  const wasteEl = target.closest<HTMLElement>('.waste-occurrence-chip');
+  if (wasteEl) {
+    navigateToWasteOccurrence(wasteEl.dataset.deepLink!);
+    return;
+  }
+  // S-17: ein Schichtplan-Chip in Woche/Tag oeffnet jetzt dieselbe
+  // Detailansicht, statt (wie bisher) nichts zu tun.
+  const scheduleEl = target.closest<HTMLElement>('.schedule-entry');
+  if (scheduleEl) {
+    const entry = findScheduleEntryByKey(scheduleEl.dataset.scheduleKey!);
+    if (entry) openScheduleEntryDetailModal(entry);
+    return;
+  }
+  const evEl = target.closest<HTMLElement>('.allday-event');
+  if (evEl) {
+    const ev = eventForChip(evEl);
+    if (ev) openEventDetail(ev, evEl);
+  }
 }
 
 /**

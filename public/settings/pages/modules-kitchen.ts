@@ -2,7 +2,7 @@ import { html, nothing } from 'lit-html';
 import { recipeProviders } from '/api.js';
 import { t } from '/i18n.js';
 import { draw, elementsOf, fieldDefault, foreign, type Markup } from '/utils/lit-draw.ts';
-import { dateTimeText } from '/utils/date-format.ts';
+import { lastSyncDetail } from '/utils/date-format.ts';
 import { captureModalContext, closeModal, confirmModal, openModal } from '/components/modal/index.ts';
 import { refocusAfterRender } from '/components/dialog-focus.ts';
 import {
@@ -88,18 +88,6 @@ function lastErrorSentence(account: RecipeProviderAccount) {
     { data: { reason: account.lastErrorReason, params: account.lastErrorParams } },
     'settings.recipeProviderErrorSyncUnknown',
   );
-}
-
-function formatSyncTime(value: string | null | undefined) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return dateTimeText(date);
-}
-
-function lastSyncDetail(value: string | null | undefined) {
-  const formatted = formatSyncTime(value);
-  return formatted ? t('settings.lastSyncValue', { value: formatted }) : t('settings.neverSynced');
 }
 
 export async function persistMealTypeSelection(

@@ -14,7 +14,7 @@ import { api, auth } from '/api.js';
 import { usePasskey, passkeyErrorText, passkeysSupported } from '/utils/passkeys.ts';
 import { t } from '/i18n.js';
 import { draw } from '/utils/lit-draw.ts';
-import { authHero, authError, wirePasswordToggle, showAuthError } from '/utils/auth-ui.ts';
+import { authHero, authError, wirePasswordToggle, showAuthError, getStoredAppName } from '/utils/auth-ui.ts';
 import { navigate } from '/shell/navigation.ts';
 import { dropDeviceChoices } from '/utils/account-storage.ts';
 import { connectIdOfSignIn, pathAfterSignIn, signInPath, ssoStartPath } from '/utils/connect-return.ts';
@@ -41,10 +41,6 @@ type LoginFailure = { status?: number; data?: { reason?: string } } | null | und
 const VERSION_URL = '/api/v1/version';
 const DEFAULT_APP_NAME = 'Yuvomi';
 const APP_NAME_STORAGE_KEY = 'yuvomi-app-name';
-
-function getStoredAppName() {
-  return localStorage.getItem(APP_NAME_STORAGE_KEY) || DEFAULT_APP_NAME;
-}
 
 function setAppBranding(appName: unknown) {
   const name = String(appName || '').trim() || DEFAULT_APP_NAME;

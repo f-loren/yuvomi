@@ -3,7 +3,7 @@ import { api } from '/api.js';
 import { t } from '/i18n.js';
 import { draw, elementsOf, fieldDefault, foreign, type Markup } from '/utils/lit-draw.ts';
 import { showToast } from '/utils/toast-show.ts';
-import { dateTimeText } from '/utils/date-format.ts';
+import { lastSyncDetail } from '/utils/date-format.ts';
 import { REQUIRED_MARK } from '/utils/html.ts';
 import { emptyHintEl } from '/utils/empty-state.ts';
 import {
@@ -48,20 +48,6 @@ type CardDAVAddressbook = {
   enabled?: number | boolean | null;
   lastError?: string | null;
 };
-
-function formatSyncTime(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return dateTimeText(date);
-}
-
-function lastSyncDetail(value: string | null | undefined): string {
-  const formatted = formatSyncTime(value);
-  return formatted
-    ? t('settings.lastSyncValue', { value: formatted })
-    : t('settings.neverSynced');
-}
 
 function enabledAddressbookCount(addressbooks: CardDAVAddressbook[]): number {
   return addressbooks.filter((ab) => ab.enabled).length;

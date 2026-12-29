@@ -10,7 +10,7 @@ import { REQUIRED_MARK } from '/utils/html.ts';
 import { openModal, closeModal, captureModalContext } from '/components/modal/index.ts';
 import { reportFieldError } from '/components/form-feedback.ts';
 import { refocusAfterRender } from '/components/dialog-focus.ts';
-import { vibrate, isImeComposing } from '/utils/tactile.ts';
+import { vibrate } from '/utils/tactile.ts';
 import { renderSkeletonList } from '/utils/skeleton.ts';
 import { emptyStateHTML, mountLoadError } from '/utils/empty-state.ts';
 import { parseAmountInput } from '/utils/money.ts';
@@ -352,7 +352,6 @@ export function openAddPlan(): void {
       panel.querySelector<HTMLInputElement>('#plan-amount')?.focus();
       panel.querySelector('#plan-save')!.addEventListener('click', () =>
         savePlan(panel, panel.querySelector<HTMLSelectElement>('#plan-category')!.value));
-      bindEnter(panel, () => savePlan(panel, panel.querySelector<HTMLSelectElement>('#plan-category')!.value));
     },
   });
 }
@@ -391,7 +390,6 @@ function openPlanEditor({ category, savings = false }: { category: string; savin
         btn.disabled = true;
         deletePlan(category).finally(() => { btn.disabled = false; });
       });
-      bindEnter(panel, () => savePlan(panel, category, hasCurrent ? current : null));
     },
   });
 }
@@ -402,12 +400,6 @@ function planAmountField(value: number | string): Markup {
       <label class="form-label" for="plan-amount">${t('budget.planMonthlyAmount')}${foreign(REQUIRED_MARK)}</label>
       <input id="plan-amount" class="form-input" ${amountAttrs(view.ctx!.currency, value)} required />
     </div>`;
-}
-
-function bindEnter(panel: HTMLElement, fn: () => void): void {
-  panel.querySelector<HTMLInputElement>('#plan-amount')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !isImeComposing(e)) { e.preventDefault(); fn(); }
-  });
 }
 
 async function savePlan(panel: HTMLElement, category: string, original: number | string | null = null): Promise<void> {

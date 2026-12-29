@@ -14,12 +14,11 @@ import { addDays, dayHeadingText, mobileWeekDays, startOfWeekOf } from '../dates
 import { eventsOnDay, isAllDayLike } from '../filters-model.ts';
 import { chronological, clickedTime, layoutOverlaps, nowMinutes, timeRangeForEvent } from '../time-text.ts';
 import { bandSegments, isMarkerEvent, markerBandSegments } from '../bands.ts';
-import { findScheduleEntryByKey, navigateToWasteOccurrence, openScheduleEntryDetailModal, renderScheduleChip, renderScheduleTimeBlock, renderWasteChip, scheduleBandLanes, scheduleBlockTimeRange, scheduleBlocksOnDay, scheduleEntriesOnDay, scheduleHasTimes, scheduleIsFullDayShift, wasteOccurrencesOnDay } from '../overlays.ts';
+import { findScheduleEntryByKey, openScheduleEntryDetailModal, renderScheduleChip, renderScheduleTimeBlock, renderWasteChip, scheduleBandLanes, scheduleBlockTimeRange, scheduleBlocksOnDay, scheduleEntriesOnDay, scheduleHasTimes, scheduleIsFullDayShift, wasteOccurrencesOnDay } from '../overlays.ts';
 import { eventForChip, holidayLabelHtml, holidayTitleText, holidaysOnDay, renderTaskChip, tasksOnDay } from '../day-items.ts';
-import { openTaskFromCalendar } from '../data.ts';
 import { openEventDetail } from '../detail.ts';
 import { switchToDayView } from '../period-title.ts';
-import { handleGridKeydown, layoutScheduleBlocks, renderAllDayEvent, renderWeekBand, renderWeekEvent, scrollToHour, wireTimeGridCreate } from './time-grid.ts';
+import { handleAllDayClick, handleGridKeydown, layoutScheduleBlocks, renderAllDayEvent, renderWeekBand, renderWeekEvent, scrollToHour, wireTimeGridCreate } from './time-grid.ts';
 
 // --------------------------------------------------------
 // Wochenansicht
@@ -204,29 +203,7 @@ export function renderWeekView(container: HTMLElement) {
       alldayRow.querySelector<HTMLElement>('.calendar-all-day-label--toggle')?.focus();
       return;
     }
-    const taskChip = (e.target as Element).closest<HTMLElement>('.cal-task-chip');
-    if (taskChip) {
-      openTaskFromCalendar(taskChip.dataset.taskId!);
-      return;
-    }
-    const wasteEl = (e.target as Element).closest<HTMLElement>('.waste-occurrence-chip');
-    if (wasteEl) {
-      navigateToWasteOccurrence(wasteEl.dataset.deepLink!);
-      return;
-    }
-    // S-17: ein Schichtplan-Chip in Woche/Tag oeffnet jetzt dieselbe
-    // Detailansicht, statt (wie bisher) nichts zu tun.
-    const scheduleEl = (e.target as Element).closest<HTMLElement>('.schedule-entry');
-    if (scheduleEl) {
-      const entry = findScheduleEntryByKey(scheduleEl.dataset.scheduleKey!);
-      if (entry) openScheduleEntryDetailModal(entry);
-      return;
-    }
-    const evEl = (e.target as Element).closest<HTMLElement>('.allday-event');
-    if (evEl) {
-      const ev = eventForChip(evEl);
-      if (ev) openEventDetail(ev, evEl);
-    }
+    handleAllDayClick(e.target as Element);
   });
 
   container.querySelector<HTMLElement>('.week-view')!.addEventListener('keydown', handleGridKeydown);

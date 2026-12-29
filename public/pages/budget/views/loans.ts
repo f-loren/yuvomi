@@ -22,6 +22,7 @@ import { refocusSegmented } from '../shell/fit.ts';
 import { entryPaint, paintAttrs } from './entry-rows.ts';
 import { renderLoanCard } from './loan-card.ts';
 import { plannedToggleLabel } from './ledger.ts';
+import { menuRadio } from './ledger-tools.ts';
 import { markLoanPayment, deleteLoanPayment } from '../dialogs/loan-save.ts';
 import { openBudgetModal } from '../dialogs/entry-form.ts';
 import { openLoanReport } from '../dialogs/loan-report.ts';
@@ -222,13 +223,7 @@ function loanToolsMenu(): Markup {
     <div class="popover-menu budget-loan-tools-menu" id="budget-loan-tools-menu" popover role="menu" aria-label="${label}">
       <div class="popover-menu__group" role="group" aria-labelledby="budget-loan-tools-sort-label">
         <div class="popover-menu__label" id="budget-loan-tools-sort-label">${t('budget.loanSortLabel')}</div>
-        ${LOAN_SORTS.map((id) => {
-    const on = loanSort() === id;
-    return html`
-        <button type="button" role="menuitemradio" aria-checked="${on}" class="popover-menu__item" data-loan-sort="${id}">
-          <i data-lucide="check" class="icon-md popover-menu__item-check${on ? '' : ' popover-menu__item-check--hidden'}" aria-hidden="true"></i><span>${t(LOAN_SORT_LABELS[id])}</span>
-        </button>`;
-  })}
+        ${LOAN_SORTS.map((id) => menuRadio({ on: loanSort() === id, attr: 'data-loan-sort', value: id, label: t(LOAN_SORT_LABELS[id]) }))}
       </div>
     </div>`;
 }

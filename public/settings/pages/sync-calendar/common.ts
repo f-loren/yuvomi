@@ -11,13 +11,15 @@ import { t } from '/i18n.js';
 import { navigate } from '/shell/navigation.ts';
 import { elementsOf, type Markup } from '/utils/lit-draw.ts';
 import { showToast } from '/utils/toast-show.ts';
-import { dateTimeText } from '/utils/date-format.ts';
+import { formatSyncTime, lastSyncDetail } from '/utils/date-format.ts';
 import { confirmModal } from '/components/modal/index.ts';
 import { withBusy } from '/utils/tactile.ts';
 import { buildAssigneeMenu } from '/settings/assignee-menu.ts';
 import { createInlineError } from '/settings/components.ts';
 import { CASE_MESSAGES, errorSentence, errorSentenceWithDetail } from '/utils/friendly-error.ts';
 import type { SettingsUser } from '/settings/registry.ts';
+
+export { lastSyncDetail };
 
 export type ApiError = {
   status?: number;
@@ -50,20 +52,6 @@ export async function redrawSheet(): Promise<boolean> {
   if (window.location.pathname !== SYNC_CALENDAR_HREF.split('?')[0]) return false;
   await navigate(SYNC_CALENDAR_HREF);
   return true;
-}
-
-function formatSyncTime(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return dateTimeText(date);
-}
-
-export function lastSyncDetail(value: string | null | undefined): string {
-  const formatted = formatSyncTime(value);
-  return formatted
-    ? t('settings.lastSyncValue', { value: formatted })
-    : t('settings.neverSynced');
 }
 
 export function providerConnectionStatus(status: ProviderStatus | null | undefined): string {

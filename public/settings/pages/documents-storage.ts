@@ -1,7 +1,7 @@
 import { html, nothing } from "lit-html";
 import { wirePasswordToggle } from "/utils/auth-ui.ts";
 import { api } from "/api.js";
-import { dateTimeText } from '/utils/date-format.ts';
+import { formatSyncTime } from '/utils/date-format.ts';
 import { t } from "/i18n.js";
 import { draw, elementsOf, type Markup } from "/utils/lit-draw.ts";
 import { showToast } from "/utils/toast-show.ts";
@@ -63,13 +63,6 @@ type DocumentStoragePayload = {
   password?: string;
   confirm_existing_access?: boolean;
 };
-
-function formatSyncTime(value: string | null | undefined) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return dateTimeText(date);
-}
 
 function documentStorageTarget(data: DocumentStorageConfig) {
   if (data.effective_target) return data.effective_target;

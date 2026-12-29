@@ -37,6 +37,7 @@ import { newEventStartValues, wireCalendarPresets } from './calendar-presets.ts'
 import { eventFormBaselines, readEventFormState, rememberEventFormField } from './series-scope.ts';
 import { saveEvent } from './event-save.ts';
 import { requestDeleteEvent } from './event-delete.ts';
+import { daysBetween } from './filters-model.ts';
 import { navigate } from '/shell/navigation.ts';
 import { quickAddHintText, wireQuickAddProposal } from '/utils/quick-add/ui.ts';
 
@@ -569,9 +570,6 @@ function wireDurationMemory(panel: HTMLElement) {
   const endDateEl   = panel.querySelector<HTMLElement & { value: string }>('#modal-end-date');
   const endTimeEl   = panel.querySelector<HTMLElement & { value: string }>('#modal-end-time');
   if (!startDateEl || !startTimeEl || !endDateEl || !endTimeEl) return null;
-
-  const daysBetween = (fromKey: string, toKey: string) =>
-    Math.round((new Date(toKey + 'T00:00:00').getTime() - new Date(fromKey + 'T00:00:00').getTime()) / 86400000);
 
   const readDuration = () => {
     const sd = parseDateInput(startDateEl.value);

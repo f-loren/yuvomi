@@ -146,6 +146,19 @@ export function dateTimeText(value: unknown, { suffix = true, today = householdT
   return [date, time].filter(Boolean).join(' ');
 }
 
+/** The stored time of a sync as text, or null when there is none. */
+export function formatSyncTime(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return dateTimeText(date);
+}
+
+export function lastSyncDetail(value: string | null | undefined): string {
+  const formatted = formatSyncTime(value);
+  return formatted ? t('settings.lastSyncValue', { value: formatted }) : t('settings.neverSynced');
+}
+
 /**
  * Ein Zeitraum zweier Tage: das Jahr hoechstens einmal. "19.10. - 25.10." im
  * laufenden Jahr, "19.10.2027 - 25.10.2027" -> "19.10. - 25.10.2027" in einem

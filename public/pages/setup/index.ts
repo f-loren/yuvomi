@@ -13,7 +13,7 @@ import { html } from 'lit-html';
 import { auth, ApiError } from '/api.js';
 import { getLocale, t } from '/i18n.js';
 import { draw } from '/utils/lit-draw.ts';
-import { authHero, authError, wirePasswordToggle, passwordRule, flagField, hideAuthError, showAuthError } from '/utils/auth-ui.ts';
+import { authHero, authError, wirePasswordToggle, passwordRule, flagField, hideAuthError, showAuthError, getStoredAppName } from '/utils/auth-ui.ts';
 import { browserTimeZone } from '/shared/timezone.ts';
 import { navigate } from '/shell/navigation.ts';
 
@@ -21,10 +21,6 @@ const VERSION_URL = '/api/v1/version';
 const DEFAULT_APP_NAME = 'Yuvomi';
 const APP_NAME_STORAGE_KEY = 'yuvomi-app-name';
 const USERNAME_RE = /^[a-zA-Z0-9._-]{3,64}$/;
-
-function getStoredAppName() {
-  return localStorage.getItem(APP_NAME_STORAGE_KEY) || DEFAULT_APP_NAME;
-}
 
 function setAppBranding(appName: unknown) {
   const name = String(appName || '').trim() || DEFAULT_APP_NAME;

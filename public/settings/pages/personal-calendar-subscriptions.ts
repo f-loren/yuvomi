@@ -25,7 +25,7 @@ import { html, nothing } from 'lit-html';
 import { api } from '/api.js';
 import { t } from '/i18n.js';
 import { draw, fieldDefault, foreign, type Markup } from '/utils/lit-draw.ts';
-import { dateTimeText } from '/utils/date-format.ts';
+import { formatSyncTime } from '/utils/date-format.ts';
 import { REQUIRED_MARK } from '/utils/html.ts';
 import { captureModalContext, closeModal, confirmModal, openModal } from '/components/modal/index.ts';
 import { reportFieldErrors, constraintErrors } from '/components/form-feedback.ts';
@@ -55,13 +55,6 @@ type CalendarSubscription = {
 type CalendarOption = { id: number; color?: string | null };
 
 type LocalCalendar = CalendarOption & { name: string; is_default?: boolean };
-
-function formatSyncTime(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return dateTimeText(date);
-}
 
 // --------------------------------------------------------------------------
 // Page scaffold

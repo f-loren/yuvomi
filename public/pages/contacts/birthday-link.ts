@@ -113,14 +113,19 @@ function mayLinkBirthday() {
  */
 export async function linkContactToBirthday(contact: Contact, birthdayId: number, { button = null, onLinked = null }: LinkOptions = {}) {
   if (!mayLinkBirthday()) return null;
+  return runBirthdayWrite(contact, () => api.put(`/birthdays/${birthdayId}`, { contact_id: contact.id }), 'contacts.linkedToBirthday', { button, onLinked });
+}
+
+/** One write, then the contact read anew: a success only when it now carries a `birthday_id`. */
+async function runBirthdayWrite(contact: Contact, write: () => Promise<unknown>, toastKey: string, { button, onLinked }: LinkOptions) {
   if (button) button.disabled = true;
   try {
-    await api.put(`/birthdays/${birthdayId}`, { contact_id: contact.id });
+    await write();
     const loaded = (await api.get(`/contacts/${contact.id}`)).data as Contact | null;
     if (!loaded?.birthday_id) throw new Error('birthday not linked');
     const i = state.contacts.findIndex((c) => c.id === contact.id);
     if (i !== -1) state.contacts[i] = { ...state.contacts[i], birthday_id: loaded.birthday_id };
-    showToast(t('contacts.linkedToBirthday'), 'success');
+    showToast(t(toastKey), 'success');
     onLinked?.(loaded);
     return loaded;
   } catch (err) {
@@ -142,21 +147,7 @@ export async function linkContactToBirthday(contact: Contact, birthdayId: number
  */
 export async function addContactToBirthdays(contact: Contact, { button = null, onLinked = null }: LinkOptions = {}) {
   if (!mayOpenBirthdayImport()) return null;
-  if (button) button.disabled = true;
-  try {
-    await api.post('/birthdays/import', { contact_ids: [contact.id] });
-    const loaded = (await api.get(`/contacts/${contact.id}`)).data as Contact | null;
-    if (!loaded?.birthday_id) throw new Error('birthday not linked');
-    const i = state.contacts.findIndex((c) => c.id === contact.id);
-    if (i !== -1) state.contacts[i] = { ...state.contacts[i], birthday_id: loaded.birthday_id };
-    showToast(t('contacts.addedToBirthdays'), 'success');
-    onLinked?.(loaded);
-    return loaded;
-  } catch (err) {
-    if (button?.isConnected) button.disabled = false;
-    showToast(errorSentence(err), 'danger');
-    return null;
-  }
+  return runBirthdayWrite(contact, () => api.post('/birthdays/import', { contact_ids: [contact.id] }), 'contacts.addedToBirthdays', { button, onLinked });
 }
 
 /**

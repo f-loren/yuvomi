@@ -15,12 +15,11 @@ import { addDays, eventGlyphsHtml } from '../dates.ts';
 import { eventsOnDay, isAllDayLike } from '../filters-model.ts';
 import { isMarkerEvent } from '../bands.ts';
 import { chronological, clickedTime, eventTimeText, gridTimeText, layoutOverlaps, nowMinutes, timeRangeForEvent } from '../time-text.ts';
-import { bandInsetStyle, bandedEventBox, findScheduleEntryByKey, navigateToWasteOccurrence, openScheduleEntryDetailModal, renderScheduleChip, renderScheduleTimeBlock, renderWasteChip, scheduleBandLanes, scheduleBlockTimeRange, scheduleBlocksOnDay, scheduleEntriesOnDay, scheduleHasTimes, scheduleIsFullDayShift, wasteOccurrencesOnDay } from '../overlays.ts';
+import { bandInsetStyle, bandedEventBox, findScheduleEntryByKey, openScheduleEntryDetailModal, renderScheduleChip, renderScheduleTimeBlock, renderWasteChip, scheduleBandLanes, scheduleBlockTimeRange, scheduleBlocksOnDay, scheduleEntriesOnDay, scheduleHasTimes, scheduleIsFullDayShift, wasteOccurrencesOnDay } from '../overlays.ts';
 import { dayGroup, dayGroupIsEmpty, eventForChip, holidayLabelHtml, holidayTitleText, holidaysOnDay, occurrenceAttr, renderTaskChip, tasksOnDay } from '../day-items.ts';
-import { openTaskFromCalendar } from '../data.ts';
 import { eventBlockAttrs, openEventDetail } from '../detail.ts';
 import { agendaDayHeadHtml, dayGroupHtml, handleDayRowActivation } from './agenda.ts';
-import { dayEmptyHintText, handleGridKeydown, layoutScheduleBlocks, renderAllDayEvent, scrollToHour, wireTimeGridCreate } from './time-grid.ts';
+import { dayEmptyHintText, handleAllDayClick, handleGridKeydown, layoutScheduleBlocks, renderAllDayEvent, scrollToHour, wireTimeGridCreate } from './time-grid.ts';
 
 // --------------------------------------------------------
 // Tagesansicht
@@ -97,31 +96,7 @@ export function renderDayView(container: HTMLElement) {
     handleDayRowActivation(e, { keyboard: true });
   });
 
-  container.querySelector<HTMLElement>('.allday-row')?.addEventListener('click', (e) => {
-    const taskChip = (e.target as Element).closest<HTMLElement>('.cal-task-chip');
-    if (taskChip) {
-      openTaskFromCalendar(taskChip.dataset.taskId!);
-      return;
-    }
-    const wasteEl = (e.target as Element).closest<HTMLElement>('.waste-occurrence-chip');
-    if (wasteEl) {
-      navigateToWasteOccurrence(wasteEl.dataset.deepLink!);
-      return;
-    }
-    // S-17: ein Schichtplan-Chip oeffnet jetzt dieselbe Detailansicht, statt
-    // (wie bisher) nichts zu tun.
-    const scheduleEl = (e.target as Element).closest<HTMLElement>('.schedule-entry');
-    if (scheduleEl) {
-      const entry = findScheduleEntryByKey(scheduleEl.dataset.scheduleKey!);
-      if (entry) openScheduleEntryDetailModal(entry);
-      return;
-    }
-    const evEl = (e.target as Element).closest<HTMLElement>('.allday-event');
-    if (evEl) {
-      const ev = eventForChip(evEl);
-      if (ev) openEventDetail(ev, evEl);
-    }
-  });
+  container.querySelector<HTMLElement>('.allday-row')?.addEventListener('click', (e) => handleAllDayClick(e.target as Element));
 
   const dayCol = container.querySelector<HTMLElement>('#day-col')!;
   dayCol.addEventListener('click', (e) => {

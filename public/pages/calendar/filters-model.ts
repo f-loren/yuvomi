@@ -323,9 +323,7 @@ export function isMultiDayEvent(ev: CalendarEvent | null | undefined): boolean {
  * 25 Stunden lang, und die Division durch einen Tag macht daraus 0,96 bzw.
  * 1,04. Dieselbe Rechnung wie `daysBetweenDateKeys()` in utils/countdown.ts,
  * das dort seinen Anlass hatte; ein gemeinsamer Ort in utils/date.js beträfe
- * fünf Aufrufer und gehört in eine eigene Runde - einer davon steht in DIESER
- * Datei: wireDurationMemory() hält ein eigenes, lokales daysBetween(), das
- * dieses hier beschattet.
+ * fünf Aufrufer und gehört in eine eigene Runde.
  */
 export function daysBetween(aKey: string, bKey: string): number {
   const utcMidnight = (key: string): number => {
