@@ -7,7 +7,7 @@
  */
 
 import { nextOccurrence, matchesRRuleByday } from './recurrence.js';
-import { shiftDateKey } from '../utils/timezone.js';
+import { daysBetweenDateKeys, shiftDateKey } from '../utils/timezone.js';
 import { str, color as validateColorField, collectErrors } from '../api/formats.ts';
 
 import { RECURRENCE_KINDS, WEEKDAY_CODES, ORDINAL_WEEKDAY_VALUES, TYPE_NAME_MAX, TYPE_ICON_MAX, NOTE_MAX } from './waste-fields.js';
@@ -70,12 +70,6 @@ function isDateKey(value) {
 /** One validation finding: the sentence, and the reason the client translates (or none). */
 function problem(message, reason = null) {
   return { message, reason };
-}
-
-function daysBetween(fromKey, toKey) {
-  const a = new Date(`${fromKey}T00:00:00Z`).getTime();
-  const b = new Date(`${toKey}T00:00:00Z`).getTime();
-  return Math.round((b - a) / 86400000);
 }
 
 /**
@@ -271,7 +265,7 @@ export function validateRange(from, to) {
   if (!isDateKey(to)) errors.push('to must be a valid YYYY-MM-DD date.');
   if (errors.length) return errors;
   if (to < from) errors.push('to must not be before from.');
-  else if (daysBetween(from, to) + 1 > OCCURRENCE_RANGE_MAX_DAYS) {
+  else if (daysBetweenDateKeys(from, to) + 1 > OCCURRENCE_RANGE_MAX_DAYS) {
     errors.push(`Range must not exceed ${OCCURRENCE_RANGE_MAX_DAYS} days.`);
   }
   return errors;
@@ -346,7 +340,7 @@ function catchUpToFloor(schedule, anchor, floor) {
 
   if (schedule.recurrence_kind === 'weekly') {
     const period = 7 * schedule.interval;
-    const steps = Math.floor(daysBetween(anchor, floor) / period);
+    const steps = Math.floor(daysBetweenDateKeys(anchor, floor) / period);
     return steps > 0 ? shiftDateKey(anchor, steps * period) : anchor;
   }
 

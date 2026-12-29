@@ -12,7 +12,8 @@ import { ownUid, isOwnUidOfRow, ownUploadRowId, findObjectWithUid } from '../../
 import { noteUploadAttempt, settleUploadAttempt } from '../caldav-upload-attempts.js';
 import { householdTimeZone } from '../../utils/timezone.js';
 import { loadTags, tagsKey } from '../../utils/task-tags.js';
-import { utcStamp, continuesForeignSeries } from './ics.js';
+import { utcStamp } from '../../utils/rrule-until.js';
+import { continuesForeignSeries } from './ics.js';
 import { MODULES, moduleDef } from './core.js';
 
 const log = createLogger('CalDAV-Todo-Outbound');
@@ -662,7 +663,7 @@ export function buildTodoICS(conn, module, row, uid) {
     'PRODID:-//Yuvomi//CalDAV Sync//EN',
     'BEGIN:VTODO',
     `UID:${uid}`,
-    `DTSTAMP:${utcStamp()}`,
+    `DTSTAMP:${utcStamp(Date.now())}`,
     'END:VTODO',
     'END:VCALENDAR',
   ].join('\r\n');

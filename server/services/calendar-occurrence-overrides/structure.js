@@ -49,12 +49,6 @@ function firstSlotSeriesChanges(master, selected, changes) {
   return normalized;
 }
 
-function previousDateKey(dateKey) {
-  const date = new Date(`${dateKey}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-}
-
 function recurrenceIsEmptyAtAnchor(source, householdZone) {
   const start = String(source.start_datetime ?? '');
   // Dieselbe Zonenfrage wie die Expansion, ueber denselben Leser (#1993).
@@ -123,7 +117,7 @@ function truncateRuleBefore(rule, seriesDay) {
   const kept = raw.split(';').filter((segment) =>
     !/^UNTIL=/i.test(segment) && !/^COUNT=/i.test(segment)
   );
-  return [...kept, `UNTIL=${previousDateKey(seriesDay).replaceAll('-', '')}`].join(';');
+  return [...kept, `UNTIL=${shiftDateKey(seriesDay, -1).replaceAll('-', '')}`].join(';');
 }
 
 /** Deletes one original slot while leaving the master's EXDATE in place. */

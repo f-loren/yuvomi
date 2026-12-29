@@ -19,7 +19,7 @@
  */
 
 import { reminderDateBefore, reminderIsInThePast, REMINDER_TIME_SUFFIX } from '../utils/reminder-schedule.js';
-import { todayKey } from '../utils/timezone.js';
+import { todayKey, shiftDateKey } from '../utils/timezone.js';
 import { actorForUser, authorize } from '../authorize/index.ts';
 import { createLogger } from '../logger.js';
 import { householdDisabledModules } from './household-modules.js';
@@ -232,13 +232,6 @@ export function syncPantryExpiryReminder(
   `).run(item.id, remindAt, item.created_by);
 }
 
-/** `days` Tage nach einem Datumsschlüssel, reine Kalenderarithmetik. */
-function addDays(key, days) {
-  const date = new Date(`${key}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
 /**
  * Der früheste Meldezeitpunkt, der für diesen Artikel noch etwas taugt.
  *
@@ -266,7 +259,7 @@ function earliestUsefulReminder(today, expiresOn, now) {
   const todayMorning = `${today}${REMINDER_TIME_SUFFIX}`;
   if (!reminderIsInThePast(todayMorning, now)) return todayMorning;
 
-  const tomorrow = addDays(today, 1);
+  const tomorrow = shiftDateKey(today, 1);
   if (tomorrow <= expiresOn) return `${tomorrow}${REMINDER_TIME_SUFFIX}`;
   return todayMorning;
 }

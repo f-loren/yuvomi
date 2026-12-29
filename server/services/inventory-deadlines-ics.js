@@ -25,24 +25,13 @@ import { resolveHouseholdFormats, translate } from '../utils/i18n.js';
 import { escapeICSText, foldLine, emptyFeed } from './ics-export.js';
 import { warrantyEndDate } from './inventory-deadlines.js';
 import { activeAccountSql } from './account-state.js';
+import { shiftDateKey } from '../utils/timezone.js';
+import { utcStamp } from '../utils/rrule-until.js';
 
 const log = createLogger('InventoryDeadlinesICS');
 
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function formatUTCStamp(now) {
-  return `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
-         `T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-}
-
 function formatDateValue(dateKey) {
   return dateKey.replace(/-/g, '');
-}
-
-function addDaysDateKey(dateKey, days) {
-  const d = new Date(`${dateKey}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 }
 
 function buildVEvent(item, warrantyEnd, dtstamp, locale) {
@@ -52,7 +41,7 @@ function buildVEvent(item, warrantyEnd, dtstamp, locale) {
     `DTSTAMP:${dtstamp}`,
     `DTSTART;VALUE=DATE:${formatDateValue(warrantyEnd)}`,
     // DTEND ist exklusiv (RFC 5545), wie server/services/ics-export.js#buildVEvent.
-    `DTEND;VALUE=DATE:${addDaysDateKey(warrantyEnd, 1)}`,
+    `DTEND;VALUE=DATE:${formatDateValue(shiftDateKey(warrantyEnd, 1))}`,
     `SUMMARY:${escapeICSText(translate(locale, 'inventory.icsWarrantySummary', { name: item.name }))}`,
     'END:VEVENT',
   ];
@@ -65,7 +54,7 @@ function buildTrackedDateVEvent(row, dtstamp, locale) {
     `UID:inventory-tracked-date-${row.id}@yuvomi`,
     `DTSTAMP:${dtstamp}`,
     `DTSTART;VALUE=DATE:${formatDateValue(row.date)}`,
-    `DTEND;VALUE=DATE:${addDaysDateKey(row.date, 1)}`,
+    `DTEND;VALUE=DATE:${formatDateValue(shiftDateKey(row.date, 1))}`,
     `SUMMARY:${escapeICSText(translate(locale, 'inventory.icsTrackedDateSummary', { label: row.label, name: row.item_name }))}`,
     'END:VEVENT',
   ];
@@ -95,7 +84,7 @@ function buildInventoryDeadlinesFeed(conn, now = new Date()) {
   // Uebersetzung mehr darueber.
   const { locale } = resolveHouseholdFormats(conn);
 
-  const dtstamp = formatUTCStamp(now);
+  const dtstamp = utcStamp(now.getTime());
   const out = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

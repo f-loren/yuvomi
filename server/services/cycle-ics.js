@@ -26,26 +26,11 @@ import { resolveHouseholdFormats, translate } from '../utils/i18n.js';
 import { escapeICSText, foldLine, emptyFeed } from './ics-export.js';
 import { activeAccountSql } from './account-state.js';
 import { projectFutureCycles, suppressesFertility } from '../../public/shared/health-cycle/prediction.ts';
-import { todayKey } from '../utils/timezone.js';
-
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function formatUTCStamp(now) {
-  return `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
-         `T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-}
+import { todayKey, shiftDateKey } from '../utils/timezone.js';
+import { utcStamp } from '../utils/rrule-until.js';
 
 function formatDateValue(dateKey) {
   return dateKey.replace(/-/g, '');
-}
-
-// Wie inventory-deadlines-ics.js#addDaysDateKey: DTEND ist exklusiv (RFC 5545),
-// ein eigenständiger Ein-Zeilen-Helfer statt eines Imports aus date.js - dieses
-// Modul braucht sonst keine weitere Datumsarithmetik aus health-cycle/.
-function addDaysDateKey(dateKey, days) {
-  const d = new Date(`${dateKey}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 }
 
 function buildSpanVEvent({ uid, start, end, summary }, dtstamp) {
@@ -54,7 +39,7 @@ function buildSpanVEvent({ uid, start, end, summary }, dtstamp) {
     `UID:${uid}@yuvomi`,
     `DTSTAMP:${dtstamp}`,
     `DTSTART;VALUE=DATE:${formatDateValue(start)}`,
-    `DTEND;VALUE=DATE:${addDaysDateKey(end, 1)}`,
+    `DTEND;VALUE=DATE:${formatDateValue(shiftDateKey(end, 1))}`,
     `SUMMARY:${escapeICSText(summary)}`,
     'END:VEVENT',
   ];
@@ -91,7 +76,7 @@ function buildCycleFeed(conn, userId, now = new Date()) {
   // genau wie beim Inventar-Feed - der Abonnent sieht den Text roh aus dem
   // Feed, es läuft keine clientseitige Übersetzung mehr darüber.
   const { locale } = resolveHouseholdFormats(conn);
-  const dtstamp = formatUTCStamp(now);
+  const dtstamp = utcStamp(now.getTime());
 
   const out = [
     'BEGIN:VCALENDAR',

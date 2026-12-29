@@ -9,7 +9,7 @@ import { localCalendarIdSql } from './local-calendars.js';
 import { visibleWhere } from '../authorize/index.ts';
 
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { householdTimeZone, isValidTimeZone, storedToInstantIso } from '../utils/timezone.js';
+import { householdTimeZone, isValidTimeZone, shiftDateKey, storedToInstantIso } from '../utils/timezone.js';
 import { formatWall, vtimezoneFor } from '../utils/vtimezone.js';
 import { outboundDateRange, outboundRecurrenceRule } from './outbound-dtstart.js';
 import { rruleLine } from './recurrence.js';
@@ -58,8 +58,6 @@ function foldLine(line) {
   return parts.join('\r\n ');
 }
 
-function pad(n) { return String(n).padStart(2, '0'); }
-
 function isRecurrenceExpired(rrule, windowStart) {
   // Begrenzte Prüfung: nur UNTIL=-Klauseln werden berücksichtigt (RFC 5545: YYYYMMDD
   // oder YYYYMMDDTHHMMSSZ). COUNT-basierte oder offene RRULEs gelten als nicht
@@ -68,12 +66,6 @@ function isRecurrenceExpired(rrule, windowStart) {
   if (!m) return false;
   const untilDate = `${m[1].slice(0, 4)}-${m[1].slice(4, 6)}-${m[1].slice(6, 8)}`;
   return untilDate < windowStart;
-}
-
-function addDaysDateKey(dateKey, days) {
-  const d = new Date(dateKey.slice(0, 10) + 'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate() + days);
-  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 }
 
 // --------------------------------------------------------
@@ -141,7 +133,7 @@ function buildVEvent(
     lines.push(`DTSTART;VALUE=DATE:${formatDate(dtstart)}`);
     // DTEND ist exklusiv: Yuvomi speichert das letzte sichtbare Datum → +1 Tag.
     const endKey = dtende || dtstart;
-    lines.push(`DTEND;VALUE=DATE:${addDaysDateKey(endKey, 1)}`);
+    lines.push(`DTEND;VALUE=DATE:${shiftDateKey(endKey, 1).replace(/-/g, '')}`);
   } else if (usesTzid(ev)) {
     // Wiederkehrende Serie mit Zone: lokale Wanduhrzeit + TZID, damit der Abonnent
     // pro Vorkommen DST-korrekt expandiert (statt fixem UTC-Suffix → Winter-Drift, #549).

@@ -17,6 +17,7 @@ import { scheduleData } from './schedule.js';
 import { activeAccountSql } from './account-state.js';
 import { todayKey, shiftDateKey, householdTimeZone } from '../utils/timezone.js';
 import { vtimezoneFor } from '../utils/vtimezone.js';
+import { utcStamp } from '../utils/rrule-until.js';
 
 const log = createLogger('ScheduleICS');
 
@@ -28,12 +29,6 @@ const log = createLogger('ScheduleICS');
 // Ausschnitt, kein Nutzereingang.
 const FEED_PAST_DAYS = 30;
 const FEED_FUTURE_DAYS = 365;
-
-function formatUTCStamp(now) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}` +
-         `T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
-}
 
 function formatDateValue(dateKey) {
   return dateKey.replace(/-/g, '');
@@ -72,7 +67,7 @@ function buildVEvent(entry, dtstamp, feedZone) {
   if (!type.start_time || !type.end_time) {
     lines.push(
       `DTSTART;VALUE=DATE:${formatDateValue(entry.date_key)}`,
-      `DTEND;VALUE=DATE:${formatDateValue(shiftDateKeyUTC(entry.date_key, 1))}`,
+      `DTEND;VALUE=DATE:${formatDateValue(shiftDateKey(entry.date_key, 1))}`,
     );
   } else {
     // Naiv wie jede Wanduhrzeit im Modul (Migration 181ff.) - ohne Verankerung
@@ -80,7 +75,7 @@ function buildVEvent(entry, dtstamp, feedZone) {
     // auf UTC (#818, ics-export.js): eine 16:00-Schicht in Madrid erschiene um
     // 18:00, sofort, im eigenen Kalender. stampProp() verankert an feedZone
     // (bzw. haengt ein 'Z' an, wenn die Haushaltszone UTC-gleich ist).
-    const endDate = entry.crosses_midnight ? shiftDateKeyUTC(entry.date_key, 1) : entry.date_key;
+    const endDate = entry.crosses_midnight ? shiftDateKey(entry.date_key, 1) : entry.date_key;
     lines.push(
       stampProp('DTSTART', `${entry.date_key}T${type.start_time}`, feedZone),
       stampProp('DTEND', `${endDate}T${type.end_time}`, feedZone),
@@ -91,17 +86,6 @@ function buildVEvent(entry, dtstamp, feedZone) {
   if (description) lines.push(`DESCRIPTION:${escapeICSText(description)}`);
   lines.push('END:VEVENT');
   return lines.map(foldLine);
-}
-
-// Lokale, zonlose Tagesarithmetik fuer ICS-Datumswerte - dieselbe Reihe wie
-// shiftDateKey() aus utils/timezone.js, nur ohne die Zeitzonen-Anbindung
-// dieser Datei zu importieren: ein reiner Kalendertag-Schritt braucht sie
-// nicht, und ein zweiter Import derselben Sache waere eine zweite Wahrheit.
-function shiftDateKeyUTC(dateKey, days) {
-  const d = new Date(`${dateKey}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
 }
 
 const PRODID = '-//Yuvomi//Schedule Feed//DE';
@@ -118,7 +102,7 @@ function buildScheduleFeed(conn, userId, now = new Date()) {
   // Wanduhrzeit bekommt die Haushaltszone statt floating/UTC-per-Client-Rauten.
   const feedZone = resolveFeedZone(householdTimeZone(conn));
 
-  const dtstamp = formatUTCStamp(now);
+  const dtstamp = utcStamp(now.getTime());
   const out = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

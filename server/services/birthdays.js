@@ -2,7 +2,7 @@ import { date as validateDate } from '../api/formats.ts';
 import { withTx } from '../db/tx.ts';
 import { createLogger } from '../logger.js';
 import { formatDateKey, resolveHouseholdFormats, translate, translateCount } from '../utils/i18n.js';
-import { householdTimeZone, localToUTC, todayKey, utcToWall } from '../utils/timezone.js';
+import { daysBetweenDateKeys, householdTimeZone, localToUTC, todayKey, utcToWall } from '../utils/timezone.js';
 import { OUTBOUND_SOURCES } from './calendar-outbound/policy.js';
 import { markInlineOutbound, queueEventDeletion } from './calendar-outbound/queue.js';
 import { CONTACT_NAME_COLUMNS, contactNamer } from './contact-names.ts';
@@ -110,14 +110,6 @@ function normalizedMonthDay(birthDate, year) {
   return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
-function normalizedNameDay(nameDay, year) {
-  const [monthStr, dayStr] = String(nameDay).split('-');
-  const month = parseInt(monthStr, 10);
-  let day = parseInt(dayStr, 10);
-  if (month === 2 && day === 29 && !leapYear(year)) day = 28;
-  return `${year}-${pad2(month)}-${pad2(day)}`;
-}
-
 /**
  * Ein Geburtstag ist ein Kalendertag, kein Zeitpunkt - deshalb rechnen diese
  * Helfer auf Datums-Keys statt auf `Date`. Vorher mischte `nextBirthdayDate`
@@ -146,30 +138,16 @@ function nextBirthdayAge(birthDate, today = todayKey(null), yearUnknown = false)
 
 function daysUntilBirthday(birthDate, today = todayKey(null)) {
   const next = nextBirthdayDate(birthDate, today);
-  const keyUtc = (key) => Date.UTC(
-    parseInt(key.slice(0, 4), 10),
-    parseInt(key.slice(5, 7), 10) - 1,
-    parseInt(key.slice(8, 10), 10),
-  );
-  return Math.round((keyUtc(next) - keyUtc(String(today).slice(0, 10))) / 86400000);
+  return daysBetweenDateKeys(String(today).slice(0, 10), next);
 }
 
+// Nur Tag und Monat zaehlen, mit dem Platzhalterjahr ist der Namenstag ein Geburtstag.
 function nextNameDayDate(nameDay, today = todayKey(null)) {
-  if (!nameDay) return null;
-  const year = parseInt(String(today).slice(0, 4), 10);
-  const thisYear = normalizedNameDay(nameDay, year);
-  return thisYear >= today ? thisYear : normalizedNameDay(nameDay, year + 1);
+  return nameDay ? nextBirthdayDate(`${YEAR_UNKNOWN_PLACEHOLDER}-${nameDay}`, today) : null;
 }
 
 function daysUntilNameDay(nameDay, today = todayKey(null)) {
-  const next = nextNameDayDate(nameDay, today);
-  if (!next) return null;
-  const keyUtc = (key) => Date.UTC(
-    parseInt(key.slice(0, 4), 10),
-    parseInt(key.slice(5, 7), 10) - 1,
-    parseInt(key.slice(8, 10), 10),
-  );
-  return Math.round((keyUtc(next) - keyUtc(String(today).slice(0, 10))) / 86400000);
+  return nameDay ? daysUntilBirthday(`${YEAR_UNKNOWN_PLACEHOLDER}-${nameDay}`, today) : null;
 }
 
 function getOffsetMinutes(birthday) {

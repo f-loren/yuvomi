@@ -11,18 +11,13 @@ import {
 } from '../../utils/timezone.js';
 import { formatICSDate } from '../ics-parser.js';
 import { anchorZone } from '../../utils/ics-datetime.js';
-import { timedSeriesUntil } from '../../utils/rrule-until.js';
+import { timedSeriesUntil, utcStamp } from '../../utils/rrule-until.js';
 import { rruleValue, nextDueAfterCompletion } from '../recurrence.js';
 import { RRULE_RE } from '../../api/formats.ts';
 
 // --------------------------------------------------------
 // Feld-Abbildung Yuvomi → VTODO
 // --------------------------------------------------------
-
-/** RFC-5545-Zeitstempel in UTC, wie ihn COMPLETED und DTSTAMP verlangen. */
-export function utcStamp(date = new Date()) {
-  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-}
 
 /**
  * Yuvomi-Priorität → RFC-5545-PRIORITY. Gegenstück zu mapVtodoPriority.
@@ -75,7 +70,7 @@ function completionFields(done, inProgress, hadCompleted) {
     };
   }
   const fields = { STATUS: 'COMPLETED', 'PERCENT-COMPLETE': '100' };
-  if (!hadCompleted) fields.COMPLETED = utcStamp();
+  if (!hadCompleted) fields.COMPLETED = utcStamp(Date.now());
   return fields;
 }
 

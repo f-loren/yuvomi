@@ -25,25 +25,13 @@ import * as store from './waste-store.js';
 import { resolveHouseholdFormats, translate } from '../utils/i18n.js';
 import { escapeICSText, foldLine, emptyFeed, findUserIdByFeedToken as sharedFindUserIdByFeedToken } from './ics-export.js';
 import { todayKey, shiftDateKey } from '../utils/timezone.js';
+import { utcStamp } from '../utils/rrule-until.js';
 
 const FEED_PAST_DAYS = 30;
 const FEED_FUTURE_DAYS = 365;
 
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function formatUTCStamp(now) {
-  return `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
-         `T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-}
-
 function formatDateValue(dateKey) {
   return dateKey.replace(/-/g, '');
-}
-
-function addDaysDateKey(dateKey, days) {
-  const d = new Date(`${dateKey}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 }
 
 function buildVEvent(occurrence, dtstamp, locale) {
@@ -56,7 +44,7 @@ function buildVEvent(occurrence, dtstamp, locale) {
     `DTSTAMP:${dtstamp}`,
     `DTSTART;VALUE=DATE:${formatDateValue(occurrence.date_key)}`,
     // DTEND ist exklusiv (RFC 5545), wie jeder andere all-day Feed hier.
-    `DTEND;VALUE=DATE:${addDaysDateKey(occurrence.date_key, 1)}`,
+    `DTEND;VALUE=DATE:${formatDateValue(shiftDateKey(occurrence.date_key, 1))}`,
     `SUMMARY:${escapeICSText(translate(locale, 'waste.icsPickupSummary', { name: occurrence.type_name }))}`,
     'END:VEVENT',
   ];
@@ -82,7 +70,7 @@ function buildWasteFeed(conn, userId, now = new Date()) {
     : occurrences.filter((o) => typeIds.includes(o.type_id));
 
   const { locale } = resolveHouseholdFormats(conn);
-  const dtstamp = formatUTCStamp(now);
+  const dtstamp = utcStamp(now.getTime());
   const out = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
