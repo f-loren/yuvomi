@@ -733,11 +733,10 @@ function expandRRULE(vevent, windowStart, windowEnd, budget = createExpansionBud
   // Wo die Serie endet, entscheidet die Schleife auf Ortstagen, nie `keyDay`.
   // Und BYMONTHDAY wandte die alte Rechnung bei abweichendem UTC-Tag nicht an.
   const keyRule = vevent.rrule.replace(/;?(?:UNTIL|BYMONTHDAY)=[^;]*/gi, '');
-  let current = seriesDay, iterations = 0;
-  const MAX_ITER = 1500;
+  let current = seriesDay;
   let occurrence = 0;
-  while (current <= windowEnd && iterations < MAX_ITER) {
-    iterations++;
+  while (current <= windowEnd) {
+    // The only cap on the walk from DTSTART: it throws instead of cutting a series short.
     budget.step();
 
     // BYDAY-FILTER VOR DEM ZAEHLEN, EXDATE DANACH (RFC 5545, #513). Ein Tag

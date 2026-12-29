@@ -672,7 +672,7 @@ test('many RELATED-TO children keep their order, each once', () => {
 
   test('limit: dates looked at count too, when a series yields nothing in the window', () => {
     const budget = icsParser.createExpansionBudget?.();
-    const old = series({ dtstart: '2000-01-01' });
+    const old = series({ dtstart: '2000-01-01', rrule: 'RRULE:FREQ=DAILY;UNTIL=20251231' });
     const run = countOccurrences(() => { for (let i = 0; i < 334; i++) expandRRULE(old, '2026-01-01', '2027-06-30', budget); });
     assert(run.built === 0, `${run.built}`);
     assert(run.error?.what === 'steps' && run.error.limit === 500_000, String(run.error));
@@ -694,6 +694,14 @@ test('many RELATED-TO children keep their order, each once', () => {
     assert(read(event('').repeat(4), undefined) === 'accepted', 'without a number there is no limit');
   });
 }
+
+test('expandRRULE: a series that started years ago still reaches the end of the window', () => {
+  for (const [start, rule] of [['2022-01-01', 'FREQ=DAILY'], ['2019-01-07', 'FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR'], ['1990-01-01', 'FREQ=WEEKLY']]) {
+    const occ = expandRRULE({ uid: 'a', allDay: true, dtstart: start, rrule: `RRULE:${rule}` }, '2026-06-29', '2027-12-27');
+    const got = `${occ[0]?.dtstart} ${occ.at(-1)?.dtstart}`;
+    assert(got === '2026-06-29 2027-12-27', `${start} ${rule}: ${got}`);
+  }
+});
 
 // ── Wanduhrzeiten in den Stunden um eine Umstellung (#4086) ─────────────────────
 

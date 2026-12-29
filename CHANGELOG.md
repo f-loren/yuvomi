@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A daily or weekday series that started years ago no longer disappears from a calendar
+  subscription.** The expansion stopped after 1500 dates counted from the first one, so such a
+  series ended early or showed nothing, and the next sync removed its events. Waste calendar imports
+  were cut the same way.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added
