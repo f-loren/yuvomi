@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A former group member is no longer replaced without notice in expense and payment dialogs.**
+  Editing an expense paid by someone who has left the group showed the first member as payer, and
+  saving stored that. The dialog now names who is gone and saves only after another payer is chosen,
+  and a payment is no longer prefilled from a debt of a former member.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

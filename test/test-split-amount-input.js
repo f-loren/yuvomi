@@ -667,6 +667,37 @@ test('Eine Zahlung belegt die offene Schuld in der Schreibweise der Region vor u
   });
 });
 
+test('an expense of someone who left the group keeps that payer until another one is chosen', async () => {
+  const gone = /** @type {any} */ (bestandsAusgabe({
+    payer_id: 9, payer_name: 'Nora',
+    splits: [
+      { user_id: 9, display_name: 'Nora', amount: '6.25', amount_minor: 625, currency: 'EUR' },
+      { user_id: 1, display_name: 'Alex', amount: '6.25', amount_minor: 625, currency: 'EUR' },
+    ],
+  }));
+  const open = () => split.openExpenseModal(gone);
+  const content = await geoeffnet(open);
+  assert.match(content, /<option selected value="9">Nora \(settings\.memberFormerBadge\)/, 'not the first member');
+  assert.match(content, /splitExpenses\.recurring\.reason\.not_a_member \(Nora\)/, 'the dialog says who is gone');
+  for (const [payer, sends] of /** @type {[string, number][]} */ ([['9', 0], ['1', 1]])) {
+    const { panel, felder } = formular({ amount: '12,50' });
+    const values = panel.formDaten();
+    panel.formDaten = () => ({ ...values, payer_id: payer });
+    const { gesendet, gemeldet } = await speichern(open, panel);
+    assert.equal(gesendet.length, sends, `payer ${payer}`);
+    assert.deepEqual(gemeldet.map((m) => m.input), sends ? [] : [felder['[name="payer_id"]']]);
+  }
+});
+
+test('a debt of someone who left the group does not prefill a payment', async () => {
+  const gone = { from_user_id: 9, to_user_id: 1, amount: '12.50', amount_minor: 1250, currency: 'EUR' };
+  const current = { from_user_id: 3, to_user_id: 1, amount: '7.00', amount_minor: 700, currency: 'EUR' };
+  await unter('de', async () => {
+    assert.equal(vorbelegt(await geoeffnet(split.openSettlementModal, /** @type {any} */ ({ debts: [gone] })), 'amount'), '');
+    assert.equal(vorbelegt(await geoeffnet(split.openSettlementModal, /** @type {any} */ ({ debts: [gone, current] })), 'amount'), '7,00');
+  });
+});
+
 test('Hin- und Rueckweg am Rand des Zahlenraums: unveraendert speichern zieht keinen Cent ab', async () => {
   // 90071992547409.91 EUR sind 9007199254740991 Cent, der groesste Betrag, den der
   // Server annimmt. Als Gleitkomma ist das 90071992547409.9.

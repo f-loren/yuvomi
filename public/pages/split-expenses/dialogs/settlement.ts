@@ -27,7 +27,10 @@ export function openSettlementModal() {
   if (!group) return;
   // Vorbefüllung aus der offenen Schuld: bevorzugt die, in der ich selbst der
   // Schuldner bin - statt Zahler=Empfänger=erstes Mitglied und leerem Betrag.
-  const debts = state.balances.simplified_debts || [];
+  // Only debts between current members: the selects have no option for someone
+  // who left, and the amount would be prefilled for the first member instead.
+  const current = new Set((state.groupMembers.length ? state.groupMembers : state.members).map((m) => Number(m.id ?? m.user_id)));
+  const debts = (state.balances.simplified_debts || []).filter((d) => current.has(Number(d.from_user_id)) && current.has(Number(d.to_user_id)));
   const debt = debts.find((d) => String(d.from_user_id) === String(state.user?.id)) || debts[0] || null;
   openSharedModal({
     title: t('splitExpenses.registerPayment'),

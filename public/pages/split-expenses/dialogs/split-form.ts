@@ -7,7 +7,7 @@
 import { reportFieldError, reportFieldErrors } from '/components/form-feedback.ts';
 import { t, getNumberFormat } from '/i18n.js';
 import { REQUIRED_MARK } from '/utils/html.ts';
-import { html } from 'lit-html';
+import { html, nothing } from 'lit-html';
 import { draw, fieldDefault, foreign, lazyImage } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { formatMoney, amountPlaceholder, toAmountDecimalString, amountInputProblem } from '/utils/money.ts';
@@ -32,6 +32,32 @@ export function memberOptions(selectedId: string | number | null | undefined = '
     const id = member.id ?? member.user_id;
     return html`<option value="${id}" ?selected=${String(id) === String(selectedId)}>${member.display_name}</option>`;
   })}`;
+}
+
+/**
+ * A stored payer or participant may have left the group: there is no option and
+ * no chip for them, and the select would show the first member. The payer stays
+ * selected and marked until another one is chosen (as in recurring.ts); the
+ * hint names everyone who is gone, since saving writes what the dialog shows.
+ */
+export function formerMembers(expense: SplitExpense | null, members: SplitMember[]) {
+  const left = (id: number | undefined) => !members.some((m) => Number(m.id ?? m.user_id) === Number(id));
+  const payerId = expense && left(expense.payer_id) ? Number(expense.payer_id) : null;
+  const names = !expense ? [] : [...new Set([
+    ...(payerId == null ? [] : [expense.payer_name]),
+    ...(expense.splits || []).filter((s) => left(s.user_id)).map((s) => s.display_name),
+  ])];
+  return {
+    /** The server refuses a payer who has left: say so at the field that fixes it. */
+    refusePayer(form: HTMLFormElement, chosen: string | undefined) {
+      if (Number(chosen) !== payerId) return false;
+      reportFieldError(form.querySelector<HTMLSelectElement>('[name="payer_id"]'), t('splitExpenses.recurring.reason.not_a_member'));
+      return true;
+    },
+    payerOption: payerId == null ? nothing
+      : html`<option value="${payerId}" selected>${`${expense!.payer_name || ''} (${t('settings.memberFormerBadge')})`}</option>`,
+    hint: names.length ? html`<p class="form-hint field-hint--warn" role="status"><i data-lucide="alert-triangle" aria-hidden="true"></i><span>${t('splitExpenses.recurring.reason.not_a_member')} (${names.join(', ')})</span></p>` : nothing,
+  };
 }
 
 /**

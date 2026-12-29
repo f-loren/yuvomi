@@ -26,7 +26,7 @@ import { categoryLabel, categoryOptions, collapseSplitRow, dialogBody, loadedGro
 import { rememberGroup } from '../last-group.ts';
 import { defaultSplitValues, deriveSplitValues } from '../split-values.ts';
 import { loadGroupData, loadGroups, pendingExpenseDeletes, refreshDashboard, showGroup } from '../data.ts';
-import { collectSplitPayload, decimalString, drawParticipantRows, editedExpenses, fillPayerSelect, groupMemberCheckboxes, memberOptions, rejectSplitAmounts, reportSplitProblem, shareBasis, wireParticipantRows, wireSplitFields } from './split-form.ts';
+import { collectSplitPayload, decimalString, drawParticipantRows, editedExpenses, fillPayerSelect, formerMembers, groupMemberCheckboxes, memberOptions, rejectSplitAmounts, reportSplitProblem, shareBasis, wireParticipantRows, wireSplitFields } from './split-form.ts';
 import { advancedSectionMarkup } from '/utils/fold-markup.ts';
 import { openGroupModal } from './group.ts';
 import type { ExpenseDraft, SplitExpense, SplitGroup, SplitMember, SplitPrefill } from '../types.ts';
@@ -135,6 +135,7 @@ export function openExpenseModal(expense: SplitExpense | ExpenseDraft | null = n
   // der Browser-Uhr gebaut trug eine neue Ausgabe abends in einer anderen Zone
   // den Nachbartag (#829, Nachlese #851).
   const today = todayKey();
+  const former = formerMembers(isEdit ? expense as SplitExpense : null, members);
   const methodOption = (value: string, label: string) => html`<option value="${value}" ?selected=${value === method}>${label}</option>`;
   const currency = expense?.currency || group.default_currency;
   /* EIN GERUEST FUER JEDES GELD (Critique R24 G4-Budget-P1-1, D1 + D8): wie
@@ -150,6 +151,7 @@ export function openExpenseModal(expense: SplitExpense | ExpenseDraft | null = n
     initialFocus: isEdit ? 'edit' : 'first-field',
     mount: dialogBody(html`
       <form id="split-expense-form" class="split-form" novalidate>
+        ${former.hint}
         ${askGroup ? html`<label class="form-field"><span class="form-label">${t('splitExpenses.groupLabel')}</span><select class="form-input" id="split-handover-group">${offered.map((g) =>
           html`<option value="${g.id}" ?selected=${g.id === group.id}>${g.name}</option>`)}</select></label>` : nothing}
         <div class="form-field">
@@ -160,7 +162,7 @@ export function openExpenseModal(expense: SplitExpense | ExpenseDraft | null = n
         <label class="form-field"><span class="form-label">${t('splitExpenses.titleLabel')}${foreign(REQUIRED_MARK)}</span><input class="form-input" name="title" required maxlength="200" ${fieldDefault(expense?.title || '')}></label>
         <div class="split-form-row">
           <label class="form-field"><span class="form-label">${t('splitExpenses.date')}</span><yuvomi-datepicker name="expense_date" type="date" value="${expense?.expense_date || today}"></yuvomi-datepicker></label>
-          <label class="form-field"><span class="form-label">${t('splitExpenses.paidBy')}</span><select class="form-input" name="payer_id">${memberOptions(isEdit ? expense!.payer_id : state.user?.id)}</select></label>
+          <label class="form-field"><span class="form-label">${t('splitExpenses.paidBy')}</span><select class="form-input" name="payer_id">${former.payerOption}${memberOptions(isEdit ? expense!.payer_id : state.user?.id)}</select></label>
         </div>
         <div class="split-form-row">
           <label class="form-field"><span class="form-label">${t('splitExpenses.splitMethod')}</span><select class="form-input" name="split_method">
@@ -259,6 +261,7 @@ export function openExpenseModal(expense: SplitExpense | ExpenseDraft | null = n
         if (reportSplitProblem(panel)) return;
         const form = panel.querySelector<HTMLFormElement>('#split-expense-form')!;
         const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+        if (former.refusePayer(form, data.payer_id)) return;
         data.amount = decimalString(data.amount);
         const expenseCurrency = form.querySelector<HTMLSelectElement>('[name="currency"]')?.value || group.default_currency;
         if (rejectSplitAmounts(form, expenseCurrency,
