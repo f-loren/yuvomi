@@ -316,6 +316,7 @@ html[data-vista="nuova"] {
     --_color-text-tertiary: #A1A1A6;
     --_color-switch-off: #6E6E73;
     --_seg-active-ring: #55555A;
+    --_seg-active-bg: #434346;
     --_sidebar-bg: #1C1C1E;
     --_color-accent: #F5F5F7;
     --_color-accent-hover: #FFFFFF;
@@ -394,6 +395,7 @@ html[data-vista="nuova"] {
     --_color-text-tertiary: #A1A1A6;
     --_color-switch-off: #6E6E73;
     --_seg-active-ring: #55555A;
+    --_seg-active-bg: #434346;
     --_sidebar-bg: #1C1C1E;
     --_color-accent: #F5F5F7;
     --_color-accent-hover: #FFFFFF;
@@ -452,6 +454,18 @@ html[data-vista="nuova"] body {
 /* The ground of PindotUI shows through the page. */
 html[data-vista="nuova"] .app-content {
   background: transparent;
+}
+
+/* So does it behind the pages without a bar: access, loading, the server that does not answer. The
+ * author lights them in the violet of the mark. */
+html[data-vista="nuova"] :is(.app-loading, .app-shell:has(.auth-page), .app-shell:has(> .session-unreachable)) {
+  background: transparent;
+}
+
+/* The first colour of the charts is the ink, not violet. Only where a chart reads it: on the page the
+ * same token is the «Violet» a member can give an account. */
+html[data-vista="nuova"] :is(.subscriptions-area-chart, .housekeeping-chart, .housekeeping-chart__legend, .budget-bar-row__track, .budget-plan-row, .budget-entry__indicator, .budget-stats__donut-arcs) {
+  --chart-series-1: var(--color-accent);
 }
 
 /* No capitals above a title or the groups of a list. */
