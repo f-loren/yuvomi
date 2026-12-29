@@ -165,7 +165,9 @@ export function openItemModal(mode: 'create' | 'edit', item: PantryItem | null =
       </div>`),
     onSave(panel: HTMLElement) {
       panel.querySelector<HTMLInputElement>('#pantry-name')!.value = isEdit ? item!.name : '';
-      panel.querySelector<HTMLInputElement>('#pantry-quantity')!.value = isEdit ? String(item!.quantity) : '1';
+      const quantityInput = panel.querySelector<HTMLInputElement>('#pantry-quantity')!;
+      quantityInput.value = isEdit ? String(item!.quantity) : '1';
+      quantityInput.dataset.initial = quantityInput.value;
       panel.querySelector<HTMLSelectElement>('#pantry-unit')!.value = isEdit ? item!.unit : 'pcs';
       panel.querySelector<HTMLSelectElement>('#pantry-location')!.value = isEdit && item!.location_id ? String(item!.location_id) : '';
       panel.querySelector<HTMLSelectElement>('#pantry-category')!.value = isEdit
@@ -249,6 +251,14 @@ export async function saveItem(panel: HTMLElement, mode: 'create' | 'edit', item
     // Nur diesen Dialog schliessen, nicht einen, der waehrend der Anfrage
     // aufgegangen ist (#1997).
     const dialog = captureModalContext();
+    // AN UNTOUCHED QUANTITY IS READ AGAIN: the PUT replaces the whole item, and
+    // the number the dialog opened with would undo a take booked since then.
+    const quantityInput = panel.querySelector<HTMLInputElement>('#pantry-quantity')!;
+    if (mode === 'edit' && quantityInput.value === quantityInput.dataset.initial) {
+      await loadPantry();
+      const stored = state.items.find((i) => i.id === item!.id);
+      if (stored) payload.quantity = Number(withIntent(stored).quantity);
+    }
     if (mode === 'create') {
       const res = await api.post('/pantry', payload);
       state.items.push(res.data);

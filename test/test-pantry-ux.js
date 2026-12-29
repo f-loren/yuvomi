@@ -1786,6 +1786,44 @@ test('#1448/3: der Dialog zeigt das Minimum des Produkts und schickt es nur, wen
   }
 });
 
+test('an edit that leaves the quantity alone does not undo a booking made meanwhile', async () => {
+  resetPantry();
+  __test.state.items = [rice(5)];
+  /** @type {Record<string, any>} */
+  const fields = {};
+  const panel = { querySelector: (/** @type {string} */ sel) => { fields[sel] ??= { value: '', dataset: {}, addEventListener() {} }; return fields[sel]; } };
+  /** @type {number[]} */
+  const sent = [];
+  let stored = 5;
+  const hooks = /** @type {any} */ (globalThis);
+  hooks.__openModal = (/** @type {any} */ opts) => { opts.onSave(panel); };
+  hooks.__apiStub = {
+    put: async (/** @type {string} */ path, /** @type {any} */ body) => { sent.push(body.quantity); return { data: { ...rice(body.quantity) } }; },
+    get: async () => ({ data: [rice(stored)], locations: [], categories: [] }),
+  };
+  const yuvomi = global.window.yuvomi;
+  global.window.yuvomi = /** @type {any} */ ({ showToast() {} });
+  const save = async (/** @type {() => void} */ change) => {
+    __test.openItemModal('edit', __test.state.items[0]);
+    stored = 3; // someone else takes 2 while the dialog is open
+    change();
+    await __test.saveItem(panel, 'edit', __test.state.items[0]);
+    return sent.at(-1);
+  };
+  try {
+    assert.equal(await save(() => { fields['#pantry-notes'].value = 'top shelf'; }), 3, 'untouched: the stored quantity');
+    assert.equal(await save(() => { fields['#pantry-quantity'].value = '7'; }), 7, 'typed: what was typed');
+    // A stepper step whose PATCH is still waiting is part of what the dialog shows.
+    __test.intents.set(rice(0).id, /** @type {any} */ ({ quantity: 4, seq: 1, timer: null, flush: () => {} }));
+    assert.equal(await save(() => {}), 4, 'the pending step is kept');
+  } finally {
+    __test.intents.clear();
+    global.window.yuvomi = yuvomi;
+    delete hooks.__apiStub;
+    delete hooks.__openModal;
+  }
+});
+
 test('#1448/3: "Fast leer" ordnet nach dem Anteil am Minimum, nicht nach der rohen Menge', () => {
   resetPantry();
   __test.state.todayKey = '2026-10-19';
