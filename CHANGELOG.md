@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Editing a recurring budget entry no longer throws your changes away when saving fails.** The
+  form now stays open while you choose between this entry and the series, and after a failed save or
+  a cancel everything you typed is still there.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

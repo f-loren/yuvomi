@@ -6,7 +6,7 @@ import { api } from '/api.js';
 import { openTransferDialog, transferFields, wireTransferForm } from './transfer.ts';
 import { budgetToggleHtml, budgetIntervalFieldsHtml, wireBudgetIntervalFields } from '/components/budget-recurrence-fields.ts';
 import { MAX_INTERVAL_COUNT } from '/shared/budget-recurrence.ts';
-import { openModal as openSharedModal, closeModal, captureModalContext } from '/components/modal/index.ts';
+import { openModal as openSharedModal, closeModal, captureModalContext, askOverModal } from '/components/modal/index.ts';
 import { reportFieldErrors } from '/components/form-feedback.ts';
 import { refocusAfterRender } from '/components/dialog-focus.ts';
 import { html, nothing } from 'lit-html';
@@ -706,10 +706,9 @@ export function openBudgetModal({ mode, entry = null, initialType = '', period =
             // else-Zweig). Der Serien-PUT weist es seit #1546 mit 400 ab, und
             // durch occurrenceSeriesBody() geschickt fiele der Schalter weg: die
             // Serie liefe mit Erfolgs-Toast still weiter.
-            saveBtn.disabled = false;
-            saveBtn.textContent = t('common.save');
-            closeModal({ force: true, context: modalContext });
-            const scope = await recurringChoiceModal({
+            // Asked over the form, which stays until the write went through: a failed
+            // save or a cancel keeps everything typed.
+            const scope = await askOverModal(() => recurringChoiceModal({
               title: t('budget.recurringSeriesScope'),
               thisLabel: t('budget.recurringThisOnly'),
               seriesLabel: t('budget.recurringEditSeries'),
@@ -717,8 +716,8 @@ export function openBudgetModal({ mode, entry = null, initialType = '', period =
               // fällt: ab heute, gebuchte Einträge bleiben, die Sichtbarkeit
               // gilt für die ganze Serie (PUT /budget/:id/series).
               note: t('budget.recurringEditSeriesHint'),
-            });
-            if (scope === null) { openBudgetModal({ mode: 'edit', entry }); return; }
+            }));
+            if (scope === null) { saveBtn.disabled = false; saveBtn.textContent = t('common.save'); return; }
             if (scope === 'series') {
               // Ohne Belege: die hängen an der einzelnen Buchung, nicht an der
               // Serie - eine Stromrechnung hat je Monat einen eigenen Beleg.
@@ -748,6 +747,7 @@ export function openBudgetModal({ mode, entry = null, initialType = '', period =
               showToast(t('budget.savedToast'), 'success');
             }
             await reloadAfterSave(() => reloadMonth());
+            closeModal({ force: true, context: modalContext });
             budgetHooks.renderBody!();
             refocusAfterRender();
           } else {

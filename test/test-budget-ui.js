@@ -3540,7 +3540,7 @@ const BUDGET_ERFOLGSWEGE = [
     const klick = await budgetDialog(() => budgetUi.openBudgetModal({ mode: 'create' }), BUDGET_BUCHUNG_WERTE);
     return () => klick('#bm-save');
   }],
-  ['Buchung einer Serie bearbeiten (vor der Umfangsfrage)', async () => {
+  ['Buchung einer Serie bearbeiten', async () => {
     const entry = BUDGET_BUCHUNG({ is_recurring: 1 });
     const klick = await budgetDialog(() => budgetUi.openBudgetModal({ mode: 'edit', entry }),
       { ...BUDGET_BUCHUNG_WERTE, '#bm-recurring': { checked: true } });
@@ -3608,12 +3608,13 @@ test('Erfolg nach Dialogwechsel - jeder Weg schliesst nur mit dem Kontext von VO
       const ausloesen = await vorbereiten();
       toasts.length = 0;
       let kontext = 'eigener-dialog';
+      /** @type {any[]} */
       const geschlossen = [];
       const geschrieben = [];
       globalThis.__modalContextId = () => kontext;
       globalThis.__closeModal = (opts) => { geschlossen.push(opts); };
-      // Die Umfangsfrage einer Serie bricht ab; der Weg zaehlt bis zu ihr.
-      globalThis.__openModal = (o) => { o.onClose?.(); };
+      // The scope question of a series: answer "this". Its own close is not the one measured.
+      globalThis.__openModal = (/** @type {any} */ o) => { o.onSave({ querySelector: (/** @type {string} */ sel) => (sel === '#rcs-this' ? { addEventListener: (/** @type {string} */ _type, /** @type {() => void} */ fn) => { fn(); geschlossen.pop(); } } : null) }); };
       const schreibe = (verb) => async (path) => {
         geschrieben.push(`${verb} ${path}`);
         kontext = 'ein-anderer-dialog';
@@ -3625,9 +3626,7 @@ test('Erfolg nach Dialogwechsel - jeder Weg schliesst nur mit dem Kontext von VO
       };
       try {
         await ausloesen();
-        // Die Serie schliesst VOR der Umfangsfrage, also vor ihrer Anfrage;
-        // jeder andere Weg schreibt erst und schliesst dann.
-        if (!name.includes('Umfangsfrage')) assert.ok(geschrieben.length > 0, `${name}: der Weg schreibt`);
+        assert.ok(geschrieben.length > 0, `${name}: der Weg schreibt`);
         assert.equal(toasts.some(([, art]) => art === 'danger'), false,
           `${name}: der Erfolg ist kein Fehler (${JSON.stringify(toasts)})`);
         assert.ok(geschlossen.length >= 1, `${name}: der Weg schliesst (${JSON.stringify(geschlossen)}, ${JSON.stringify(geschrieben)})`);

@@ -156,3 +156,34 @@ test('#3924: wer einen frueheren Tag waehlt, liest am Feld, an welchem Tag die S
     assert.deepEqual(writes(page), [['PUT', '/budget/51/series', { end_date: '2026-01-31' }]]);
   });
 });
+
+test('a series edit asks over the form and closes it only once the save went through', async () => {
+  for (const choice of ['#rcs-this', '#rcs-series', '#rcs-cancel']) {
+    for (const fails of choice === '#rcs-cancel' ? [false] : [true, false]) {
+      let askedOver = 0;
+      /** Writes done when the form was closed. @type {number[]} */
+      const formClosed = [];
+      let done = 0;
+      const globals = {
+        __askOverModal: (/** @type {() => unknown} */ ask) => { askedOver += 1; return ask(); },
+        // The choice closes itself without a context; only the form is closed with one.
+        __closeModal: (/** @type {any} */ opts) => { if (opts?.context !== undefined) formClosed.push(done); },
+      };
+      const write = () => { if (fails) throw Object.assign(new Error('offline'), { status: 500, data: {} }); done += 1; return { data: ANKER }; };
+      await withBudget({ entries: [ANKER], accounts: KONTEN, globals, write }, async (page) => {
+        const panel = await editRow(page, SERIE);
+        set(panel, 'bm-title', 'Strom neu');
+        const opened = page.opened.length;
+        await page.tap('#bm-save');
+        await page.dialog();
+        await page.tap(choice);
+        await settle(40);
+        const name = `${choice}${fails ? ', failing save' : ''}`;
+        assert.equal(askedOver, 1, `${name}: the question is stacked on the form`);
+        assert.deepEqual(formClosed, fails || choice === '#rcs-cancel' ? [] : [1], `${name}: closed after the write, or not at all`);
+        assert.equal(page.opened.length, opened + 1, `${name}: the form is not rebuilt from the stored values`);
+        if (formClosed.length === 0) assert.equal(/** @type {any} */ (panel.querySelector('#bm-save')).disabled, false, `${name}: save can be tapped again`);
+      });
+    }
+  }
+});
