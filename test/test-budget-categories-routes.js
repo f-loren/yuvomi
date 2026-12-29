@@ -280,6 +280,33 @@ test('DELETE /categories/:key: löscht ungenutzte Kategorie (204)', async () => 
   assert.equal(db.prepare('SELECT COUNT(*) c FROM budget_categories WHERE key = ?').get(cat.key).c, 0);
 });
 
+test('DELETE /categories: a category that only a series definition uses is in use', async () => {
+  // "All future" on a series whose first booking is past: until the next
+  // occurrence is created, only budget_series holds the new category.
+  const created = await call('POST', '/categories', { name: 'SeriesOnly' });
+  const cat = created.body.data;
+  const sub = (await call('POST', `/categories/${cat.key}/subcategories`, { name: 'First' })).body.data;
+  await call('POST', `/categories/${cat.key}/subcategories`, { name: 'Second' });
+  const before = await newCategory('SeriesBefore');
+  const beforeSub = (await call('POST', `/categories/${before.key}/subcategories`, { name: 'Old' })).body.data;
+  const series = await call('POST', '/', {
+    title: 'Rent', amount: -10, category: before.key, subcategory: beforeSub.key, date: '2020-01-01', is_recurring: true,
+  });
+  assert.equal(series.status, 201, JSON.stringify(series.body));
+  const edited = await call('PUT', `/${series.body.data.id}/series`, { category: cat.key, subcategory: sub.key });
+  assert.equal(edited.status, 200, JSON.stringify(edited.body));
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM budget_entries WHERE category = ?').get(cat.key).n, 0);
+
+  const delSub = await call('DELETE', `/categories/${cat.key}/subcategories/${sub.key}`);
+  assert.equal(delSub.status, 409, JSON.stringify(delSub.body));
+  assert.equal(delSub.body.reason, 'subcategory_in_use');
+  assert.equal(delSub.body.count, 1);
+  const del = await call('DELETE', `/categories/${cat.key}`);
+  assert.equal(del.status, 409, JSON.stringify(del.body));
+  assert.equal(del.body.reason, 'category_in_use');
+  assert.equal(del.body.count, 1);
+});
+
 // --------------------------------------------------------------------------
 // PATCH /categories/reorder
 // --------------------------------------------------------------------------

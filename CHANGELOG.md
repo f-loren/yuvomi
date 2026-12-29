@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A budget category that only a recurring series uses can no longer be deleted.** After "all
+  future" moved a series to another category, the category could be removed before the next booking
+  was created, and every later booking then carried a category that did not exist. The same holds for
+  subcategories.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added
