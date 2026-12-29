@@ -63,6 +63,9 @@ test('to discover: hidden for me or off at home, what works with ours first, the
   assert.deepEqual(nomi(senza.map((x) => x.voce)), ['notes', 'kitchen', 'contacts']);
   assert.deepEqual(senza[1].moduli.sort(), ['meals', 'pantry', 'recipes']);
   assert.deepEqual(nomi(daScoprire([voce('pantry')]).map((x) => x.voce)), ['notes', 'contacts']);
+  // Shopping sits in the kitchen group of the author but stands on its own here.
+  shellState._hiddenModules = new Set(['shopping']);
+  assert.deepEqual(nomi(daScoprire([voce('pantry')]).map((x) => x.voce)), ['shopping']);
 });
 
 test('our stylesheet reaches only the marked page and our own classes', () => {

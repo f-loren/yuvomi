@@ -409,6 +409,11 @@ html[data-vista="nuova"] :is(.list-group__title, .list-group__toggle, .dashboard
   font-size: var(--type-secondary);
 }
 
+/* The author's green text does not reach 4.5:1 on this background; the check mark stays green. */
+html[data-vista="nuova"] .perm-summary--full span {
+  color: var(--color-text-primary);
+}
+
 /* The one yellow of a screen: what the author draws as the main command. */
 html[data-vista="nuova"] :is(.btn--primary, .page-fab):not(.btn--success, .btn--error-static),
 html[data-vista="nuova"] .pz .btn.pri {
