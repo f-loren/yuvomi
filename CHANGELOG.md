@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A failed load no longer erases the category or waste type filter of a dashboard widget.** If the
+  task categories or waste types could not be loaded once, the options dialog stayed empty until
+  the app was reloaded, and saving it removed the stored filter. The dialog now does not open, shows
+  a load error, and asks again next time.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

@@ -79,26 +79,26 @@ export function taskCategoryLabel(category: CategoryChoice | null | undefined) {
 
 /** Kategorien der Aufgaben - nur wenn der Dialog sie braucht, und nur einmal. */
 let taskCategoriesCache: CategoryChoice[] | null = null;
-export async function loadTaskCategories(): Promise<CategoryChoice[]> {
+export async function loadTaskCategories(): Promise<CategoryChoice[] | null> {
   if (taskCategoriesCache) return taskCategoriesCache;
   try {
     const res = await api.get('/tasks/categories');
     taskCategoriesCache = Array.isArray(res?.data) ? res.data : [];
   } catch {
-    taskCategoriesCache = [];
+    return null;
   }
   return taskCategoriesCache as CategoryChoice[];
 }
 
 /** Waste-Typen fuer den Optionen-Dialog - nur wenn er sie braucht, und nur einmal. Wie loadTaskCategories(). */
 let wasteTypesCache: WasteTypeChoice[] | null = null;
-export async function loadWasteTypes(): Promise<WasteTypeChoice[]> {
+export async function loadWasteTypes(): Promise<WasteTypeChoice[] | null> {
   if (wasteTypesCache) return wasteTypesCache;
   try {
     const res = await api.get('/waste/types');
     wasteTypesCache = Array.isArray(res?.data) ? res.data : [];
   } catch {
-    wasteTypesCache = [];
+    return null;
   }
   return wasteTypesCache as WasteTypeChoice[];
 }

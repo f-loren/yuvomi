@@ -154,6 +154,30 @@ test('WIDGETS_WITH_OPTIONS traegt waste ein, wie calendar/tasks', async () => {
   });
 });
 
+// Before the cases below: they fill the two caches this one must find empty.
+test('a failed category or waste type load keeps the saved filter and is loaded again', async () => {
+  for (const [id, current] of /** @type {[string, Record<string, unknown>][]} */ ([['tasks', { categories: ['household'] }], ['waste', { types: [4] }]])) {
+    const hooks = /** @type {any} */ (globalThis);
+    const open = hooks.__openModal;
+    let opened = 0;
+    hooks.__openModal = () => { opened += 1; };
+    let asked = 0;
+    const api = { __apiStub: { get: async () => { asked += 1; throw new Error('offline'); } } };
+    try {
+      for (const attempt of [1, 2]) {
+        const saved = await withStage({ yuvomi: { showToast() {} }, globals: api }, () => Promise.race([
+          __test.openWidgetOptions(id, current), new Promise((done) => setTimeout(done, 50, 'still open')),
+        ]));
+        assert.equal(saved, null, `${id}, attempt ${attempt}: no dialog that would save an empty selection`);
+        assert.equal(asked, attempt, `${id}: a failure is not cached`);
+      }
+      assert.equal(opened, 0, id);
+    } finally {
+      hooks.__openModal = open;
+    }
+  }
+});
+
 test('openWidgetOptions() traegt einen eigenen Zweig fuer waste mit einer Typ-Checkbox-Liste', async () => {
   const open = openWasteOptions;
   const { content, saved } = await open({ types: [4] }, [1, 4]);

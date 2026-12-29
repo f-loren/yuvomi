@@ -114,16 +114,14 @@ export async function openWidgetOptions(id: string, current: WidgetOptions = {},
   if (extMeta?.optionsSchema) return openExtensionWidgetOptions(id, extMeta, current as Record<string, unknown>);
 
   const options = { ...current };
-  // The union of loaders is narrowed by the null check below for notes only;
-  // the tasks branch never yields null (loadTaskCategories falls back to []).
-  const categories = (id === 'tasks'
+  const categories: CategoryChoice[] | null = id === 'tasks'
     ? await loadTaskCategories()
-    : id === 'notes' ? await loadNotes() : []) as CategoryChoice[];
-  const wasteTypes: WasteTypeChoice[] = id === 'waste' ? await loadWasteTypes() : [];
+    : id === 'notes' ? await loadNotes() : [];
+  const wasteTypes: WasteTypeChoice[] | null = id === 'waste' ? await loadWasteTypes() : [];
   // A missing catalog is different from a valid empty catalog. Closing with
   // null makes the caller preserve current options instead of saving `{}` and
   // silently erasing an existing category filter after a transient failure.
-  if (id === 'notes' && categories === null) {
+  if (categories === null || wasteTypes === null) {
     showToast(t('dashboard.loadError'), 'danger');
     return null;
   }
