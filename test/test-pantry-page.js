@@ -391,8 +391,8 @@ test('Die Bedienzone der Vorratszeile traegt keinen Text: die Menge steht vorn i
           `Fenster ${base.viewport}, Traeger ${width}: der Umbruch war der Hoehentreiber der Zeile`);
       }
     }
-    // Der Container, an dem die schmale Zeile misst; `.list-rows` (Einkauf, Aufgaben) traegt denselben.
-    for (const rows of [/** @type {any} */ (page.at('.pantry-rows')), elementOf('<ul class="list-rows"></ul>', 'ul')]) {
+    // Der Container, an dem die schmale Zeile misst; `.row-carrier` (Einkauf, Aufgaben) traegt denselben.
+    for (const rows of [/** @type {any} */ (page.at('.pantry-rows')), elementOf('<ul class="row-carrier"></ul>', 'ul')]) {
       assert.equal(sheet('list-row.css').value(rows, 'container-type', { env: PHONE }), 'inline-size', rows.className);
       assert.equal(sheet('list-row.css').value(rows, 'container-name', { env: PHONE }), 'list-rows', rows.className);
     }

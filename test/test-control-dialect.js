@@ -2228,13 +2228,7 @@ const PENDING = {
   // den Eingabezeilen (EXCEPTIONS unten): ab hier ist jede neue rot.
   'row-danger-visible': {},
   'search-field': {},
-  'list-rows': {
-    // Die drei Selektoren von `.list-rows` selbst. Kein Markup rendert die
-    // Klasse mehr (JS-Zaehler null); die Regeln bleiben, bis
-    // test:frontend-audit seine Zusagen (Flaeche, Lesemass, Container,
-    // align-self) vom alten Traeger auf `.row-carrier` umgezogen hat.
-    'public/styles/list-row.css': 3,
-  },
+  'list-rows': {},
   'floating-fab': {},
   'body-actions': {},
   'cancel-ghost': {},

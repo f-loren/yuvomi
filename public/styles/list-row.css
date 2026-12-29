@@ -90,7 +90,7 @@
    * Breite einnehmen, sonst reicht sein eigener Trefferbereich für
    * Mausrad-Scrollen nur bis zur Lesespalten-Kante - rechts davon (auf einem
    * breiten Desktop-Fenster spürbar viel Fläche) griff das Rad ins Leere.
-   * Die Kappung aufs Lesemaß trägt jetzt .list-rows selbst (und bei
+   * Die Kappung aufs Lesemaß trägt jetzt .row-carrier selbst (und bei
    * gruppierten Tabs zusätzlich .list-group, siehe dort): das Kind bleibt
    * schmal und linksbündig, der Scroller drumherum reicht bis zum Fensterrand. */
   -webkit-overflow-scrolling: touch;
@@ -235,72 +235,6 @@
   text-transform: none;
   letter-spacing: normal;
   color: var(--color-text-tertiary);
-}
-
-/* Die Arbeitsfläche. Opak, nie Glas: DESIGN.md reserviert backdrop-filter für
- * Chrome und Overlays, Bestand muss auf einen Blick lesbar sein. */
-.list-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background-color: var(--color-surface-work);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  /* Trägt das Lesemaß direkt, für den Fall, dass keine .list-group darüber
-   * liegt (Rezepte: .list-rows ist dort direktes Kind von .list-scroller).
-   * Bei gruppierten Tabs kappt schon .list-group - dieselbe Zahl hier ist
-   * dann redundant, aber unschädlich (verengt nichts weiter). */
-  max-width: var(--page-measure, var(--content-max-width-narrow));
-  /* Ein Grid-Item von .list-scroller dehnt sich per Default (align-items:
-   * stretch) auf die Höhe der verfügbaren Spur, statt auf seine Inhaltshöhe zu
-   * wachsen - unschädlich, solange mehrere kurze Gruppen dieselbe Spur teilen
-   * (Einkauf/Vorrat im Normalfall). Sobald aber EINE Gruppe allein in ihrer
-   * Spur steht und mehr Zeilen hat, als in den sichtbaren Bereich passen (jede
-   * Rezepteliste: keine Gruppen, ein einziges .list-rows; Vorrat unter einem
-   * Filter, der auf eine flache Liste ohne Lagerort-Gruppierung reduziert),
-   * dehnt sich die Gruppe auf die verfügbare Höhe UND schneidet den Rest über
-   * dieses `overflow: hidden` (für Eckenradien gedacht) still ab - der
-   * eigentliche Scroller (.list-scroller) bekommt den Überlauf nie zu sehen,
-   * weil sein Kind schon vorher gekappt wurde. Gemessen an Rezepten mit 50
-   * gespiegelten Einträgen: scrollHeight 3249px, aber clientHeight 657px, kein
-   * Scrollbalken, keine Möglichkeit an die übrigen Zeilen zu kommen.
-   * `align-self: start` lässt jede Gruppe auf ihre Inhaltshöhe wachsen, sodass
-   * .list-scroller (flex:1, overflow-y:auto) den echten Überlauf sieht und
-   * scrollt - unabhängig davon, ob sie allein oder neben anderen Gruppen steht. */
-  align-self: start;
-  /* Abfragbarer Container für die Zeilen darin.
-   *
-   * WARUM HIER UND NICHT AN DER ZEILE: ein Container kann sich selbst nicht
-   * abfragen. Die Gruppe ist bis auf ihren 1px-Rahmen so breit wie ihre Zeilen,
-   * also die richtige Messgröße.
-   *
-   * WARUM CONTAINER UND NICHT VIEWPORT: die maßgebliche Breite ist die der Zeile,
-   * nicht die des Fensters. Dieselbe Vorratszeile steht bei 720px Lesespalte auf
-   * dem Desktop und bei 288px auf einem 320px-Telefon - und in beiden Fällen soll
-   * sie sich nach dem entscheiden, was sie selbst hat. Ein Viewport-Breakpoint
-   * hätte zusätzlich die Sonderfälle mitzuraten, in denen die Spalte schmaler ist
-   * als das Fenster (Modal, künftige Zweispalten-Ansicht).
-   *
-   * `inline-size` und nicht `size`: die Höhe muss frei bleiben, die Zeilen
-   * bestimmen sie. Die Containment-Nebenwirkung (Gruppe wird Containing Block für
-   * absolut positionierte Nachfahren) ist unschädlich - die Swipe-Reveal-Panels
-   * im Einkauf hängen an `.swipe-row`, das selbst `position: relative` trägt. */
-  container-type: inline-size;
-  container-name: list-rows;
-}
-
-/* Trennlinie an den direkten Kindern der Gruppe, NICHT an der Zeile selbst.
- *
- * Grund: im Einkauf liegt zwischen Gruppe und Zeile der .swipe-row-Wrapper
- * (Swipe-to-Delete). Mit `border-bottom` + `:last-child` auf .list-row wäre
- * jede Zeile das letzte Kind ihres eigenen Wrappers und hätte damit ihre Linie
- * verloren - alle Trennlinien wären verschwunden. `> * + *` misst die Gruppe und
- * ist gegen solche Zwischenebenen immun.
- *
- * Nebeneffekt, der zum Guard passt: die Zeile trägt jetzt gar keinen Rahmen. */
-.list-rows > * + * {
-  border-top: 1px solid var(--color-border-subtle);
 }
 
 /* --------------------------------------------------------
@@ -603,19 +537,6 @@
 }
 
 /* --------------------------------------------------------
-   Gespiegelte VTODO-CATEGORIES einer Zeile (#586)
-   Anzeige, keine Bedienung: die Etiketten gehören der CalDAV-Quellliste.
-   Optisch leiser als der Name, damit sie die Zeile ordnen und nicht führen.
-   -------------------------------------------------------- */
-
-.list-row__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-}
-
-/* --------------------------------------------------------
  * DAS ETIKETT: EIN Baustein fuer eine neutrale Zuordnung (R24, G0-Shell-P3-3)
  *
  * Tags der Aufgaben, gespiegelte Etiketten des Einkaufs, Notiz-Kategorien
@@ -757,7 +678,6 @@
    Griffbreite nach rechts (Einkauf 390: Bedienzone x 276 gegen 314) - die
    Spalte sprang von Gruppe zu Gruppe. Unsichtbar ist er weder fokussierbar
    noch im Barrierebaum, behält aber die Breite. */
-.list-rows > .swipe-row:only-child .list-row__drag,
 .row-carrier > .swipe-row:only-child .list-row__drag {
   visibility: hidden;
 }
@@ -811,19 +731,7 @@
  * Der Träger einer Zeilenfolge, ohne Lesemaß
  * -------------------------------------------------------- */
 
-/* Dieselbe Grammatik wie `.list-rows`, EINSCHLIESSLICH dessen Lesemaß.
- *
- * HIER STAND, das Lesemaß gehöre „zur Küchenliste, nicht zur Trägergrammatik",
- * belegt mit den gemessenen Breiten der Listen außerhalb der Küche (Abos 955px,
- * Haushaltshilfe 981px, Dokumente 725px auf 1280px). Das war eine Beschreibung
- * des Bestands, kein Kriterium - und der Preis dafür stand nie daneben:
- * gemessen auf 1440px trug `.list-rows` 720px und `.row-carrier` 1156px, also
- * sprang die Inhaltsspalte beim Wechsel von den Aufgaben zu den Kontakten um
- * 436px, bei gleichem Kopf und gleicher Zeile (Critique 2026-08-13).
- *
- * Das Lesemaß ist app-weit EIN Wert (§2, Session 15). Genau deshalb steht es
- * jetzt hier: eine Zeilenliste ist eine Zeilenliste, und welche der beiden
- * Klassen sie trägt, ist eine Frage ihrer Verschachtelung, nicht ihrer Breite.
+/* Das Lesemaß ist app-weit EIN Wert (§2, Session 15).
  *
  * WARUM ÜBERHAUPT GETEILT: die Regel „eine Folge gleichartiger Zeilen liegt in
  * genau einem Träger" hat vier weitere Nutzer bekommen. Vier Kopien derselben
@@ -862,17 +770,16 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  /* Dasselbe Lesemaß wie `.list-rows`, aus dem Grund, der oben ausgeschrieben
-   * steht. Linksbündig, nicht zentriert: der Kopf über dem Träger steht an
+  /* Linksbündig, nicht zentriert: der Kopf über dem Träger steht an
    * derselben Kante, und die angedockte Primäraktion der Toolbar fluchtet mit
    * ihr (vorher stand „+ Aufgabe" 325px rechts neben seiner eigenen Liste). */
   max-width: var(--page-measure, var(--content-max-width-narrow));
   /* Kommt MIT dem Lesemaß, nicht davor: der Träger clippt (`overflow: hidden`,
    * für die Eckenradien) und ist Grid-Item, sobald er in einem `.list-scroller`
    * liegt. Ohne `align-self: start` dehnt ihn die Spur auf ihre volle Höhe und
-   * er schneidet den Überlauf still ab, bevor der Scroller ihn sieht - derselbe
-   * Fall, den `.list-rows` weiter oben ausgeschrieben hat (Rezepte mit 50
-   * Einträgen: scrollHeight 3249px, clientHeight 657px, kein Scrollbalken).
+   * er schneidet den Überlauf still ab, bevor der Scroller ihn sieht
+   * (gemessen an Rezepten mit 50 Einträgen: scrollHeight 3249px, clientHeight
+   * 657px, kein Scrollbalken).
    * Gefangen vom Guard „die Küchen-Listen teilen eine Zeilen-Grammatik", der
    * genau diese Kopplung prüft. */
   align-self: start;
@@ -887,13 +794,9 @@
    * `.app-content` ihn wegschneidet. Die Breite explizit zu setzen ist in
    * beiden Kontexten richtig und in keinem eine Annahme. */
   width: 100%;
-  /* Abfragbarer Container, aus demselben Grund und mit demselben Namen wie bei
-   * `.list-rows` (dort ausgeschrieben). Er fehlte hier: die Zeilen in Kontakten,
-   * Budget, Geburtstagen und der Hauswirtschaft konnten sich als einzige nicht
-   * nach ihrer eigenen Breite entscheiden - eine `@container list-rows`-Regel
-   * hätte dort stillschweigend nie gegriffen, weil kein Vorfahr den Container
-   * aufmacht. Kein Verhaltenswechsel heute (keine dieser Zeilen stellt bislang
-   * eine Frage), sondern das Schliessen der Lücke, bevor die erste es tut. */
+  /* Abfragbarer Container für die Zeilen darin, am Träger, weil ein Container
+   * sich selbst nicht abfragen kann: maßgeblich ist die Breite der Zeile,
+   * nicht die des Fensters. `inline-size`, die Höhe bestimmen die Zeilen. */
   container-type: inline-size;
   container-name: list-rows;
 }

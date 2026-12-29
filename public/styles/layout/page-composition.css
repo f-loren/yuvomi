@@ -842,7 +842,7 @@
  * x=1248 - 276px über leerer Fläche. DESIGN.md macht die gemeinsame Fluchtlinie
  * zur Bedingung, und zwar für BEIDE Kanten.
  *
- * Seit `.row-carrier` dasselbe Lesemaß trägt wie `.list-rows` (list-row.css,
+ * Seit `.row-carrier` das Lesemaß trägt (list-row.css,
  * Critique 2026-08-13), gilt derselbe Satz für Aufgaben, Kontakte, Budget,
  * Geburtstage und die Hauswirtschaft - dort war der Versatz sogar größer:
  * auf 1440px endete die Aufgabenliste bei x=972 und „+ Aufgabe" begann bei

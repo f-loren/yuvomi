@@ -1919,11 +1919,11 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
     'list-row.css muss in index.html eingehängt sein (Router lädt nur EIN Page-CSS pro Seite)');
 
   // Die Gruppe trägt die Fläche, die Zeile nur Inhalt.
-  const rowsBlock = shared.match(/\.list-rows\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(rowsBlock, /background-color:\s*var\(--color-surface-work\)/,
-    '.list-rows muss die opake Arbeitsfläche tragen (DESIGN.md: kein Glas unter Fließtext)');
-  assert.match(rowsBlock, /border-radius:\s*var\(--radius-md\)/,
-    '.list-rows muss den Inhaltsflächen-Radius aus DESIGN.md §5 tragen');
+  const rowsBlock = shared.match(/^\.row-carrier\s*\{([^}]*)\}/m)?.[1] ?? '';
+  assert.match(rowsBlock, /background-color:\s*var\(--color-surface\)/,
+    '.row-carrier muss die opake Arbeitsfläche tragen (DESIGN.md: kein Glas unter Fließtext)');
+  assert.match(rowsBlock, /border-radius:\s*var\(--radius-lg\)/,
+    '.row-carrier muss den Inhaltsflächen-Radius aus DESIGN.md §5 tragen');
 
   // Keine Zeilenaktion an der rechten Zeilenkante: das ist die Ecke, die der
   // fixierte FAB besetzt (87% Überdeckung auf dem Vorrats-Warenkorb im
@@ -1991,13 +1991,11 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
       .map((m) => m[1]).join('\n');
     for (const prop of ['border-radius', 'background-color', 'padding']) {
       assert.doesNotMatch(blocks, new RegExp(`^\\s*${prop}:`, 'm'),
-        `${tab}: ${selector} darf kein eigenes ${prop} setzen - das trägt .list-row bzw. .list-rows`);
+        `${tab}: ${selector} darf kein eigenes ${prop} setzen - das trägt .list-row bzw. .row-carrier`);
     }
   }
 
-  // Alle drei Listen-Tabs benutzen die geteilten Klassen im Markup. Der
-  // Traeger ist seit dem Komponenten-Kanon (2026-09-26) `.row-carrier`;
-  // `.list-rows` laeuft aus (test:control-dialect haelt den Ratchet).
+  // Alle drei Listen-Tabs benutzen die geteilten Klassen im Markup.
   for (const page of ['shopping', 'pantry', 'recipes']) {
     const src = read(`../public/pages/${page}.js`);
     for (const cls of ['list-scroller', 'row-carrier', 'list-row', 'list-row__main', 'list-row__name', 'list-row__actions']) {
@@ -2299,20 +2297,20 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
 
   // 2. Tragen muss die Kappung stattdessen jedes Kind, das ALLEIN Kind des
   //    Scrollers sein kann: .list-group bei gruppierten Tabs (Einkauf,
-  //    Vorrat), .list-rows ungruppiert (Rezepte). Fehlt sie an einem der
+  //    Vorrat), .row-carrier ungruppiert (Rezepte). Fehlt sie an einem der
   //    beiden, läuft der betroffene Tab bildschirmbreit - und ein zweiter
   //    Block darf sie auch nicht auf einen abweichenden Wert ziehen.
-  for (const cls of ['.list-group', '.list-rows']) {
+  for (const cls of ['.list-group', '.row-carrier']) {
     const rules = rulesFor(cls);
     // Unbedingt heißt dreierlei: nicht hinter einem Breakpoint, nicht an einen
     // Zustand gebunden, und nicht an einen Vorfahren geknüpft.
-    // `.list-rows:hover` kappt nur unter dem Mauszeiger;
-    // `.shopping-page .list-rows` kappt die Rezeptliste gar nicht, obwohl
+    // `.row-carrier:hover` kappt nur unter dem Mauszeiger;
+    // `.shopping-page .row-carrier` kappt die Rezeptliste gar nicht, obwohl
     // der Selektor die Klasse nennt und dieser Scan ihn findet.
     // Anders als in targets() bleiben :not() und :has() hier STEHEN. Dort
     // sagen sie nur, dass die genannte Klasse nicht das Subjekt ist; hier
     // sagen sie, dass die Kappung an eine Bedingung geknüpft ist -
-    // `.list-rows:not(.uncapped)` lässt jede Zeile mit dieser Klasse
+    // `.row-carrier:not(.uncapped)` lässt jede Zeile mit dieser Klasse
     // ungekappt. `:is()`/`:where()` gehören zum Subjekt: Inhalt behalten.
     const plain = (sel) => {
       const bare = sel.replace(/:(?:is|where)\(([^)]*)\)/g, '$1');
@@ -2372,8 +2370,8 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
   //    Stünden Kappung und `overflow` in zwei getrennten Blöcken, sähe eine
   //    Prüfung pro Block in keinem von beiden ein gekapptes, clippendes
   //    Element - und genau das ist es.
-  //    Gruppiert wird nach dem ELEMENT, nicht nach dem Selektortext: `.list-rows`
-  //    und `ul.list-rows` treffen dasselbe `ul`, stünden als zwei Einträge
+  //    Gruppiert wird nach dem ELEMENT, nicht nach dem Selektortext: `.row-carrier`
+  //    und `ul.row-carrier` treffen dasselbe `ul`, stünden als zwei Einträge
   //    aber je unvollständig da. Maßgeblich sind die Klassen und IDs im
   //    Subjekt; eine Regel zählt zu jedem Element, dessen Merkmale sie
   //    vollständig enthält.
@@ -2385,8 +2383,8 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
     return new Set(subject.match(/[.#][\w-]+/g) ?? []);
   };
   //    Der Vorfahren-Kontext bleibt dabei erhalten. Ohne ihn landeten
-  //    `.context-a .list-rows { overflow: hidden }` und
-  //    `.context-b .list-rows { align-self: start }` im selben Topf,
+  //    `.context-a .row-carrier { overflow: hidden }` und
+  //    `.context-b .row-carrier { align-self: start }` im selben Topf,
   //    obwohl kein Element je beide Regeln sieht - der Guard hielte das
   //    Clipping für ausgeglichen, das es in Kontext A nicht ist.
   const contextOf = (selector) => {
@@ -2394,7 +2392,7 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
     return parts.slice(0, -1).join(' ');
   };
   // Der Zustand des Subjekts gehört ebenfalls zum Schlüssel: sonst gliche
-  // `.list-rows:hover { align-self: start }` eine Lücke aus, die im
+  // `.row-carrier:hover { align-self: start }` eine Lücke aus, die im
   // Ruhezustand - also fast immer - besteht.
   const stateOf = (selector) => {
     const subject = selector.replace(/:(?:is|where)\(([^)]*)\)/g, '$1')
@@ -2433,29 +2431,13 @@ test('die Küchen-Listen teilen eine Zeilen-Grammatik', () => {
 
   // Und kein später geladenes Modul-Stylesheet biegt den Wert wieder um -
   // auch nicht über die Kurzschreibweise place-self.
-  for (const { file, body } of rulesFor('.list-rows')) {
+  for (const { file, body } of rulesFor('.row-carrier')) {
     const align = declaredValue(body, ALIGN_SELF);
     if (align === null) continue;
     assert.equal(align, 'start',
-      `${file}: .list-rows bekommt hier ein anderes align-self - genau der Rückfall, den die Regel darüber verhindert`);
+      `${file}: .row-carrier bekommt hier ein anderes align-self - genau der Rückfall, den die Regel darüber verhindert`);
   }
 
-  // 4. Die BEIDEN Träger tragen DASSELBE Lesemaß.
-  //
-  //    `.list-rows` trug es, `.row-carrier` nicht - mit der ausgeschriebenen
-  //    Begründung, die Listen ausserhalb der Küche seien nun einmal breiter.
-  //    Das war eine Beschreibung des Bestands: gemessen bei 1440px stand die
-  //    Aufgabenliste auf 720px und die Kontaktliste auf 1156px, also sprang die
-  //    Inhaltsspalte beim Modulwechsel um 436px (Critique 2026-08-13).
-  //    Welche der beiden Klassen eine Zeilenfolge trägt, ist eine Frage ihrer
-  //    Verschachtelung; ihre Breite ist es nicht.
-  for (const carrier of ['.list-rows', '.row-carrier']) {
-    const body = scopedRules(shared)
-      .filter(({ selectors }) => selectors.some((s) => s.trim() === carrier))
-      .map(({ body: part }) => part).join(';');
-    assert.ok(istLesemass(declaredValue(body, MAX_WIDTH)),
-      `${carrier} muss auf dasselbe Lesemaß kappen wie der andere Träger - zwei Zahlen sind ein sichtbarer Sprung beim Modulwechsel, keine zwei Grammatiken`);
-  }
 });
 
 /**
@@ -9259,7 +9241,7 @@ test('PAGE-016: a page whose header runs full width puts nothing on the measure'
   // mit `max-width: ... --page-measure` nennt ihre Klassen selbst. Der Guard
   // liest sie, damit ein neuer Konsument automatisch mitzaehlt.
   const consumers = page016Consumers();
-  for (const known of ['page-measure', 'list-rows', 'metric-grid', 'row-carrier']) {
+  for (const known of ['page-measure', 'metric-grid', 'row-carrier']) {
     assert.ok(consumers.has(known), `PAGE-016: ${known} is not read as a consumer - the stylesheet scan is blind`);
   }
   assert.ok(consumers.size >= 10, `PAGE-016: only ${consumers.size} consumers found - the stylesheet scan is blind`);
@@ -9286,7 +9268,7 @@ test('PAGE-016: die Ausnahme des Kuechenkopfs stellt am Vorrat nur Gruppe und Ze
   // Sie haengen an der Seite, am Konsumenten und am Kuechenkopf, nicht am Muster.
   assert.deepEqual(caps(page016Findings('notes.js', pantry, consumers).hits), ['list-group', 'row-carrier']);
   assert.deepEqual(caps(page016Findings('recipes.js', pantry, consumers).hits), ['list-group'], 'Rezepte tragen keine Gruppe');
-  assert.deepEqual(caps(page016Findings('pantry.js', `${pantry}\nconst x = '<div class="list-rows"></div>';`, consumers).hits), ['list-rows']);
+  assert.deepEqual(caps(page016Findings('pantry.js', `${pantry}\nconst x = '<div class="metric-grid"></div>';`, consumers).hits), ['metric-grid']);
   assert.deepEqual(caps(page016Findings('pantry.js', pantry.replaceAll('page-toolbar--in-group', 'page-toolbar--x'), consumers).hits), ['list-group', 'row-carrier']);
 });
 
@@ -9304,8 +9286,8 @@ test('PAGE-016: die Ausnahme des Kuechenkopfs gilt nur fuer ihre Seiten und ihre
   assert.ok(carrier(page016Findings('notes.js', recipes, consumers).hits),
     '.row-carrier an notes.js bleibt rot, auch mit Kuechenkopf');
   // Ein anderer Konsument auf der Rezeptseite: die Ausnahme stellt nur .row-carrier frei.
-  const mehr = page016Findings('recipes.js', `${recipes}\nconst x = '<div class="list-rows"></div>';`, consumers);
-  assert.ok(mehr.hits.some((h) => h.includes('caps .list-rows ')), 'ein anderer Konsument bleibt rot');
+  const mehr = page016Findings('recipes.js', `${recipes}\nconst x = '<div class="metric-grid"></div>';`, consumers);
+  assert.ok(mehr.hits.some((h) => h.includes('caps .metric-grid ')), 'ein anderer Konsument bleibt rot');
   // Ohne den Kuechenkopf gilt die Ausnahme nicht.
   const ohneKopf = page016Findings('recipes.js', recipes.replaceAll('page-toolbar--in-group', 'page-toolbar--x'), consumers);
   assert.ok(carrier(ohneKopf.hits), 'ohne page-toolbar--in-group keine Ausnahme');

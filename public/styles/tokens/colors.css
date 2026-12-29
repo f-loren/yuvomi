@@ -327,8 +327,7 @@
    * untereinander lesen als Streifen. Apples Grouped-Listen loesen beides mit
    * demselben Griff.
    * Die Traegergrammatik steht geteilt als `.row-carrier` (list-row.css), samt
-   * der Ausnahme fuer Leerzustaende; `.list-rows` ist dieselbe Grammatik plus
-   * dem Lesemass der Kuechenlisten.
+   * der Ausnahme fuer Leerzustaende.
    * ZWEI GUARDS AUF ZWEI EBENEN, weil die Regel auf beiden etwas anderes
    * zeigt: `row lists sit in exactly one carrier` (test-frontend-audit.js)
    * prueft die Zeile, die ihren Abstand selbst mitbringt - im Stylesheet
