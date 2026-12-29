@@ -102,10 +102,10 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
   let quante = 1;
   let giro = 0;
+  let registrato = false; // the list shows what this phone has just changed
   let fisseAperte: boolean | null = null;
   let mostrati: string | null = null;
   let altreAggiunte = false;
-  let registrato = false; // the list shows what this phone has just changed
   const mostraAltre = () => {
     if (altreAggiunte) return;
     altreAggiunte = true;
