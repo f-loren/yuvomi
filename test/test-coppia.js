@@ -464,7 +464,26 @@ test('settings tree: without the new interface mark, URLs stay unchanged', () =>
   }
 });
 
+test('first rows and empty states come in with the page, without a fade of their own', async () => {
+  const { stagger } = await import('../public/utils/stagger.ts');
+  const finestra = globalThis.window;
+  let mosse = 0;
+  const riga = /** @type {any} */ ({ animate: () => { mosse += 1; } });
+  Object.defineProperty(globalThis, 'window', { value: { matchMedia: () => ({ matches: false }) }, configurable: true, writable: true });
+  try {
+    accendi(true);
+    stagger([riga], { host: /** @type {any} */ ({}) });
+    assert.equal(mosse, 0);
+    accendi(false);
+    stagger([riga], { host: /** @type {any} */ ({}) });
+    assert.equal(mosse, 1, 'without the mark, as before');
+  } finally {
+    Object.defineProperty(globalThis, 'window', { value: finestra, configurable: true, writable: true });
+  }
+});
+
 test('calendar: the last view comes back only for the same account, day and view, and answers no tap', async () => {
+  const { noteRestoringScroll } = await import('../public/utils/scroll-restore.ts');
   const { ultimaVista } = await import('../public/coppia/calendario.ts');
   /** @param {string[]} testi @returns {any} */
   const corpo = (testi, busy = false) => {
@@ -489,6 +508,9 @@ test('calendar: the last view comes back only for the same account, day and view
     globalThis.location.search = '?open=3';
     assert.equal(visita(corpo([]), 'a|oggi').torna, false, 'an address with its own place');
     globalThis.location.search = '';
+    noteRestoringScroll(true);
+    assert.equal(visita(corpo([]), 'a|oggi').torna, false, 'Back, with a place to return to');
+    noteRestoringScroll(false);
     visita(corpo(['settimana']), '').via();
     assert.equal(visita(corpo([]), '').torna, false, 'a view that is not kept');
     visita(corpo(['mese']), 'a|oggi').via();

@@ -198,8 +198,8 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
   // renderView() beim ersten Render ersetzt; aria-busy quittiert den Ladezustand.
   const bodyEl = container.querySelector<HTMLElement>('#cal-body')!;
   bodyEl.setAttribute('aria-busy', 'true');
-  // coppia: only the views that open at their top; day and week open at the hour.
-  const left = () => (['month', 'agenda'].includes(state.view) && !calState.searchActive
+  // coppia: only what opens at its top; day and week open at the hour, the month whole.
+  const left = () => (['month', 'agenda'].includes(state.view) && !calState.searchActive && !calState._monthCollapsed
     ? [user?.id, state.today, state.view, state.cursor, document.documentElement.lang].join('|') : '');
   if (!ultimaVista(bodyEl, left, signal)) // coppia: the view as it was left, until the data are here
     bodyEl.insertAdjacentHTML('beforeend', renderSkeletonList({ rows: 6, lines: 2 }));

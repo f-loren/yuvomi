@@ -29,6 +29,7 @@
  * `mountEmptyState({ variant: 'error' })` - siehe dort.
  */
 
+import { vistaNuova } from '../coppia/vista.ts'; // coppia
 import { esc } from '/utils/html.ts';
 // Nur fuer `mountLoadError` (Critique R19): der Satz zur Ursache und das Wort
 // fuer die Details. Der Rest des Renderers bleibt i18n-frei, siehe oben.
@@ -159,7 +160,8 @@ export function emptyStateEl({
   // `empty-state-in` lief sonst zusaetzlich darin (Aufgaben-Detailspalte: zwei
   // Blenden und 6px Versatz uebereinander). Inline und nur am Namen: der
   // Knoten steht danach einfach, ein spaeter entstehender blendet wie gehabt.
-  if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('page-swapping')) {
+  // coppia: `vistaNuova()`, a page comes in with a cut and its empty state with it.
+  if (vistaNuova() || (typeof document !== 'undefined' && document.documentElement?.classList?.contains('page-swapping'))) {
     box.style.animationName = 'none';
   }
 
