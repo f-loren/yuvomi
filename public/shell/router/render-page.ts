@@ -13,6 +13,8 @@ import { clearBulkPill } from '/utils/bulk-pill.ts';
 import { dismissFilterPopovers } from '/utils/filter-sheet.ts';
 import { moduleSectionOf } from './branding.ts';
 import { endModuleFeedback } from '/utils/toast-show.ts';
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
+import { afterNextPaint } from '/utils/row-fill.ts'; // coppia
 import { accountDocument } from './account-document.ts';
 import { PAGE_LEFT, navigationIdle, settleClosingOverlays } from './scroll-ports.ts';
 import { bindModalsToPage } from '/components/modal/lifecycle.ts';
@@ -71,7 +73,9 @@ export async function renderPage(route: ShellRoute, previousPath: string | null 
     // wird nur bis zum Abbruch - ein langsames Modul haelt den neueren Tipp
     // nicht auf (Review #2049). Ebenso, wenn das Dokument inzwischen fuer ein
     // anderes Konto aufgegeben ist (account-document.ts).
-    const loaded = await unlessAborted(loading, signal);
+    // coppia: the bar answers the tap in the next frame, before the work of the new page.
+    const answered = vistaNuova() && previousPath && onSwap ? (onSwap(), afterNextPaint()) : null;
+    const loaded = await unlessAborted(answered ? Promise.all([loading, answered]) : loading, signal);
     if (!loaded || signal?.aborted || accountDocument.isLeft()) {
       style.abandon();
       return false;
@@ -139,7 +143,9 @@ export async function renderPage(route: ShellRoute, previousPath: string | null 
     // Transition, wo der Browser sie kann - alter Inhalt blendet in den neuen,
     // Navigation, Kopf und Kuechen-Leiste stehen (utils/view-transition.ts).
     // Beim Kaltstart gibt es nichts zu ueberblenden.
-    const shouldAnimate = Boolean(previousPath);
+    // coppia: no View Transition. The change is a cut anyway, and Chrome on Android painted the
+    // pictures of the bar, its indicator and the page button white in the first frame.
+    const shouldAnimate = Boolean(previousPath) && !vistaNuova();
 
     // Marke "Wechsel laeuft" auf <html>; sie faellt mit dem Ende der Transition.
     if (shouldAnimate) document.documentElement.classList.add('navigating');
@@ -272,7 +278,8 @@ export async function renderPage(route: ShellRoute, previousPath: string | null 
       // Schon jetzt umziehen, nicht erst nach den Daten: die meisten Seiten legen
       // ihren FAB im synchronen Teil an, und er soll gar nicht erst im Scrollport
       // erscheinen. Der zweite Aufruf unten holt die Nachzügler.
-      adoptPageFab();
+      const fabNow = adoptPageFab();
+      if (vistaNuova() && fabNow) window.lucide?.createIcons({ el: fabNow }); // coppia: the button is seen before the data
       wirePageToolbars();
 
       // DAS NEUE BILD WARTET AUF DEN INHALT (Critique R21, D1): swapPage haelt

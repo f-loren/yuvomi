@@ -133,6 +133,14 @@ test('new interface: five sections, nothing lost, what is off leaves no hole', (
   assert.equal(sezioni.rotteNuove().find((r) => r.path === '/finanze')?.module, 'budget', 'the rights of the budget apply');
 });
 
+test('new interface: a change of page takes no pictures of the bar, and the bar answers before the page', () => {
+  // The white boxes of Chrome on Android were the View Transition; a phone shows them, this can only keep it out.
+  const sorgente = readFileSync(new URL('../public/shell/router/render-page.ts', import.meta.url), 'utf8');
+  assert.match(sorgente, /const shouldAnimate = Boolean\(previousPath\) && !vistaNuova\(\);/);
+  const risposta = sorgente.indexOf('(onSwap(), afterNextPaint())');
+  assert.ok(risposta > 0 && risposta < sorgente.indexOf('const swap = () =>'), 'the bar first');
+});
+
 test('new interface: every module of the author has its section', () => {
   const dove = Object.fromEntries(navCatalog().map((x) => [x.module, sezioni.sezioneDi(x.module)]));
   assert.deepEqual(dove, {
@@ -453,6 +461,65 @@ test('settings tree: without the new interface mark, URLs stay unchanged', () =>
   accendi(false);
   for (const url of ['/profilo', '/settings?view=domains', '/settings/modules/calendar', '/settings?sync_ok=1']) {
     assert.equal(impostazioni.indirizzoImpostazioni(url, { role: 'admin' }), url);
+  }
+});
+
+test('first rows and empty states come in with the page, without a fade of their own', async () => {
+  const { stagger } = await import('../public/utils/stagger.ts');
+  const finestra = globalThis.window;
+  let mosse = 0;
+  const riga = /** @type {any} */ ({ animate: () => { mosse += 1; } });
+  Object.defineProperty(globalThis, 'window', { value: { matchMedia: () => ({ matches: false }) }, configurable: true, writable: true });
+  try {
+    accendi(true);
+    stagger([riga], { host: /** @type {any} */ ({}) });
+    assert.equal(mosse, 0);
+    accendi(false);
+    stagger([riga], { host: /** @type {any} */ ({}) });
+    assert.equal(mosse, 1, 'without the mark, as before');
+  } finally {
+    Object.defineProperty(globalThis, 'window', { value: finestra, configurable: true, writable: true });
+  }
+});
+
+test('calendar: the last view comes back only for the same account, day and view, and answers no tap', async () => {
+  const { noteRestoringScroll } = await import('../public/utils/scroll-restore.ts');
+  const { ultimaVista } = await import('../public/coppia/calendario.ts');
+  /** @param {string[]} testi @returns {any} */
+  const corpo = (testi, busy = false) => {
+    /** @type {any} */
+    const c = { children: testi.map((x) => ({ x })), hasAttribute: () => busy, closest: () => c.pagina, pagina: { className: testi.join() }, append: (/** @type {any[]} */ ...n) => c.children.push(...n), cloneNode: () => corpo(c.children.map((/** @type {any} */ n) => n.x)) };
+    Object.defineProperty(c, 'childNodes', { get: () => c.children });
+    return c;
+  };
+  /** @param {any} c @param {string} chiave */
+  const visita = (c, chiave) => { const via = new AbortController(); return { torna: ultimaVista(c, () => chiave, via.signal), via: () => via.abort() }; };
+  const luogo = globalThis.location;
+  Object.defineProperty(globalThis, 'location', { value: { search: '' }, configurable: true, writable: true });
+  try {
+    accendi(true);
+    const prima = visita(corpo(['mese']), 'a|oggi');
+    assert.equal(prima.torna, false);
+    prima.via();
+    assert.equal(visita(corpo([]), 'b|oggi').torna, false, 'another account');
+    const nuova = corpo([]);
+    const seconda = visita(nuova, 'a|oggi');
+    assert.deepEqual([seconda.torna, nuova.children, nuova.pagina.className], [true, [{ x: 'mese', inert: true }], 'mese']);
+    globalThis.location.search = '?open=3';
+    assert.equal(visita(corpo([]), 'a|oggi').torna, false, 'an address with its own place');
+    globalThis.location.search = '';
+    noteRestoringScroll(true);
+    assert.equal(visita(corpo([]), 'a|oggi').torna, false, 'Back, with a place to return to');
+    noteRestoringScroll(false);
+    visita(corpo(['settimana']), '').via();
+    assert.equal(visita(corpo([]), '').torna, false, 'a view that is not kept');
+    visita(corpo(['mese']), 'a|oggi').via();
+    visita(corpo(['a metà'], true), 'a|oggi').via();
+    assert.equal(visita(corpo([]), 'a|oggi').torna, false, 'left before the data: nothing to keep');
+    accendi(false);
+    assert.equal(visita(corpo([]), 'a|oggi').torna, false);
+  } finally {
+    Object.defineProperty(globalThis, 'location', { value: luogo, configurable: true, writable: true });
   }
 });
 

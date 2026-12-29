@@ -8,13 +8,15 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [x] 2.104.0 unita (9 conflitti) e interfaccia adattata: sezioni nuove nelle Impostazioni (feed del piano pasti, ordine dei nomi dei contatti, testo più grande, riepilogo del giorno), testo più grande anche nelle pagine del fork, entrata di budget collegata a un rimborso, numeri e indirizzi multipli nell'importazione
   - [x] aggiornamento 300 → 334 su un database cifrato finto: dati invariati, la versione vecchia rifiuta di aprirlo
   - [x] revisione in contesto pulito (Opus): solo punti minori, corretti
-  - [ ] unione in `vista-semplice`, installazione, prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
+  - [x] unione in `vista-semplice` (PR 21) e installazione
+  - [ ] prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
+  - [ ] ramo `claude/project-thread-v62fje` (riquadri bianchi, risposta della barra, Calendario): unione con il sì del proprietario, poi prova sul telefono Android
   - [ ] PR 18 («Luce», Finanze), aperta: chi entra per seconda riunisce
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
-- Prossimo passo: unione con il sì del proprietario.
+- Prossimo passo: unione del ramo `claude/project-thread-v62fje`, poi PR 18 e 20.
 
 ## Come è fatto e limiti noti
 
@@ -37,6 +39,9 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Il router dell'autore chiedeva al server il foglio della pagina a ogni cambio di sezione e fino alla risposta teneva ferma la pagina di prima. `public/coppia/fogli.ts` tiene nel documento, spenti con `sheet.disabled`, i fogli già caricati. Chi cerca un foglio nel documento deve saltare quelli spenti: due agganci, in `component-style.ts` e `pages/tasks/index.ts`; riallineando, cercare usi nuovi di `styleSheets` e `link.sheet`.
 - Finanze riparte da ciò che ha mostrato l'ultima visita, solo in memoria e per lo stesso utente; saldo, spese fisse ed elenco restano `inert` finché il server non risponde, così nessun pagamento parte da un saldo vecchio.
 - Limite: la prima apertura di ogni pagina dopo l'avvio aspetta ancora la rete.
+- 29/12: nella nuova interfaccia il cambio di sezione non passa più da una View Transition (`render-page.ts`, `!vistaNuova()`). In un video di Chrome su Android le immagini di barra, indicatore e pulsante apparivano bianche nel primo fotogramma; nel browser simulato non si riproduce, quindi la conferma è solo sul telefono. Restano con la transizione i passaggi fra i livelli delle Impostazioni (`content-swap.ts`): se lì torna il bianco, la causa è la stessa.
+- La barra segna la sezione al fotogramma dopo il tocco, senza aspettare la pagina. Senza transizione le prime righe e gli stati vuoti non hanno più un'entrata propria (`stagger.ts`, `empty-state.ts`), altrimenti l'elenco sparirebbe e tornerebbe in dissolvenza.
+- Il Calendario, in Mese e Agenda, riparte dalla vista lasciata (`public/coppia/calendario.ts`), solo in memoria e `inert` fino ai dati; non dopo Indietro, con un indirizzo che apre una voce, o con il mese chiuso su una settimana. Giorno e Settimana si aprono sull'ora e ne restano fuori. I segnaposto aspettano 200 ms.
 
 ### Finanze
 - `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze.
