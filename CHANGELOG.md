@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Accented letters in subscribed calendars are no longer garbled.** A feed arrives in pieces, and a
+  letter cut between two of them turned into two replacement characters. The same applies to a
+  one-time import from a calendar address.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

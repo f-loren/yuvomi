@@ -143,12 +143,15 @@ async function fetchAndParse(urlRaw, etag, lastModified) {
   const cl = parseInt(res.headers.get('content-length') || '0', 10);
   if (cl > MAX_RESPONSE_BYTES) throw tooLarge();
 
-  let body = '', received = 0;
+  // Decoded once at the end: a chunk can end in the middle of a letter.
+  const chunks = [];
+  let received = 0;
   for await (const chunk of res.body) {
     received += chunk.length;
     if (received > MAX_RESPONSE_BYTES) throw tooLarge();
-    body += chunk.toString();
+    chunks.push(chunk);
   }
+  const body = Buffer.concat(chunks).toString('utf8');
 
   return {
     events:          withinIcsLimits(() => parseICS(body, { maxEntries: MAX_ICS_ENTRIES })),

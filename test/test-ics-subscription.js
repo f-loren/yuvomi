@@ -208,6 +208,26 @@ await (async () => {
     }
   });
 
+  await atest('fetchAndParse: a letter split between two chunks arrives whole', async () => {
+    process.env[ENV_FLAG] = '1';
+    const bytes = Buffer.from(SAMPLE_ICS, 'utf8');
+    const cut = bytes.indexOf('ä') + 1; // between the two bytes of the letter
+    const server = http.createServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8' });
+      res.write(bytes.subarray(0, cut));
+      setTimeout(() => res.end(bytes.subarray(cut)), 50);
+    });
+    await new Promise((r) => { server.listen(0, '127.0.0.1', () => r(undefined)); });
+    try {
+      const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
+      const summary = (await fetchAndParse(`http://127.0.0.1:${port}/cal.ics`, null, null)).events?.[0]?.summary;
+      assert(summary === 'Zahnarzt für M(ä)ria', `summary: ${summary}`);
+    } finally {
+      await new Promise((r) => { server.close(r); });
+      delete process.env[ENV_FLAG];
+    }
+  });
+
   await atest('fetchAndParse: 304 wird als notModified erkannt (If-None-Match gesendet)', async () => {
     process.env[ENV_FLAG] = '1';
     let seenIfNoneMatch = null;
