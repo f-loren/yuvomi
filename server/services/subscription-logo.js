@@ -3,7 +3,6 @@ import https from 'node:https';
 import { decodeHtmlEntities } from '../utils/html-entities.js';
 import { isBlockedAddress } from '../utils/ssrf.js';
 
-const MAX_HTML_BYTES = 5 * 1024 * 1024;
 const MAX_HTML_SCAN_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 500 * 1024;
 const MAX_LOGO_OPTIONS = 16;
@@ -149,25 +148,6 @@ async function readLimited(response, limit) {
     chunks.push(value);
   }
   return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)));
-}
-
-async function readHtmlHead(response) {
-  const reader = response.body.getReader();
-  const chunks = [];
-  let size = 0;
-  while (size < MAX_HTML_BYTES) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    chunks.push(value);
-    const html = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))).toString('utf8');
-    if (/<\/head\s*>/i.test(html)) {
-      await reader.cancel();
-      return html;
-    }
-  }
-  await reader.cancel();
-  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))).toString('utf8');
 }
 
 async function readHtmlPreview(response) {
@@ -477,31 +457,4 @@ async function findLogoOptions(input, { diagnostics = null } = {}) {
   return options.slice(0, MAX_LOGO_OPTIONS);
 }
 
-async function findLogo(websiteUrl) {
-  const normalized = normalizedWebsiteUrl(websiteUrl);
-  const pageResult = await fetchPublic(normalized, {
-    signal: AbortSignal.timeout(8000),
-  });
-  const pageResponse = pageResult.response;
-  if (!pageResponse.ok) throw logoRefusal(`Website returned HTTP ${pageResponse.status}.`);
-  const html = await readHtmlHead(pageResponse);
-  for (const candidate of iconUrls(html, pageResult.finalUrl)) {
-    try {
-      const imageResult = await fetchPublic(candidate, {
-        signal: AbortSignal.timeout(8000),
-      });
-      const imageResponse = imageResult.response;
-      if (!imageResponse.ok) throw logoRefusal(`Logo returned HTTP ${imageResponse.status}.`);
-      let contentType = (imageResponse.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-      if (contentType === 'application/octet-stream' && /\.ico(?:$|\?)/i.test(imageResult.finalUrl.pathname)) {
-        contentType = 'image/x-icon';
-      }
-      if (!ALLOWED_IMAGE_TYPES.has(contentType)) throw logoRefusal('Website icon is not a supported image type.');
-      const image = await readLimited(imageResponse, MAX_IMAGE_BYTES);
-      return `data:${contentType};base64,${image.toString('base64')}`;
-    } catch {}
-  }
-  throw logoRefusal('No supported logo could be found.');
-}
-
-export { findLogo, findLogoOptions, iconUrls, privateAddress, serviceDomainCandidates, websiteImageUrls };
+export { findLogoOptions, iconUrls, privateAddress, serviceDomainCandidates, websiteImageUrls };

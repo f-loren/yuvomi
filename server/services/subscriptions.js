@@ -15,19 +15,6 @@ function addBillingCycle(value, cycle, interval = 1) {
   return addCycle(value, cycle, count);
 }
 
-function nextRenewalOnOrAfter(startDate, cycle, interval, minimumDate) {
-  let result = startDate;
-  const minimum = parseDateKey(minimumDate).getTime();
-  let guard = 0;
-  while (parseDateKey(result).getTime() < minimum && guard < 10000) {
-    result = addBillingCycle(result, cycle, interval);
-    guard += 1;
-  }
-  if (guard >= 10000) throw new Error('Could not calculate the next renewal date.');
-  return result;
-}
-
-
 // Verbleibende Zahlungen bei 'after_count' (inkl. der aktuell anstehenden),
 // sonst null.
 function occurrencesRemaining(subscription) {
@@ -87,7 +74,6 @@ export {
   addBillingCycle,
   convertAmount,
   monthlyEquivalent,
-  nextRenewalOnOrAfter,
   occurrencesRemaining,
   parseDateKey,
   reminderDate,

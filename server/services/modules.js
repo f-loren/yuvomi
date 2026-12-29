@@ -840,10 +840,6 @@ async function resolveAssetPath(db, id, relPath) {
   return assetPath;
 }
 
-function getExtensionPermissionCatalog() {
-  return _extensionCatalog;
-}
-
 export {
   MODULES_DIR,
   listModules,
@@ -851,7 +847,6 @@ export {
   setModuleDisabledFlag,
   isModuleDisabled,
   resolveAssetPath,
-  getExtensionPermissionCatalog,
 };
 
 export { extensionPermissionKey } from './module-capabilities.js';

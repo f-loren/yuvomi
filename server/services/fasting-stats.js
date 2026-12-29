@@ -13,11 +13,6 @@ function duration(row) {
     : null;
 }
 
-export function dateKeyInZone(value, timeZone) {
-  requireTimeZone(timeZone);
-  return fastingDateKeyFactory(timeZone)(value);
-}
-
 function requireTimeZone(timeZone) {
   if (typeof timeZone !== 'string' || !timeZone.trim()) {
     throw new TypeError('A display timeZone is required for fasting calendar calculations.');

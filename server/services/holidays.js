@@ -763,13 +763,9 @@ async function syncYearAndType(database, country, subdivision, year, type, langC
       fetchFailed = true;
       // No status and no broken body: the time limit or the network, not an answer.
       unreachable = !(err instanceof SyntaxError) && /** @type {{ status?: number }} */ (err).status === undefined;
-      holidays = localHolidayFallback(country, type, year, langCode, subdivision);
     }
   }
 
-  if (!Array.isArray(holidays) || holidays.length === 0) {
-    holidays = localHolidayFallback(country, type, year, langCode, subdivision);
-  }
   if (!Array.isArray(holidays) || holidays.length === 0) {
     return { ...finishEmpty(database, fetchFailed, country, subdivision, type, year), unreachable };
   }

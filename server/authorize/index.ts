@@ -16,7 +16,6 @@ export {
   INVITE_RESTRICTED_MODULES,
   invitePresetPermissions,
   isValidFamilyRole,
-  isValidInvitePreset,
   normalizePermissionInput,
   PERMISSION_CAPABILITIES,
   PERMISSION_MODULES,

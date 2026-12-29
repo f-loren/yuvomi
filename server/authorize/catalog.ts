@@ -367,20 +367,12 @@ export function setExtensionPermissionCatalog(
     : [];
 }
 
-function extensionPermissionModules(): PermissionModule[] {
-  return _extensionPermissionModules;
-}
-
-function extensionPermissionWidgets(): PermissionWidget[] {
-  return _extensionPermissionWidgets;
-}
-
 function allPermissionModules(): PermissionModule[] {
-  return [...PERMISSION_MODULES, ...extensionPermissionModules()];
+  return [...PERMISSION_MODULES, ..._extensionPermissionModules];
 }
 
 function allPermissionWidgets(): PermissionWidget[] {
-  return [...PERMISSION_WIDGETS, ...extensionPermissionWidgets()];
+  return [...PERMISSION_WIDGETS, ..._extensionPermissionWidgets];
 }
 
 function moduleKeySet() {
@@ -730,10 +722,6 @@ export function applyChildStartPermissions(database: Database, user: PermissionU
     written += preference.run(`${key}:user:${Number(user.id)}`, value).changes as number;
   }
   return written;
-}
-
-export function isValidInvitePreset(preset: string): boolean {
-  return INVITE_PRESETS.includes(preset);
 }
 
 export function isValidFamilyRole(role: string): boolean {

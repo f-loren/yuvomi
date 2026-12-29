@@ -91,24 +91,6 @@ export class ZipError extends Error {
   }
 }
 
-// zlib.crc32 exists since Node 22.2 / 20.15. The table is the fallback for the
-// oldest runtime package.json still allows, not the expected path.
-let crcTable = null;
-function crc32(buf) {
-  if (typeof zlib.crc32 === 'function') return zlib.crc32(buf) >>> 0;
-  if (!crcTable) {
-    crcTable = new Uint32Array(256);
-    for (let n = 0; n < 256; n += 1) {
-      let c = n;
-      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[n] = c >>> 0;
-    }
-  }
-  let crc = 0xffffffff;
-  for (let i = 0; i < buf.length; i += 1) crc = crcTable[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
 function looksLikeZip64(buf, pos) {
   return buf.readUInt16LE(pos + 4) === 0xffff || buf.readUInt16LE(pos + 6) === 0xffff
     || buf.readUInt16LE(pos + 8) === 0xffff || buf.readUInt16LE(pos + 10) === 0xffff
@@ -425,7 +407,7 @@ export function readZipArchive(buffer, limits = {}) {
     if (data.length !== e.usize) {
       throw new ZipError('corrupt', `Entry size does not match the archive directory: ${e.name}`);
     }
-    if (crc32(data) !== e.crc) {
+    if ((zlib.crc32(data) >>> 0) !== e.crc) {
       throw new ZipError('crc', `Checksum mismatch for ${e.name}. The archive is damaged.`);
     }
     files.push({ name: e.name, data });

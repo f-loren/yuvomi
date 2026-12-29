@@ -13,5 +13,3 @@ export function fastingToCsv(rows) {
     return [row.start_at, row.end_at, row.start_tzid, duration, row.goal_minutes, goalReached, row.rating, row.note, row.visibility];
   }));
 }
-
-export const FASTING_EXPORT_HEADERS = Object.freeze(HEADER);

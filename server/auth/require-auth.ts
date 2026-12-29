@@ -276,10 +276,6 @@ export function createRequireAuth({ sessionStore }: { sessionStore: BetterSQLite
   }
 
   /**
-   * Prüft ob der authentifizierte User Admin-Rolle hat.
-   */
-
-  /**
    * Datiert das Session-Cookie nach - gedrosselt, wie beim Wandtablett (#1356).
    *
    * DIE SITZUNG GLEITET: sie endet nach `SESSION_MAX_AGE_MS` ohne Benutzung,

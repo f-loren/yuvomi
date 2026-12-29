@@ -16,7 +16,6 @@ try {
   assert.equal(service.addBillingCycle('2026-01-31', 'monthly', 1), '2026-02-28');
   assert.equal(service.addBillingCycle('2024-02-29', 'yearly', 1), '2025-02-28');
   assert.equal(service.addBillingCycle('2026-06-12', 'weekly', 2), '2026-06-26');
-  assert.equal(service.nextRenewalOnOrAfter('2026-01-31', 'monthly', 1, '2026-03-01'), '2026-03-28');
   assert.equal(service.reminderDate('2026-06-12', 3), '2026-06-09T09:00');
 
   assert.equal(service.monthlyEquivalent(120, 'yearly', 1), 10);

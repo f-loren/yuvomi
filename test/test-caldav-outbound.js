@@ -1382,7 +1382,7 @@ test('wird der Termin während des Umzugs gelöscht, wird auch die Kopie im Ziel
   assert.ok(target, 'für die Kopie im Ziel steht ein Tombstone');
   assert.equal(target.event_external_id, 'mv11@t');
   assert.equal(target.object_url, `${CAL2_URL}mv11@t.ics`);
-  assert.ok(outbound.hasPendingDeletion(db, 'caldav', 'mv11@t', { accountId }), 'der Inbound importiert die UID nicht neu');
+  assert.ok(outbound.pendingDeletionUids(db, 'caldav', { accountId }).has('mv11@t'), 'der Inbound importiert die UID nicht neu');
 
   const cleanup = fakeClient();
   await processPendingDeletions(cleanup, 'caldav', new Map(), new Set([CAL_URL, CAL2_URL]));

@@ -297,15 +297,6 @@ function escapeICS(str) {
   return String(str).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
 
-function unescapeICS(str) {
-  if (!str) return str;
-  return str
-    .replace(/\\[Nn]/g, '\n')
-    .replace(/\\,/g,  ',')
-    .replace(/\\;/g,  ';')
-    .replace(/\\\\/g, '\\');
-}
-
 // --------------------------------------------------------
 // Sync
 // --------------------------------------------------------

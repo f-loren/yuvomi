@@ -142,18 +142,6 @@ export function pendingDeletionCount(conn, source, { accountId = null } = {}) {
 }
 
 /**
- * Ist für diese externe Event-ID eine Löschung offen? Schützt den Inbound.
- * @param {Connection} conn
- */
-export function hasPendingDeletion(conn, source, eventExternalId, { accountId = null } = {}) {
-  const filter = accountFilter(source, accountId, 'hasPendingDeletion');
-  if (!filter) return false;
-  return !!conn.prepare(
-    `SELECT 1 FROM calendar_pending_deletions WHERE source = ? AND event_external_id = ?${filter.sql}`
-  ).get(source, eventExternalId, ...filter.args);
-}
-
-/**
  * Alle offenen Tombstone-UIDs eines Providers als Set - einmal je Sync-Lauf statt
  * einer Abfrage pro eingehendem Termin, was bei großen Kalendern messbar ist.
  * Für 'caldav' je Konto: die Löschung in einem Konto sagt nichts über den

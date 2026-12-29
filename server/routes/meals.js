@@ -887,9 +887,6 @@ router.delete('/:id', validateRequest(), (req, res) => {
   }
 
   deleteMealOccurrence(meal, req.authUserId || req.session.userId);
-  const result = { changes: 1 };
-  if (result.changes === 0)
-    return res.status(404).json({ error: 'Meal not found.', code: 404 });
   res.status(204).end();
 });
 
