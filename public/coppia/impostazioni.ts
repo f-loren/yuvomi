@@ -157,6 +157,7 @@ function disegnaRadice(content: HTMLElement, user: SettingsUser | null | undefin
   ];
   for (const g of GRUPPI_RADICE) {
     const tiles = g.voci.map((id) => rigaRamo(id, user)).filter((x): x is Riga => x !== null);
+    if (g.titolo === 'applicazione') tiles.push({ titolo: dire('importazione'), icona: 'file-up', vai: '/importazione', id: 'importazione' });
     if (tiles.length) parti.push(riquadri(dire(g.titolo), tiles));
   }
   parti.push(riquadri(dire('assistenza'), [

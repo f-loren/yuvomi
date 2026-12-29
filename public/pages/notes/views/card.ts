@@ -7,6 +7,7 @@
 import { html, nothing } from 'lit-html';
 import { t } from '/i18n.js';
 import { renderMarkdownLight } from '/utils/html.ts';
+import { contaFoto, notaSenzaFoto } from '/coppia/importa/foto.ts'; // coppia
 import { foreign, lazyImage } from '/utils/lit-draw.ts';
 import { rowMenuHtml } from '/utils/row-action.ts';
 import { AVATAR_FALLBACK_COLOR } from '/utils/color.ts';
@@ -93,6 +94,7 @@ export function renderNoteCard(note: Note, { headingLevel = 2 } = {}) {
     : headingLevel === 3
       ? html`<h3 class="note-card__title">${note.title}</h3>`
       : html`<h2 class="note-card__title">${note.title}</h2>`;
+  const { testo, foto } = notaSenzaFoto(note.content); // coppia
   return html`
     <div class="note-card ${note.pinned ? 'note-card--pinned' : ''}"
          data-id="${note.id}"
@@ -101,7 +103,7 @@ export function renderNoteCard(note: Note, { headingLevel = 2 } = {}) {
               aria-label="${t('notes.openNamed', { name: noteName(note) })}"></button>
       ${pinMarkup(note)}
       ${title}
-      <div class="note-card__content">${foreign(renderMarkdownLight(note.content, CHECKLIST_OPTS(note)))}</div>
+      <div class="note-card__content">${foreign(renderMarkdownLight(testo, CHECKLIST_OPTS(note)))}</div>${contaFoto(foto.length)}
       ${(note.categories || []).length ? html`<div class="note-card__categories" role="group" aria-label="${t('noteCategories.categories')}">
         ${note.categories!.map(renderCategoryBadge)}
       </div>` : nothing}

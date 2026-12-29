@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit-html';
 import { t } from '/i18n.js';
 import { renderMarkdownLight } from '/utils/html.ts';
+import { notaSenzaFoto } from '/coppia/importa/foto.ts'; // coppia
 import { TILE_PARTS, fillRows, isTallSize, listMoreLine, listRowCap, listTotal, tileColumns, tileSpan } from '../tile-grid.ts';
 import { widgetEmpty, widgetHeader } from '../tile-parts.ts';
 import { foreign } from '../markup.ts';
@@ -86,7 +87,7 @@ export function renderPinnedNotes(allNotes: Note[], size: string, total: number 
          style=${n.color ? `--note-color:${n.color};` : nothing} ?data-fill-row=${index >= cap}>
       <div class="note-item__body" role="link" tabindex="0">
       ${n.title ? html`<div class="note-item__title">${n.title}</div>` : nothing}
-      <div class="note-item__content">${foreign(renderMarkdownLight(excerpt(n.content)))}</div>
+      <div class="note-item__content">${foreign(renderMarkdownLight(excerpt(notaSenzaFoto(n.content).testo)))}</div>
       </div>
       ${(n.categories || []).length ? html`<div class="note-item__categories" role="group" aria-label=${t('noteCategories.categories')}>
         ${n.categories!.map((category) => html`<span class="tag note-item__category">${noteCategoryName(category)}<span class="sr-only"> (${noteCategoryScope(category)})</span></span>`)}
