@@ -111,6 +111,11 @@ test('the bottom bar clips the sliding indicator horizontally so landscape-to-po
   assert.match(file('coppia/nuova.css'), /html\[data-vista="nuova"\] \.nav-bottom\s*\{[^}]*overflow-x:\s*clip\b/);
 });
 
+test('the light of Finanze: only the marked bar keeps its blur inside the scroller', () => {
+  assert.match(file('styles/glass.css'), /\.app-content \*:not\(\[data-vetro\]\),/);
+  assert.match(file('pages/finanze/index.ts'), /previousElementSibling!\.toggleAttribute\('data-vetro'/);
+});
+
 test('a new entry still means the ledger', () => {
   assert.equal(vista.rottaNuova('/budget'), '/budget', 'unmarked: the author\'s');
   accendi(true);

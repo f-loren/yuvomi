@@ -649,7 +649,8 @@ textarea.form-input {
  * Elemente AUSSERHALB von .app-content (nav-bottom, Modals, Toasts) behalten
  * ihren Blur unverändert — nur der Scroll-Container ist betroffen.
  * Referenz: Issue #166 (iOS), nachgemeldet auch auf Android. */
-.app-content *,
+/* coppia: one element of a page may keep its blur, the bar on top of Finanze */
+.app-content *:not([data-vetro]),
 .app-content *::before,
 .app-content *::after {
   backdrop-filter: none !important;

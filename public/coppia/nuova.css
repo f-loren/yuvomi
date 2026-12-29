@@ -91,7 +91,13 @@
   }
 
   html[data-vista="nuova"] .nav-bottom__items {
-    padding-inline: var(--space-1);
+    padding-inline: 14px;
+  }
+
+  /* Each place is as wide as its word: the last one stays inside the round end of the bar. */
+  html[data-vista="nuova"] .nav-bottom .nav-item {
+    flex: 1 1 auto;
+    inline-size: auto;
   }
 
   html[data-vista="nuova"] .nav-bottom .nav-item__icon {
@@ -171,6 +177,14 @@ html[data-vista="nuova"] {
   --_color-danger: #B3261E;
   --_color-danger-ink: #B3261E;
   --coppia-tono: #1C1B19;
+  --luce-a: 0.5;
+  --luce-b: 0.5;
+  --coppia-sfocatura: 12px;
+  --coppia-fondo: rgba(0, 0, 0, 0.06);
+  --coppia-barra: rgba(255, 255, 255, 0.15);
+  --coppia-vetro: rgba(255, 255, 255, 0.72);
+  --coppia-luce-a: 140 210 255;
+  --coppia-luce-b: 214 186 255;
   --coppia-a: rgba(112, 198, 255, 0.38);
   --coppia-a-filo: #3C86C0;
   --coppia-a-scritta: #204B6D;
@@ -250,6 +264,10 @@ html[data-vista="nuova"] {
     --_color-danger: #FF8A80;
     --_color-danger-ink: #FF8A80;
     --coppia-tono: #F5F5F7;
+    --coppia-barra: rgba(28, 28, 30, 0.6);
+    --coppia-vetro: rgba(28, 28, 30, 0.72);
+    --coppia-luce-a: 34 74 104;
+    --coppia-luce-b: 72 54 104;
     --coppia-a: rgba(112, 198, 255, 0.28);
     --coppia-a-filo: #7CC4F7;
     --coppia-a-scritta: #CDEAFF;
@@ -322,6 +340,10 @@ html[data-vista="nuova"] {
     --_color-danger: #FF8A80;
     --_color-danger-ink: #FF8A80;
     --coppia-tono: #F5F5F7;
+    --coppia-barra: rgba(28, 28, 30, 0.6);
+    --coppia-vetro: rgba(28, 28, 30, 0.72);
+    --coppia-luce-a: 34 74 104;
+    --coppia-luce-b: 72 54 104;
     --coppia-a: rgba(112, 198, 255, 0.28);
     --coppia-a-filo: #7CC4F7;
     --coppia-a-scritta: #CDEAFF;
@@ -411,7 +433,10 @@ html[data-vista="nuova"] yuvomi-install-prompt {
 /* The bar floats: a white pill, the current place on the quiet ground. */
 html[data-vista="nuova"] .nav-bottom__items {
   border: 0;
+  background: var(--coppia-barra);
   box-shadow: var(--ombra-alta);
+  -webkit-backdrop-filter: blur(var(--coppia-sfocatura)) saturate(1.5);
+  backdrop-filter: blur(var(--coppia-sfocatura)) saturate(1.5);
 }
 
 /* One flat shape marks the current place: the author's inner sheen read as a second button on it.
@@ -506,6 +531,154 @@ html[data-vista="nuova"] .pz .chev svg {
   flex-direction: column;
   gap: var(--spazio-4);
   min-inline-size: 0;
+}
+
+/* The light: a patch per person behind the cards, as large as the part each one paid (index.ts writes
+ * --luce-a and --luce-b). It is the background of the scroller, so the cards pass over it and nothing
+ * is blurred while they do; the glass that blurs is only the two bars. */
+html[data-vista="nuova"] .app-content:has(> * > [data-luce]) {
+  --giro: min(1vw, 6px);
+  background:
+    radial-gradient(circle calc((31 + 60 * var(--luce-a)) * var(--giro)) at 12% 20%, rgb(var(--coppia-luce-a) / 0.75), rgb(var(--coppia-luce-a) / 0.3) 45%, rgb(var(--coppia-luce-a) / 0)),
+    radial-gradient(circle calc((31 + 60 * var(--luce-b)) * var(--giro)) at 92% 40%, rgb(var(--coppia-luce-b) / 0.75), rgb(var(--coppia-luce-b) / 0.3) 45%, rgb(var(--coppia-luce-b) / 0));
+}
+
+html[data-vista="nuova"] .pz[data-luce] :is(.card, .sezione) {
+  background: var(--coppia-vetro);
+}
+
+html[data-vista="nuova"] .coppia-nuova[data-luce] .page-toolbar {
+  background: var(--coppia-barra);
+  -webkit-backdrop-filter: blur(var(--coppia-sfocatura)) saturate(1.5);
+  backdrop-filter: blur(var(--coppia-sfocatura)) saturate(1.5);
+}
+
+/* An entry: the sheet lets the page through and takes the light of who paid. The page is blurred once,
+ * by the ground of the dialog: a second blur on the panel would slow its scrolling (glass.css). */
+html[data-vista="nuova"] .modal-overlay:has(.coppia-scheda) .modal-overlay__scrim {
+  background-color: var(--coppia-fondo);
+  -webkit-backdrop-filter: blur(var(--coppia-sfocatura)) saturate(1.5);
+  backdrop-filter: blur(var(--coppia-sfocatura)) saturate(1.5);
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) {
+  background: var(--coppia-vetro);
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda[data-tinta="a"]) {
+  background: radial-gradient(circle at 20% 0, rgb(var(--coppia-luce-a) / 0.5), transparent 75%) var(--coppia-vetro);
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda[data-tinta="b"]) {
+  background: radial-gradient(circle at 80% 0, rgb(var(--coppia-luce-b) / 0.5), transparent 75%) var(--coppia-vetro);
+}
+
+.coppia-scheda p {
+  margin: 0;
+}
+
+.coppia-scheda strong {
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+}
+
+.coppia-scheda p > span {
+  color: var(--color-text-secondary);
+}
+
+.coppia-scheda__quote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.coppia-scheda p.coppia-scheda__quote {
+  margin-block-start: var(--space-2);
+}
+
+.coppia-scheda__altri {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.coppia-scheda__altri dt {
+  color: var(--color-text-secondary);
+}
+
+.coppia-scheda__altri dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) :is(.detail-row__text, .detail-row__value) {
+  flex: 1 1 100%;
+  inline-size: 100%;
+}
+
+/* Its commands are rows too, the one that deletes last. */
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) .detail-view__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  border: 0;
+  background: none;
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) .detail-view__footer .btn {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 44px;
+  margin: 0;
+  padding-inline: 0;
+  border-color: transparent;
+  font-size: var(--type-body);
+  background: none;
+  box-shadow: none;
+}
+
+/* A row has room for its word: with three commands the author's narrow footer hides it. */
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) .detail-view__footer .btn .modal-panel__delete-label {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) .detail-view__footer .btn:is(:hover, :active) {
+  background: var(--color-fill-well);
+}
+
+html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) .detail-view__footer .btn--danger-outline {
+  color: var(--color-danger-ink);
+}
+
+/* No glass where it is not wanted, or cannot blur. !important: the dark blocks are more specific. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-vista="nuova"] {
+    --coppia-sfocatura: 0px !important;
+    --coppia-fondo: var(--color-overlay) !important;
+    --coppia-barra: var(--color-surface) !important;
+    --coppia-vetro: var(--color-surface) !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-vista="nuova"] {
+    --coppia-sfocatura: 0px !important;
+    --coppia-fondo: var(--color-overlay) !important;
+    --coppia-barra: var(--color-surface) !important;
+    --coppia-vetro: var(--color-surface) !important;
+  }
 }
 
 /* The figures of the last visit, until the server answers: they fade only when the answer is slow. */
@@ -634,19 +807,30 @@ html[data-vista="nuova"] .pz .coppia-sigla {
   white-space: nowrap;
 }
 
-.coppia-azioni {
+/* Commands as rows: an icon and a word, no fill at rest. */
+.coppia-comandi {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--spazio-2);
+  flex-direction: column;
+  margin: calc(var(--spazio-2) * -1);
 }
 
-html[data-vista="nuova"] .pz .coppia-azioni .btn {
-  flex: 1 1 auto;
+.coppia-comando {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  min-block-size: 44px;
+  padding: 0 var(--spazio-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-html[data-vista="nuova"] .pz .coppia-azioni .btn.pri {
-  flex-basis: 100%;
+.coppia-comando:active {
+  background: var(--color-fill-well);
 }
 
 .coppia-nota {
@@ -1018,7 +1202,8 @@ html[data-vista="nuova"] .modal-panel__title {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html[data-vista="nuova"] .pz .coppia-mov:hover {
+  html[data-vista="nuova"] .pz .coppia-mov:hover,
+  .coppia-comando:hover {
     background: var(--color-fill-well);
   }
 }

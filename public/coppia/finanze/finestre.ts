@@ -16,13 +16,13 @@ import { budgetCategoryLabel } from '/utils/category-labels.ts';
 import { dateText } from '/utils/date-format.ts';
 import { advancedSectionMarkup } from '/utils/fold-markup.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
-import { draw, fieldDefault, foreign } from '/utils/lit-draw.ts';
+import { draw, elementsOf, fieldDefault, foreign } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { amountToInput, formatMoney, toAmountDecimalString } from '/utils/money.ts';
 import { withBusy } from '/utils/tactile.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { dire } from '../parole.ts';
-import { corpoSpesa, debitiMiei, divisione, parti, predefinitaSuperata, quotePredefinite, righeSaldo, sceltaDi, valoriAttuali } from './conto.ts';
+import { corpoSpesa, debitiMiei, divisione, parti, predefinitaSuperata, quotePredefinite, righeSaldo, sceltaDi, tinta, valoriAttuali } from './conto.ts';
 import type { Campi, Debito, Membro, Rimborso, Scelta, Spesa } from './conto.ts';
 import { annullaRimborso, cambiaSpesa, creaRimborso, creaSpesa, giornoDi, leggiSaldi, togliSpesa } from './dati.ts';
 import type { Dati, Opzioni } from './dati.ts';
@@ -333,31 +333,37 @@ export async function conferma({ domanda, detail, bottone, danger, invia, giaFat
   await ricarica();
 }
 
+/** The head of an entry: the figure first; its tint lights the sheet (nuova.css). */
+export const scheda = (colore: string, importo: string, riga: string, resto: Markup = nothing) => elementsOf(html`<div class="coppia-scheda" data-tinta=${colore}>
+  <p><strong class="cifra">${importo}</strong> <span>${riga}</span></p>${resto}</div>`)[0];
+
 export function apriVoceSpesa(contesto: Contesto, spesa: Spesa): void {
   const { dati, opzioni, io, ricarica } = contesto;
   const gestisce = ['owner', 'admin'].includes(dati.gruppo.member_role ?? '') || io.role === 'admin';
   const puo = !isNavModuleReadOnly('budget') && (gestisce || spesa.created_by === io.id);
-  const quote = spesa.splits.map((q) => `${nomeDi(dati.membri, q.user_id, (q as { display_name?: string }).display_name ?? '?')}: ${formatMoney(q.amount, (q as { currency?: string }).currency ?? spesa.currency)}`).join('\n');
+  // The first colour first, as in the list.
+  const quote = [...spesa.splits].sort((x, y) => x.user_id - y.user_id).map((q) => html`<span>${nomeDi(dati.membri, q.user_id, (q as { display_name?: string }).display_name ?? '?')} ${formatMoney(q.amount, (q as { currency?: string }).currency ?? spesa.currency)}</span>`);
+  const altri: [string, string][] = [
+    [dire('ripartizione'), parolaDivisione(spesa, dati.membri)],
+    [dire('categoria'), spesa.budget_category ? categoriaDi(spesa.budget_category, opzioni) : ''],
+    [dire('nota'), spesa.description ?? ''],
+  ];
   openDetailView({
     title: spesa.title,
     size: 'sm',
     sections: [
-      { icon: 'banknote', label: dire('importo'), value: formatMoney(spesa.amount, spesa.currency) },
-      { icon: 'user', label: dire('da'), value: spesa.payer_name ?? '' },
-      { icon: 'calendar', label: dire('data'), value: dateText(spesa.expense_date, { year: true }) },
-      { icon: 'split', label: dire('ripartizione'), value: `${parolaDivisione(spesa, dati.membri)}\n${quote}`, multiline: true },
-      { icon: 'tag', label: dire('categoria'), value: spesa.budget_category ? categoriaDi(spesa.budget_category, opzioni) : '' },
-      { icon: 'sticky-note', label: dire('nota'), value: spesa.description ?? '', multiline: true },
+      { node: scheda(tinta(dati.membri, spesa.payer_id), formatMoney(spesa.amount, spesa.currency), `${dire('da')}: ${spesa.payer_name ?? '?'}, ${dateText(spesa.expense_date, { year: true })}`, html`<p class="coppia-scheda__quote">${quote}</p>`) },
       { icon: 'receipt', label: dire('allegati'), node: attachmentLinksNode(spesa.attachments as Parameters<typeof attachmentLinksNode>[0]) },
+      { node: elementsOf(html`<div>${advancedSectionMarkup(html`<dl class="coppia-scheda__altri">${altri.filter(([, v]) => v).map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}</dl>`, { label: dire('altriDati') })}</div>`)[0] },
     ],
     actions: puo ? [
+      { id: 'coppia-modifica', label: dire('modifica'), icon: 'pencil', variant: 'secondary', onClick: async () => {
+        await closeDetailView({ force: true });
+        apriSpesa(contesto, spesa);
+      } },
       { id: 'coppia-elimina', label: dire('elimina'), icon: 'trash-2', variant: 'danger-outline', onClick: async () => {
         await closeDetailView({ force: true });
         await conferma({ domanda: dire('eliminaT', { nome: spesa.title }), detail: dire('eliminaS'), bottone: dire('elimina'), danger: true, invia: () => togliSpesa(spesa.id), giaFatto: (e) => e.status === 404, fatto: dire('eliminaOk'), ricarica });
-      } },
-      { id: 'coppia-modifica', label: dire('modifica'), variant: 'primary', onClick: async () => {
-        await closeDetailView({ force: true });
-        apriSpesa(contesto, spesa);
       } },
     ] : [],
   });
@@ -368,8 +374,7 @@ export function apriVoceRimborso({ dati, ricarica }: Contesto, r: Rimborso): voi
     title: dire('rimborso', { da: r.payer_name, a: r.payee_name }),
     size: 'sm',
     sections: [
-      { icon: 'banknote', label: dire('importo'), value: formatMoney(r.amount, r.currency) },
-      { icon: 'calendar', label: dire('data'), value: dateText(giornoDi(r.quando), { year: true }) },
+      { node: scheda('n', formatMoney(r.amount, r.currency), dateText(giornoDi(r.quando), { year: true })) },
       { icon: 'undo-2', label: dire('annullato'), value: r.reversed_at ? dateText(giornoDi(r.reversed_at), { year: true }) : '' },
     ],
     actions: r.can_reverse && !isNavModuleReadOnly('budget') ? [
