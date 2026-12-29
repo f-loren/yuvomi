@@ -257,7 +257,8 @@ export async function saveItem(panel: HTMLElement, mode: 'create' | 'edit', item
     if (mode === 'edit' && quantityInput.value === quantityInput.dataset.initial) {
       await loadPantry();
       const stored = state.items.find((i) => i.id === item!.id);
-      if (stored) payload.quantity = Number(withIntent(stored).quantity);
+      // Only in the unit being sent: 1000 read from a batch now in g is not 1000 kg.
+      if (stored && stored.unit === payload.unit) payload.quantity = Number(withIntent(stored).quantity);
     }
     if (mode === 'create') {
       const res = await api.post('/pantry', payload);

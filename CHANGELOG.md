@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Editing a pantry item no longer brings back an old quantity.** If someone else took some of it
   while the dialog was open, saving a note or a best-before date wrote the old quantity back. An
-  unchanged quantity field now saves the quantity stored at that moment.
+  unchanged quantity field now saves the quantity stored at that moment, as long as the unit still matches.
 
 ## [2.104.0] - 2026-12-29
 

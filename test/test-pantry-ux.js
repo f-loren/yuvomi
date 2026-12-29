@@ -1816,6 +1816,11 @@ test('an edit that leaves the quantity alone does not undo a booking made meanwh
     // A stepper step whose PATCH is still waiting is part of what the dialog shows.
     __test.intents.set(rice(0).id, /** @type {any} */ ({ quantity: 4, seq: 1, timer: null, flush: () => {} }));
     assert.equal(await save(() => {}), 4, 'the pending step is kept');
+    __test.intents.clear();
+    // Someone else rewrites 1 kg as 1000 g: that number does not fit the unit the dialog sends.
+    __test.state.items = [rice(1, { unit: 'kg' })];
+    hooks.__apiStub.get = async () => ({ data: [rice(1000, { unit: 'g' })], locations: [], categories: [] });
+    assert.equal(await save(() => {}), 1, 'another unit stored: the dialog keeps its own pair');
   } finally {
     __test.intents.clear();
     global.window.yuvomi = yuvomi;
