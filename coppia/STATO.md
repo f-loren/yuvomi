@@ -10,14 +10,15 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [x] revisione in contesto pulito (Opus): solo punti minori, corretti
   - [x] unione in `vista-semplice` (PR 21) e installazione
   - [ ] prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
-  - [ ] ramo `claude/project-thread-v62fje` (riquadri bianchi, risposta della barra, Calendario): unione con il sì del proprietario, poi prova sul telefono Android
-  - [ ] ramo `claude/project-thread-gxalca` (animazioni), nato dal ramo precedente: unione dopo quello, con il sì del proprietario, poi prova sui telefoni
+  - [x] riquadri bianchi, risposta della barra, Calendario (PR 22), unita
+  - [ ] prova della PR 22 sul telefono Android
+  - [ ] ramo `claude/project-thread-gxalca` (animazioni), nato dal ramo precedente: PR 23, unione con il sì del proprietario, poi prova sui telefoni
   - [ ] PR 18 («Luce», Finanze), aperta: chi entra per seconda riunisce
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
-- Prossimo passo: unione del ramo `claude/project-thread-v62fje`, poi PR 18 e 20.
+- Prossimo passo: PR 23, poi PR 18 e 20.
 
 ## Come è fatto e limiti noti
 
