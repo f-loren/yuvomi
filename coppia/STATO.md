@@ -13,13 +13,17 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
-- Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole); PindotUI 2026.12.14 in `coppia/pindot`.
+- Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
 - Prossimo passo: unione con il sì del proprietario.
 
 ## Come è fatto e limiti noti
 
 ### Prove dell'autore
 - Due righe nostre nelle sue prove: `test-health-fasting-nav.js` salta i fogli `/coppia/` di `index.html`; `test-large-text.js` esegue `theme-init.js` senza il blocco coppia, che ridipinge la barra di stato.
+- Prove nel browser rosse anche sull'app dell'autore senza modifiche (ambiente di prova): `budget-series-edit`, `metric-tile-fit`, `schedule-field-row`, `shopping-ticked`, `page-fab-docked`, `kitchen-tabs-fit`, tre casi di `dashboard-surface`.
+- Rosse per l'interfaccia del fork, uguali prima della 2.104.0: `toast-dialog`, `dialog-a11y`, `budget-head-fit` e un caso di `dashboard-surface` (`/budget` porta a Finanze), `ko-layout`, `router-shell`, il secondo tocco di `document-guards`; in `paperless-folders` cambia l'indirizzo delle impostazioni (con `?voce=cartelle-dinamiche` passa).
+- Prove nuove della 2.104.0 che cercano voci assenti dalla barra a cinque sezioni: un caso di `router-shell` (foglio «Altro»), uno di `live-updates` (voce Note; navigando dal codice passa).
+- Difetto di contrasto precedente, non corretto: in tema chiaro «accesso completo» in `settings/admin-permissions` è a 3,78:1.
 
 ### PindotUI
 - `coppia/pindot/` è la copia di `strumenti/copia.sh`, mai modificata a mano; `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css` (pezzi solo dentro `.pz`) e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
