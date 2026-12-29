@@ -844,6 +844,27 @@ html[data-vista="nuova"] .pz .coppia-sigla {
   white-space: nowrap;
 }
 
+/* One size of text in the whole app: the title and Finanze take the Jost of the author's pages,
+ * and Finanze the compact scale of PindotUI (16 px rows). Larger text keeps its own scale. */
+html[data-vista="nuova"] .pz .page-toolbar__title,
+html[data-vista="nuova"] .pz :is(.coppia-finanze, .coppia-finanze .pz) {
+  font-family: var(--font-sans);
+}
+
+html[data-vista="nuova"]:not([data-large-text]) .pz :is(.coppia-finanze, .coppia-finanze .pz) {
+  --corpo-didascalia: var(--compatta-corpo-didascalia);
+  --interlinea-didascalia: var(--compatta-interlinea-didascalia);
+  --corpo-secondario: var(--compatta-corpo-secondario);
+  --interlinea-secondario: var(--compatta-interlinea-secondario);
+  --corpo-testo: var(--compatta-corpo-testo);
+  --interlinea-testo: var(--compatta-interlinea-testo);
+  --corpo-titolo-3: var(--compatta-corpo-titolo-3);
+  --interlinea-titolo-3: var(--compatta-interlinea-titolo-3);
+  --pulsante-corpo: var(--corpo-testo);
+  font-size: var(--corpo-testo);
+  line-height: var(--interlinea-testo);
+}
+
 /* Commands as rows: an icon and a word, no fill at rest. */
 .coppia-comandi {
   display: flex;
@@ -864,6 +885,10 @@ html[data-vista="nuova"] .pz .coppia-sigla {
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+html[data-vista="nuova"] .pz .coppia-comando {
+  font-weight: var(--peso-risalto);
 }
 
 .coppia-comando:active {
