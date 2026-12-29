@@ -2,7 +2,7 @@
  * ./pindot-pagine.css holds the values and the pieces; this file hands them to the author's names,
  * so that the author's pages take colours, face and shapes, and lays out our pages.
  * Every rule stands under html[data-vista="nuova"] or on a class of ours: chosen on another view,
- * this file does nothing. Pale blue and pale yellow say only "who" (orange, green and pink are PindotUI's
+ * this file does nothing. Pale blue and violet say only "who" (orange, green and pink are PindotUI's
  * states: attention, done, missing); the full yellow is the main command of a screen.
  * PindotUI has no dark theme: ours takes the values of its dark photo viewer.
  * Two dark blocks, not light-dark(): the oldest browsers of the app do not know it (test:coppia
@@ -174,9 +174,9 @@ html[data-vista="nuova"] {
   --coppia-a: rgba(112, 198, 255, 0.38);
   --coppia-a-filo: #3C86C0;
   --coppia-a-scritta: #204B6D;
-  --coppia-b: rgba(220, 187, 80, 0.38);
-  --coppia-b-filo: #997D19;
-  --coppia-b-scritta: #56460D;
+  --coppia-b: rgba(203, 170, 255, 0.38);
+  --coppia-b-filo: #8B6FBA;
+  --coppia-b-scritta: #4E3E6A;
   --font-sans: "Jost coppia", -apple-system, Roboto, system-ui, sans-serif;
   --type-hero-mobile: 1.875rem;
   --type-page-title-mobile: 1.875rem;
@@ -253,9 +253,9 @@ html[data-vista="nuova"] {
     --coppia-a: rgba(112, 198, 255, 0.28);
     --coppia-a-filo: #7CC4F7;
     --coppia-a-scritta: #CDEAFF;
-    --coppia-b: rgba(220, 187, 80, 0.28);
-    --coppia-b-filo: #D9BC5A;
-    --coppia-b-scritta: #F5E9C2;
+    --coppia-b: rgba(203, 170, 255, 0.28);
+    --coppia-b-filo: #C4A3F5;
+    --coppia-b-scritta: #ECE2FF;
     --tinta-arancio-vetro: rgba(254, 166, 104, 0.28);
     --tinta-arancio-scritta: #FFDFC6;
     --tinta-arancio-pastello: #4A2F1C;
@@ -325,9 +325,9 @@ html[data-vista="nuova"] {
     --coppia-a: rgba(112, 198, 255, 0.28);
     --coppia-a-filo: #7CC4F7;
     --coppia-a-scritta: #CDEAFF;
-    --coppia-b: rgba(220, 187, 80, 0.28);
-    --coppia-b-filo: #D9BC5A;
-    --coppia-b-scritta: #F5E9C2;
+    --coppia-b: rgba(203, 170, 255, 0.28);
+    --coppia-b-filo: #C4A3F5;
+    --coppia-b-scritta: #ECE2FF;
     --tinta-arancio-vetro: rgba(254, 166, 104, 0.28);
     --tinta-arancio-scritta: #FFDFC6;
     --tinta-arancio-pastello: #4A2F1C;
