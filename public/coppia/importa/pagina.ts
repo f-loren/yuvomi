@@ -29,13 +29,13 @@ import type { Registro, Sessione } from './salva.ts';
 import { articoli, CONDIVISE, corpo, eFoto, leggiFile, MOBILI, segnaPresenti } from './trova.ts';
 import type { Allegato, Dove, Elemento, Escluso, Esistenti, Motivo } from './trova.ts';
 
-const DOVE: Record<Dove, { nome: Voce; modulo: string; vai: string }> = {
-  note: { nome: 'impNote', modulo: 'notes', vai: '/notes' },
-  attivita: { nome: 'attivita', modulo: 'tasks', vai: '/tasks' },
-  spesa: { nome: 'impSpesa', modulo: 'shopping', vai: '/shopping' },
-  documenti: { nome: 'documenti', modulo: 'documents', vai: '/documents' },
-  calendario: { nome: 'calendario', modulo: 'calendar', vai: '/calendar' },
-  contatti: { nome: 'contatti', modulo: 'contacts', vai: '/contacts' },
+const DOVE: Record<Dove, { nome: Voce; modulo: string; vai: string; scrive: () => boolean }> = {
+  note: { nome: 'impNote', modulo: 'notes', vai: '/notes', scrive: () => mayWritePath('/notes') },
+  attivita: { nome: 'attivita', modulo: 'tasks', vai: '/tasks', scrive: () => mayWritePath('/tasks') },
+  spesa: { nome: 'impSpesa', modulo: 'shopping', vai: '/shopping', scrive: () => mayWritePath('/shopping') },
+  documenti: { nome: 'documenti', modulo: 'documents', vai: '/documents', scrive: () => mayWritePath('/documents') },
+  calendario: { nome: 'calendario', modulo: 'calendar', vai: '/calendar', scrive: () => mayWritePath('/calendar') },
+  contatti: { nome: 'contatti', modulo: 'contacts', vai: '/contacts', scrive: () => mayWritePath('/contacts') },
 };
 const TUTTE = Object.keys(DOVE) as Dove[];
 const PAROLA: Record<Motivo, Voce> = {
@@ -68,7 +68,7 @@ let corpoPagina: HTMLElement | null = null;
 const num = (n: number) => getNumberFormat({ maximumFractionDigits: 1 }).format(n);
 const mega = (byte: number) => num(Math.max(0.1, byte / 1024 / 1024));
 const motivo = (m: Motivo) => dire(PAROLA[m], { mb: String(maxUploadMb()) });
-const puo = (d: Dove) => !isModuleDisabled(DOVE[d].modulo) && mayWritePath(DOVE[d].vai);
+const puo = (d: Dove) => !isModuleDisabled(DOVE[d].modulo) && DOVE[d].scrive();
 const icona = (nome: string) => html`<i data-lucide=${nome} class="ic" aria-hidden="true"></i>`;
 const glifo = (nome: string) => html`<span class="trow-ic" aria-hidden="true">${moduleIconEl(nome, 'coppia-riga__glifo')}</span>`;
 const nomeDi = (e: Elemento) => e.titolo || dire('impSenzaTitolo');
@@ -378,8 +378,10 @@ async function chiediAnnulla(): Promise<void> {
   let toccati = 0;
   try { toccati = await modificati(r); } catch (errore) { showToast(errorSentence(errore), 'danger'); return; }
   const eventi = r.conti.calendario ?? 0;
+  // As in finanze/finestre.ts: the author's check reads the consequences from t(), ours stand in parole.ts.
+  const danger = true;
   const si = await confirmModal(dire('impAnnullaT'), {
-    danger: true, confirmLabel: dire('elimina'),
+    danger, confirmLabel: dire('elimina'),
     detail: [dire('impAnnullaS', { n: num(r.creati.length) }), toccati ? dire('impAnnullaMod', { n: num(toccati) }) : '', eventi ? dire('impAnnullaCal', { n: num(eventi) }) : '', r.resta ? dire('impAnnullaResta') : ''].filter(Boolean).join(' '),
   });
   if (!si || st.scena !== 'riepilogo') return;
@@ -395,13 +397,13 @@ async function chiediAnnulla(): Promise<void> {
   vai('inizio');
 }
 
-export function render(container: HTMLElement, { user }: { user?: { id: number } | null } = {}): void {
+export function pagina(container: HTMLElement, user: { id: number } | null | undefined, opzioni: Parameters<typeof telaio>[2]): void {
   const utente = Number(user?.id);
   // Another person on the same device starts from nothing.
   if (s?.utente !== utente) {
     s = { utente, scena: 'inizio', elementi: [], esclusi: [], letti: 0, ci: {}, aperti: new Set(), sessione: null, registro: leggiRegistro(utente), mancati: [], fatti: 0, totale: 0, ferma: false };
   }
-  corpoPagina = telaio(container, dire('importazione'), { mode: 'reading' });
+  corpoPagina = telaio(container, dire('importazione'), opzioni);
   corpoPagina.classList.add('coppia-importa');
   testata();
   disegna();

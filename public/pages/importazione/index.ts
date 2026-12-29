@@ -3,4 +3,8 @@
  * Purpose: One place for files of every kind, reached from Impostazioni.
  * Dependencies: coppia/importa/ (reading, saving, the page itself).
  */
-export { render } from '/coppia/importa/pagina.ts';
+import { pagina } from '/coppia/importa/pagina.ts';
+
+export function render(container: HTMLElement, { user }: { user?: { id: number } | null } = {}): void {
+  pagina(container, user, { mode: 'reading' });
+}

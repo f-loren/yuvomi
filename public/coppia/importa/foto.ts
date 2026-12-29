@@ -7,6 +7,7 @@
 import { html, nothing } from 'lit-html';
 import type { Markup } from '/utils/lit-draw.ts';
 import { elementsOf } from '/utils/lit-draw.ts';
+import { attachOverlay } from '/utils/overlay-history.ts';
 import { safeUrl } from '/utils/safe-url.ts';
 import { dire } from '../parole.ts';
 import { vistaNuova } from '../vista.ts';
@@ -41,6 +42,7 @@ function apri(id: number, nome: string): void {
     <button type="button" aria-label=${dire('impChiudi')}><i data-lucide="x" aria-hidden="true"></i></button>
     <img src=${safeUrl(indirizzo(id))} alt=${nome}></dialog>`) as [HTMLDialogElement];
   document.body.append(f);
+  attachOverlay(f, () => f.close());
   // The note below listens for Escape too: this one closes only the photo.
   f.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); f.close(); } });
   f.addEventListener('click', () => f.close());
