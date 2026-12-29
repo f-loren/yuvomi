@@ -863,10 +863,10 @@ router.put('/:id/series', validateRequest(), (req, res) => {
     return refuse(res, [refusal('series_end_before_start', "The end date can't be before the start date.")]);
   }
   // NICHT VOR DEN MONAT DER GEBUCHTEN ERSTEN BUCHUNG. Der Monatsaufruf laesst
-  // nur den Monat des Starttags aus - er gehoert der ersten Buchung. Laege
-  // der Starttag einen Monat frueher, entstuende in ihrem Monat ein zweites
-  // Vorkommen neben ihr, und davor Buchungen, die es vor dem Beginn der
-  // Serie nie gab (Review-Befund in #1585). Im selben Monat ist der Tag frei
+  // nur den Starttag selbst aus, jeder spaetere Faelligkeitstag entsteht.
+  // Laege der Starttag einen Monat frueher, waere auch der Monat der ersten
+  // Buchung auf dem neuen Raster faellig, neben ihr, und davor laegen Tage
+  // vor dem Beginn der Serie (Review-Befund in #1585). Im selben Monat ist der Tag frei
   // ("ab jetzt am 4. statt am 5."); liegt die erste Buchung noch vor uns,
   // zieht sie ohnehin mit.
   if (startChanged && !anchorAhead && finalStart.slice(0, 7) < parent.date.slice(0, 7)) {
