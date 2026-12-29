@@ -134,6 +134,36 @@
   }
 }
 
+/* ---- Computer: five places leave room, so the rows of the sidebar are as readable as the page ---- */
+
+@media (min-width: 1024px) {
+  html[data-vista="nuova"] {
+    --sidebar-row-height: 40px;
+  }
+
+  html[data-vista="nuova"] .nav-sidebar .nav-item__label {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  html[data-vista="nuova"] .nav-sidebar .nav-item__icon {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  /* The current place is one flat shape, as in the bar of the phone. With more contrast asked for,
+   * the author's ring stays. */
+  @media (prefers-contrast: no-preference) {
+    html[data-vista="nuova"] .nav-sidebar__indicator {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--color-accent) var(--nav-indicator-tint), transparent);
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
 /* Larger text (2.104.0): the author keeps the tab names at their size and caps the large titles,
  * and PindotUI sizes are in px, so both need their own rule. PindotUI brings a large scale. */
 html[data-vista="nuova"][data-large-text] {

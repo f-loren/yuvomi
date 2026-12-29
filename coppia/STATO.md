@@ -13,12 +13,13 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [x] riquadri bianchi al cambio di sezione, risposta della barra, Calendario (PR 22, 29/12)
   - [ ] prova sul telefono Android di PR 22 e PR 18: niente riquadri bianchi, scorrimento fluido in Finanze
   - [x] Finanze con l'aspetto «Luce» (scelta del proprietario, 29/12), PR 18, riallineata alla 2.104.0: una macchia azzurra e una viola dietro le schede, grandi quanto il versato; barre trasparenti; comandi in riga; voci della barra larghe quanto la scritta. Testo di Finanze alle misure delle altre sezioni (richiesta del proprietario, 29/12). Catena intera nel cloud 827 su 828 (rossa `test:system-diagnostics`, nome corto della macchina); WebKit e Chrome sul Mac mini prima del riallineamento. Unita con il sì del proprietario (29/12), dopo la PR 22
-  - [ ] animazioni (`claude/project-thread-gxalca`, PR 23): unione con il sì del proprietario, poi prova sui telefoni
+  - [x] animazioni (PR 23), unite con il sì del proprietario (29/12)
+  - [ ] prova delle animazioni sui telefoni; WebKit non provato
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
-- Prossimo passo: PR 23 e PR 20, poi una sola installazione e la prova sul telefono Android.
+- Prossimo passo: una sola installazione (PR 18, 20, 22 e 23) e la prova sui telefoni.
 
 ## Come è fatto e limiti noti
 
@@ -35,6 +36,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Tinte: verde fatto, arancio attenzione, rosa mancante, mai per una persona o una categoria; per quelle azzurro, giallo, viola, acqua. Le persone sono azzurro e viola (`--coppia-a`, `--coppia-b` in `nuova.css`).
 - La sezione che si apre cresce in altezza solo dove c'è `interpolate-size`; altrove il contenuto entra in dissolvenza.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
+- La barra laterale (da 1024 px) è quella dell'autore con righe da 40 px, testo da 16, icone da 20 e voce scelta piatta, in `nuova.css`; con più contrasto richiesto resta il bordo dell'autore. PindotUI non ha una barra laterale.
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
 
 ### Attese (28/12/2026)
