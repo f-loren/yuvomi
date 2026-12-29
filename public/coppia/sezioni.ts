@@ -11,7 +11,7 @@ import type { Navigate } from '/shell/navigation.ts';
 import { routerState, type NavItem } from '/shell/router/state.ts';
 import { indirizzoImpostazioni } from './albero.ts';
 import { dire } from './parole.ts';
-import { vistaNuova } from './vista.ts';
+import { conSezioni, vistaNuova } from './vista.ts';
 
 export type Sezione = 'oggi' | 'calendario' | 'casa' | 'finanze' | 'impostazioni';
 
@@ -35,8 +35,7 @@ export function rotteNuove() {
   return [rotta('casa', 'casa'), rotta('finanze', 'budget'), rotta('importazione', 'settings')];
 }
 
-/** Guests and wall displays have a fixed list without settings: they keep the author's navigation. */
-export const conSezioni = (items: NavItem[]): boolean => vistaNuova() && items.some((item) => item.module === 'settings');
+export { conSezioni };
 
 export function vociSezioni(items: NavItem[]): NavItem[] {
   const modulo = (mod: string) => items.find((item) => item.module === mod);

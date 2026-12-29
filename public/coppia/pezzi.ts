@@ -24,6 +24,11 @@ function rigaMarkup({ titolo, frase, icona, vai, tocca, id }: Riga) {
     ><span class="trow-tx"><span class="trow-t">${titolo}</span
     >${frase ? html`<span class="trow-s">${frase}</span>` : nothing}</span
     ><span class="chev" aria-hidden="true"><i data-lucide="chevron-right"></i></span>`;
+  return voceMarkup('trow', dentro, { vai, tocca, id });
+}
+
+/** A real link where there is an address, a button otherwise. */
+function voceMarkup(classe: string, dentro: unknown, { vai, tocca, id }: Pick<Riga, 'vai' | 'tocca' | 'id'>) {
   const clic = (event: Event) => {
     if (vai) {
       const m = event as MouseEvent;
@@ -34,8 +39,8 @@ function rigaMarkup({ titolo, frase, icona, vai, tocca, id }: Riga) {
     else if (vai) navigate(vai);
   };
   return vai
-    ? html`<a class="trow" href=${safeUrl(vai)} data-coppia=${id ?? nothing} @click=${clic}>${dentro}</a>`
-    : html`<button type="button" class="trow" data-coppia=${id ?? nothing} @click=${clic}>${dentro}</button>`;
+    ? html`<a class=${classe} href=${safeUrl(vai)} data-coppia=${id ?? nothing} @click=${clic}>${dentro}</a>`
+    : html`<button type="button" class=${classe} data-coppia=${id ?? nothing} @click=${clic}>${dentro}</button>`;
 }
 
 let contatore = 0;
@@ -55,18 +60,7 @@ export function gruppo(titolo: string, righe: Riga[], livello: 2 | 4 = 2): HTMLE
 function riquadroMarkup({ titolo, icona, vai, tocca, id }: Riga) {
   const dentro = html`<span class="trow-ic coppia-riquadro__ic" aria-hidden="true">${moduleIconEl(icona, 'coppia-riga__glifo')}</span
     ><span class="coppia-riquadro__titolo">${titolo}</span>`;
-  const clic = (event: Event) => {
-    if (vai) {
-      const m = event as MouseEvent;
-      if (m.metaKey || m.ctrlKey || m.shiftKey || m.altKey) return;
-      event.preventDefault();
-    }
-    if (tocca) tocca();
-    else if (vai) navigate(vai);
-  };
-  return vai
-    ? html`<a class="scheda coppia-riquadro" href=${safeUrl(vai)} data-coppia=${id ?? nothing} @click=${clic}>${dentro}</a>`
-    : html`<button type="button" class="scheda coppia-riquadro" data-coppia=${id ?? nothing} @click=${clic}>${dentro}</button>`;
+  return voceMarkup('scheda coppia-riquadro', dentro, { vai, tocca, id });
 }
 
 /** A 2-column grid of compact icon+title tiles, with an optional heading. */

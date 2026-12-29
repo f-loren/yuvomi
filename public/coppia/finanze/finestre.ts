@@ -271,8 +271,7 @@ export function apriSalda({ dati, io, ricarica }: Contesto): void {
       const errore = amountFieldError(campo, visto.currency, { required: true, original: visto.amount, originalCurrency: visto.currency });
       if (errore) { reportFieldErrors([errore]); return null; }
       // The other phone may have booked meanwhile: what counts is the balance of the server, now.
-      const { saldi, salvati } = await leggiSaldi(dati.gruppo.id);
-      if (salvati) { avvisa(dire('connessione')); return null; }
+      const saldi = await leggiSaldi(dati.gruppo.id);
       const ora = debitiMiei(saldi, io.id).find((d) => chiave(d) === quale);
       if (!ora) { avvisa(dire('giaPari')); return null; }
       if (ora.amount_minor !== visto.amount_minor) {

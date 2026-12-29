@@ -8,5 +8,8 @@
  */
 export const vistaNuova = (): boolean => globalThis.document?.documentElement?.dataset?.vista === 'nuova';
 
+/** The five sections stand for someone who has settings: not a guest, not a wall display. */
+export const conSezioni = (items: { module: string }[]): boolean => vistaNuova() && items.some((item) => item.module === 'settings');
+
 /** "New entry" of the search means the ledger: the bare money address opens Finanze. */
 export const rottaNuova = (rotta: string): string => (vistaNuova() && rotta === '/budget' ? '/budget?tab=budget' : rotta);

@@ -274,15 +274,6 @@ export function vocePerOpzione(sectionId: string, optionKey: string, user?: Sett
   return VOCI.find((v) => v.sezioni.includes(sectionId)) ?? null;
 }
 
-function voceDiSezione(sectionId: string, optionKey?: string | null, user?: SettingsUser | null): VoceAlbero | null {
-  if (optionKey) {
-    const byOpt = vocePerOpzione(sectionId, optionKey, user);
-    if (byOpt) return byOpt;
-  }
-  if (SEZIONI_DIVISE.has(sectionId)) return null;
-  return VOCI.find((v) => v.sezioni.includes(sectionId)) ?? null;
-}
-
 function extensionLeafByPath(path: string, user: SettingsUser | null | undefined): SettingsLeaf | null {
   return settingsSheetsForDomain('modules', user).find((l) => l.path === path && l.extensionModule) ?? null;
 }
@@ -345,7 +336,7 @@ export function indirizzoImpostazioni(rawUrl: string, user?: SettingsUser | null
   const sheet = SETTINGS_LEAVES.find((l) => l.path === base);
 
   if (sectionParam) {
-    const bySection = voceDiSezione(sectionParam, optionParam, user);
+    const bySection = vocePerOpzione(sectionParam, optionParam ?? '', user);
     if (bySection) {
       if (user != null && !sezioniDiVoce(bySection, user).some((s) => s.id === sectionParam)) return '/settings';
       return buildTargetUrl(bySection, params, user);
@@ -465,7 +456,7 @@ export function cercaImpostazioni(
   const found = searchSettings(query, { user, translate: t });
   for (const { section, label } of found.sections) {
     if (SEZIONI_DIVISE.has(section.id)) continue;
-    const voce = voceDiSezione(section.id, null, user);
+    const voce = vocePerOpzione(section.id, '', user);
     if (!voce || !sezioniDiVoce(voce, user).some((s) => s.id === section.id)) continue;
     const params = new URLSearchParams({ section: section.id });
     add(label, indirizzoVoce(voce, params), contestoVoce(voce, user, true));
