@@ -542,13 +542,18 @@ function registerVisitDetailRoutes(router: any) {
       const originalWall = householdWallOf(existing.check_in, tz);
       const baseDay = vOriginalDate.value ?? originalWall?.date ?? null;
       const dayShift = baseDay ? daysBetweenDateKeys(baseDay, vDate.value) : null;
+      const shifted = (wall: { date: string; time: string }) =>
+        new Date(localToUTCPrecise(`${shiftDateKey(wall.date, dayShift!)}T${wall.time}`, tz)).toISOString();
       let checkIn;
       if (dayShift === 0) checkIn = existing.check_in;
       else if (originalWall && dayShift !== null) {
-        checkIn = new Date(localToUTCPrecise(`${shiftDateKey(originalWall.date, dayShift)}T${originalWall.time}`, tz)).toISOString();
+        checkIn = shifted(originalWall);
       } else {
         checkIn = new Date(localToUTCPrecise(`${vDate.value}T09:00:00`, tz)).toISOString();
       }
+      // The check-out moves with the day like the check-in; an open visit (NULL) stays open.
+      const outWall = dayShift ? householdWallOf(existing.check_out, tz) : null;
+      const checkOut = outWall ? shifted(outWall) : existing.check_out;
       const worker = existing.worker_id ? loadWorkerById(existing.worker_id) : null;
       withTx(db.get(), () => {
         db.get().prepare(`
@@ -557,7 +562,7 @@ function registerVisitDetailRoutes(router: any) {
           WHERE id = ?
         `).run(
           checkIn,
-          checkIn,
+          checkOut,
           effectiveDailyRate,
           vExtras.value ?? 0,
           receiptDocumentId,

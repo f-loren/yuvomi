@@ -154,6 +154,7 @@ test('POST /worker: vergebener Username -> 409 mit reason (#1909)', async () => 
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM users WHERE display_name = 'Doppelt'").get().n, 0);
 });
 
+/** @type {number} */
 let WORKER_ID;
 test('POST /worker: Admin legt Tages-Worker an -> 201 und erscheint in /workers', async () => {
   const r = await call('POST', '/worker', { as: ADM, body: { display_name: 'Putzhilfe', daily_rate: 50, rate_type: 'daily' } });
@@ -594,6 +595,33 @@ test('PUT /visits/:id: Datum+Betrag aktualisiert Besuch, Aufgabe und Kalender-Ev
   const event = db.prepare('SELECT start_datetime FROM calendar_events WHERE id = (SELECT calendar_event_id FROM housekeeping_work_sessions WHERE id = ?)').get(PAY_SESSION_ID);
   assert.equal(event.start_datetime, '2025-04-10');
 }));
+
+test('PUT /visits/:id keeps the check-out: as it is on the same day, moved with a new day, and an open visit stays open', async () => {
+  const tz = householdTimeZone(db);
+  const insert = db.prepare(`INSERT INTO housekeeping_work_sessions
+    (worker_id, check_in, check_out, daily_rate, extras, created_by, rate_type) VALUES (?, ?, ?, 50, 0, ?, 'daily')`);
+  const stored = (/** @type {number} */ id) => /** @type {{ check_in: string, check_out: string | null }} */ (
+    db.prepare('SELECT check_in, check_out FROM housekeeping_work_sessions WHERE id = ?').get(id));
+  const wall = (/** @type {string | null} */ iso) => /** @type {{ date: string, time: string }} */ (utcToWall(String(iso), tz));
+  const put = async (/** @type {number} */ id, /** @type {string} */ date) => {
+    const body = { date, original_date: wall(stored(id).check_in).date, daily_rate: 50, extras: 5 };
+    assert.equal((await call('PUT', `/visits/${id}`, { as: ADM, body })).status, 200);
+    return stored(id);
+  };
+  const times = { check_in: '2025-03-10T08:30:00.000Z', check_out: '2025-03-10T15:53:00.000Z' };
+  const worked = Number(insert.run(WORKER_ID, times.check_in, times.check_out, ADMIN).lastInsertRowid);
+  const open = Number(insert.run(WORKER_ID, times.check_in, null, ADMIN).lastInsertRowid);
+  try {
+    const { date: day } = wall(times.check_in);
+    assert.deepEqual({ ...await put(worked, day) }, times, 'only the extras changed');
+    const moved = await put(worked, '2025-03-12');
+    assert.deepEqual([wall(moved.check_out).date, wall(moved.check_out).time], ['2025-03-12', wall(times.check_out).time]);
+    assert.equal((await put(open, day)).check_out, null, 'still open');
+    assert.equal((await put(open, '2025-03-12')).check_out, null, 'still open on the new day');
+  } finally {
+    db.prepare('DELETE FROM housekeeping_work_sessions WHERE id IN (?, ?)').run(worked, open);
+  }
+});
 
 test('POST /visits/:id/pay: markiert verknüpfte Aufgabe als done', async () => {
   const r = await call('POST', `/visits/${PAY_SESSION_ID}/pay`, { as: ADM });

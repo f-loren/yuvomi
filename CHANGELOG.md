@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Editing a housekeeping visit keeps its check-out time.** Saving a visit, for example to change
+  the extras or attach a receipt, set the check-out to the check-in and so lost the worked time, and
+  it checked out a visit that was still open. A new day now moves both times, and an open visit
+  stays open.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added
