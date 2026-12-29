@@ -65,7 +65,6 @@ const SEEN_QUIET_MS = 24 * 60 * 60 * 1000; // 24 Stunden
 const AUTO_HIDE_MS = 15000;
 
 class YuvomiInstallPrompt extends HTMLElement {
-  declare _deferredPrompt: null;
   declare _shadow: ShadowRoot;
   declare _currentIsIOS?: boolean;
   declare _autoHideTimer?: ReturnType<typeof setTimeout>;
@@ -77,7 +76,6 @@ class YuvomiInstallPrompt extends HTMLElement {
 
   constructor() {
     super();
-    this._deferredPrompt = null;
     this._shadow = this.attachShadow({ mode: 'open' });
   }
 
@@ -134,7 +132,6 @@ class YuvomiInstallPrompt extends HTMLElement {
    */
   disconnectedCallback(): void {
     clearTimeout(this._autoHideTimer);
-    window.removeEventListener('beforeinstallprompt', this._onBeforeInstall!);
     if (this._offInteraction) this._offInteraction();
     if (this._offInstallState) this._offInstallState();
     if (this._onLocaleChanged) {
@@ -539,7 +536,6 @@ class YuvomiInstallPrompt extends HTMLElement {
     } catch (err) {
       console.error('[yuvomi-install-prompt] Fehler:', err);
     }
-    this._deferredPrompt = null;
   }
 
   /** Dismiss: 7 Tage merken, Interaction-Counter zurücksetzen, Banner entfernen */

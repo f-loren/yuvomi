@@ -1,8 +1,7 @@
 /** Pure fasting timer and dial calculations shared by the page and tests. */
-import { formatUnit, t } from '../i18n.js';
+import { formatUnit } from '../i18n.js';
 
 const MAX_GOAL_HOURS = 14 * 24;
-const MINUTE = 60 * 1000;
 const DAY_MINUTES = 24 * 60;
 
 interface FastingViewParams {
@@ -50,19 +49,6 @@ interface FastingDialModel {
   additionalDays: number;
   zones: FastingZone[];
   goalMinutes: number | null;
-}
-
-interface FastingTimerModel {
-  elapsedMinutes: number;
-  dayCount: number;
-  goalReached: boolean;
-  goalDeltaMinutes: number;
-}
-
-interface FastingTimerOptions {
-  startAt?: string | number;
-  goalMinutes?: number | string | null;
-  now?: Date | string | number;
 }
 
 interface FastingDialOptions {
@@ -118,11 +104,6 @@ export function fastingStatsQuery(view: FastingViewParams): string {
 
 export function shouldLoadFastingStats(stats: unknown, statsError: boolean = false): boolean {
   return stats === undefined || statsError;
-}
-
-export function fastingCompletionCalendarHint(timeZone: string | null | undefined): string {
-  if (!timeZone) return '';
-  return `${t('health.fasting.completedFrom')} / ${t('health.fasting.completedTo')}: ${t('settings.timezoneLabel')} - ${timeZone}`;
 }
 
 /**
@@ -187,27 +168,6 @@ export function normalizeGoalHours(value: unknown): number | null {
   if (!Number.isSafeInteger(hours) || hours < 1) throw new Error('Goal must use whole hours from 1 to 336.');
   if (hours > MAX_GOAL_HOURS) throw new Error('Goal cannot exceed 336 hours.');
   return hours * 60;
-}
-
-function elapsedMinutes(startAt: string | number, now: Date | string | number = new Date()): number {
-  const start = new Date(startAt);
-  const end = now instanceof Date ? now : new Date(now);
-  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
-    throw new Error('Fasting timestamps must be valid dates.');
-  }
-  return Math.max(0, Math.floor((end.getTime() - start.getTime()) / MINUTE));
-}
-
-export function fastingTimerModel({ startAt, goalMinutes = null, now = new Date() }: FastingTimerOptions = {}): FastingTimerModel {
-  const elapsed = elapsedMinutes(startAt!, now);
-  const goal = goalMinutes === null || goalMinutes === undefined ? null : Number(goalMinutes);
-  const goalReached = goal !== null && Number.isFinite(goal) && elapsed >= goal;
-  return {
-    elapsedMinutes: elapsed,
-    dayCount: Math.floor(elapsed / DAY_MINUTES),
-    goalReached,
-    goalDeltaMinutes: goalReached ? elapsed - goal! : 0,
-  };
 }
 
 export function fastingDialModel({ elapsedMinutes: rawElapsed = 0, goalMinutes = null, zoneMode = 'timer' }: FastingDialOptions = {}): FastingDialModel {

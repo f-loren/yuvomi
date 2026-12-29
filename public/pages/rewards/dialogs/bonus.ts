@@ -15,7 +15,7 @@ import { wireTablist } from '/utils/tablist.ts';
 import { attachSegmentIndicator } from '/utils/segment-indicator.ts';
 import { reloadAfterSave } from '/utils/reload-after-save.ts';
 import { rewardsHooks } from '../state.ts';
-import { rewardsErrorSentence, toast, readOnly, pointsLabel, enrolledMembers, dialogBody } from '../common.ts';
+import { rewardsErrorSentence, toast, readOnly, pointsLabel, balances, dialogBody } from '../common.ts';
 
 /**
  * BONUS: GUTSCHRIFT ODER ABZUG, IMMER EINE POSITIVE ZAHL (Critique R24,
@@ -28,7 +28,7 @@ import { rewardsErrorSentence, toast, readOnly, pointsLabel, enrolledMembers, di
  */
 export function openBonusModal() {
   if (readOnly()) return;
-  const members = enrolledMembers();
+  const members = balances();
   if (!members.length) { confirmModal(t('rewards.emptyOverviewAdmin'), { confirmLabel: t('rewards.gotIt') }); return; }
   const kinds = [['credit', 'rewards.bonusKindCredit'], ['debit', 'rewards.bonusKindDebit']];
   const body = html`

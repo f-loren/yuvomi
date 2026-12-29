@@ -84,7 +84,7 @@ test('a due meal reminder is a row of the today sheet, and silent with the meal 
   const due = { pendingReminders: [{ id: 3, entity_type: 'meal', entity_id: 16, entity_title: 'Chili' }] };
   const ctx = {
     todayKey: '2026-10-23', tomorrowKey: '2026-10-24', nowTime: '09:00', existing: [],
-    isAdmin: false, viewer: null, moduleOff: () => false, canSeeWidget: () => true, widgetShown: () => false,
+    viewer: null, moduleOff: () => false, canSeeWidget: () => true, widgetShown: () => false,
   };
   assert.deepEqual(reminders.collect(due, ctx).map((row) => `${row.title} ${row.route}`), ['Chili /meals']);
   assert.equal(reminders.collect(due, { ...ctx, moduleOff: (/** @type {string} */ module) => module === 'meals' }).length, 0);

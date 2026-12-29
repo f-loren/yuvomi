@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const {
-  WARRANTY_ALERT_DAYS, warrantyEndDateKey, warrantyStatus, hasWarrantyAlert,
+  WARRANTY_ALERT_DAYS, warrantyEndDateKey, warrantyStatus,
   dateStatus, hasUpcomingDeadline, countUpcomingDeadlines,
 } = await import('../public/utils/inventory-warranty.ts');
 
@@ -53,13 +53,6 @@ test('die expiring-Schwelle ist inklusiv und endet exakt nach WARRANTY_ALERT_DAY
   assert.equal(pastThreshold.endDateKey, '2026-08-29');
   assert.equal(pastThreshold.days, 31);
   assert.equal(pastThreshold.state, 'valid');
-});
-
-test('hasWarrantyAlert ist false für valid, true für expiring/expired', () => {
-  assert.equal(hasWarrantyAlert(item({ purchase_date: '2026-01-01', warranty_months: 24 }), TODAY), false);
-  assert.equal(hasWarrantyAlert(item({ purchase_date: '2026-07-01', warranty_months: 1 }), TODAY), true);
-  assert.equal(hasWarrantyAlert(item({ purchase_date: '2020-01-01', warranty_months: 12 }), TODAY), true);
-  assert.equal(hasWarrantyAlert(item(), TODAY), false);
 });
 
 test('dateStatus ohne Datum ist null', () => {

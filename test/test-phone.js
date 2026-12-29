@@ -12,7 +12,7 @@ import { registerHooks } from 'node:module';
 import Database from 'better-sqlite3-multiple-ciphers';
 
 import {
-  __primePhoneLib, createAsYouType, formatPhoneDisplay, toTelHref, isPlausiblePhone, countryFromRegion,
+  __primePhoneLib, createAsYouType, getPhoneFormatter, countryFromRegion,
 } from '../public/utils/phone.ts';
 import { toE164, defaultCountryFromConfig, countryFromRegion as srvCountryFromRegion } from '../server/utils/phone.js';
 import { MIGRATIONS, _setTestDatabase, _resetTestDatabase } from '../server/db.js';
@@ -33,11 +33,14 @@ function buildFullDb() {
 // ------------------------------------------------------------------
 // Phase 1 - Frontend-Wrapper (lädt das Paket selbst, net-frei)
 // ------------------------------------------------------------------
+/** The formatter the contacts page works with; the package is installed, so it is there. */
+const formatter = async () => /** @type {NonNullable<Awaited<ReturnType<typeof getPhoneFormatter>>>} */ (await getPhoneFormatter());
+
 describe('phone.js (Frontend-Wrapper)', () => {
   before(() => __primePhoneLib(null));
 
   it('lädt die Bibliothek über den dynamischen Import: Anzeige und Tipphilfe', async () => {
-    assert.equal(await formatPhoneDisplay('+49 30 12345678', 'DE'), '030 12345678');
+    assert.equal((await formatter()).display('+49 30 12345678', 'DE'), '030 12345678');
     const typing = await createAsYouType('DE');
     assert.ok(typing, 'keine Tipphilfe - der Import ist gescheitert');
     assert.equal(typing.input('03012345678'), '030 12345678');
@@ -47,38 +50,38 @@ describe('phone.js (Frontend-Wrapper)', () => {
   // als der Server (1.13.15): laufen beide wieder auseinander, wird das hier rot.
   it('Browser und Server lesen eine Nummer gleich (ein gemeinsamer Paketstand)', async () => {
     for (const [value, country] of [['+5590312345678', 'BR'], ['0650 123456', 'MA'], ['030 12345678', 'DE']]) {
-      assert.equal(await toTelHref(value, country), `tel:${toE164(value, country)}`, value);
+      assert.equal((await formatter()).tel(value, country), `tel:${toE164(value, country)}`, value);
     }
   });
 
   it('formatiert national bei gleichem Land', async () => {
-    assert.equal(await formatPhoneDisplay('030 12345678', 'DE'), '030 12345678');
-    assert.equal(await formatPhoneDisplay('+493012345678', 'DE'), '030 12345678');
+    assert.equal((await formatter()).display('030 12345678', 'DE'), '030 12345678');
+    assert.equal((await formatter()).display('+493012345678', 'DE'), '030 12345678');
   });
 
   it('formatiert international bei fremdem Land', async () => {
-    assert.equal(await formatPhoneDisplay('+12025550173', 'DE'), '+1 202 555 0173');
+    assert.equal((await formatter()).display('+12025550173', 'DE'), '+1 202 555 0173');
   });
 
   it('gibt nicht-parsbare Werte 1:1 als Rohwert zurück', async () => {
-    assert.equal(await formatPhoneDisplay('kein Anschluss', 'DE'), 'kein Anschluss');
-    assert.equal(await formatPhoneDisplay('', 'DE'), '');
+    assert.equal((await formatter()).display('kein Anschluss', 'DE'), 'kein Anschluss');
+    assert.equal((await formatter()).display('', 'DE'), '');
   });
 
   it('tel:-Link nutzt bevorzugt E.164', async () => {
-    assert.equal(await toTelHref('030 12345678', 'DE'), 'tel:+493012345678');
-    assert.equal(await toTelHref('+1 202 555 0173', 'DE'), 'tel:+12025550173');
+    assert.equal((await formatter()).tel('030 12345678', 'DE'), 'tel:+493012345678');
+    assert.equal((await formatter()).tel('+1 202 555 0173', 'DE'), 'tel:+12025550173');
   });
 
   it('tel:-Link fällt bei nicht-parsbarem Wert auf den Rohwert zurück', async () => {
     // Reiner Text ohne Ziffern ist nicht parsebar → Rohwert bleibt erhalten.
-    assert.equal(await toTelHref('Durchwahl', 'DE'), 'tel:Durchwahl');
+    assert.equal((await formatter()).tel('Durchwahl', 'DE'), 'tel:Durchwahl');
   });
 
   it('Plausibilität ist unverbindlich und nie blockierend', async () => {
-    assert.equal(await isPlausiblePhone('030 12345678', 'DE'), true);
-    assert.equal(await isPlausiblePhone('1', 'DE'), false);     // zu kurz
-    assert.equal(await isPlausiblePhone('', 'DE'), true);       // leer → kein Warnhinweis
+    assert.equal((await formatter()).plausible('030 12345678', 'DE'), true);
+    assert.equal((await formatter()).plausible('1', 'DE'), false);     // zu kurz
+    assert.equal((await formatter()).plausible('', 'DE'), true);       // leer → kein Warnhinweis
   });
 
   it('countryFromRegion leitet ISO-Land aus BCP-47 ab', () => {
@@ -100,15 +103,13 @@ describe('phone.js (Frontend-Wrapper)', () => {
       },
     });
     try {
-      assert.equal(await formatPhoneDisplay('+49 30 12345678', 'DE'), '+49 30 12345678');
-      assert.equal(await toTelHref('+49 30 12345678', 'DE'), 'tel:+493012345678');
-      assert.equal(await isPlausiblePhone('1', 'DE'), true); // ohne Lib nie warnen
+      assert.equal(await getPhoneFormatter(), null);
       assert.equal(await createAsYouType('DE'), null);
-      assert.equal(refused, 4, 'der Import lief nicht über utils/phone-lib.ts');
+      assert.equal(refused, 2, 'der Import lief nicht über utils/phone-lib.ts');
     } finally {
       offline.deregister();
     }
-    assert.equal(await formatPhoneDisplay('+49 30 12345678', 'DE'), '030 12345678', 'kein neuer Versuch nach dem Fehlschlag');
+    assert.equal((await formatter()).display('+49 30 12345678', 'DE'), '030 12345678', 'kein neuer Versuch nach dem Fehlschlag');
   });
 });
 

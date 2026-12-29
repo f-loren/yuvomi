@@ -15,7 +15,7 @@ import { isRedeemable } from '/utils/reward-goal.ts';
 import { reloadAfterSave } from '/utils/reload-after-save.ts';
 import { isGone } from '/utils/friendly-error.ts';
 import { state, rewardsHooks } from '../state.ts';
-import { rewardsErrorSentence, toast, isAdmin, actingAsDisplay, readOnly, fmtPoints, pointsLabel, balanceOf, redeemVerb, enrolledMembers, dialogBody } from '../common.ts';
+import { rewardsErrorSentence, toast, isAdmin, actingAsDisplay, readOnly, fmtPoints, pointsLabel, balanceOf, redeemVerb, balances, dialogBody } from '../common.ts';
 import { isMoneyRequest } from '../money/format.ts';
 import type { ApiErrorLike, Redemption } from '../types.ts';
 
@@ -24,7 +24,7 @@ export async function openRedeemModal(memberId: number | null, presetItemId: num
   // fuer DIESE Person offen steht, hat `displayMayRedeemFor()` am Knopf schon
   // beantwortet - mit der Antwort des Servers, nicht mit einer zweiten Regel.
   if (!actingAsDisplay() && readOnly()) return;
-  const members = enrolledMembers();
+  const members = balances();
   const me = state.overview?.me;
   const defaultMember = memberId ?? (members.some((m) => m.id === me) ? me : members[0]?.id) ?? null;
   const affordable = (state.overview?.catalog || []).filter(isRedeemable);

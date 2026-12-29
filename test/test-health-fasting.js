@@ -4,7 +4,6 @@ import { fastingHelpHtml } from '../public/components/fasting-help.ts';
 import { renderFastingStats } from '../public/components/health-fasting-insights.ts';
 import {
   normalizeGoalHours,
-  fastingTimerModel,
   fastingDialModel,
   formatFastingDuration,
   formatFastingClock,
@@ -12,7 +11,6 @@ import {
   fastingDisplayModel,
   fastingServerDate,
   fastingServerClock,
-  fastingCompletionCalendarHint,
   fastingHistoryQuery,
   fastingStatsQuery,
   shouldLoadFastingStats,
@@ -21,12 +19,10 @@ import { withLocales } from './i18n-env.js';
 import { parseHtml } from './fake-dom.js';
 import { litDocument, markupOf } from './lit-markup.js';
 
-test('journal filters stay out of stats requests and completion hints name their calendar', () => {
+test('journal filters stay out of stats requests', () => {
   const view = { self: 1, subject: 2, from: '2026-09-01', to: '2026-09-30' };
   assert.equal(fastingHistoryQuery(view), '?user_id=2&from=2026-09-01&to=2026-09-30');
   assert.equal(fastingStatsQuery(view), '?user_id=2');
-  assert.equal(fastingCompletionCalendarHint('Europe/Prague'), 'health.fasting.completedFrom / health.fasting.completedTo: settings.timezoneLabel - Europe/Prague');
-  assert.equal(fastingCompletionCalendarHint(''), '');
 });
 
 test('insights reload only when absent or after a failed request', () => {
@@ -96,20 +92,6 @@ test('display preference cannot count down without a goal and progress always fi
   assert.equal(over.progress, 100);
 });
 
-
-test('timer uses instants and marks an over-goal fast without stopping it', () => {
-  const model = fastingTimerModel({
-    startAt: '2026-09-13T08:00:00.000Z',
-    goalMinutes: 960,
-    now: new Date('2026-09-14T02:30:00.000Z'),
-  });
-  assert.deepEqual(model, {
-    elapsedMinutes: 1110,
-    dayCount: 0,
-    goalReached: true,
-    goalDeltaMinutes: 150,
-  });
-});
 
 test('dial caps explicit segments at fourteen and zones only belong to day one', () => {
   const model = fastingDialModel({

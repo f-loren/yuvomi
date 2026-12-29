@@ -35,7 +35,7 @@
  */
 
 import { t, formatTime } from '/i18n.js';
-import { canSeeWidget as canSeeWidgetDefault, isPermAdmin, moduleAccess } from '/permissions.ts';
+import { canSeeWidget as canSeeWidgetDefault, moduleAccess } from '/permissions.ts';
 import { MODULE_ICON } from '/nav-icons.ts';
 import { isBirthdayKind, yearlyDayIcon } from '/shared/yearly-day-kinds.ts';
 import { zonedDateKey, zonedTimeKey } from '/shared/timezone.ts';
@@ -139,7 +139,6 @@ interface TodaySheetContext {
   todayKey?: string;
   tomorrowKey?: string;
   nowTime?: string;
-  isAdmin: boolean;
   viewer: SheetPerson | null;
   moduleOff: (module: string) => boolean;
   canSeeWidget: (widgetId: string) => boolean;
@@ -153,7 +152,6 @@ interface TodaySheetContextOptions {
   tomorrowKey?: string;
   nowTime?: string;
   cfg?: Array<{ id: string; visible?: boolean }>;
-  isAdmin?: boolean;
   viewer?: SheetPerson | null;
   isModuleDisabled?: (module: string) => boolean;
   canSeeWidget?: (widgetId: string) => boolean;
@@ -168,7 +166,6 @@ interface TodaySheetSource {
   widget: string | null;
   settled?: (data: TodaySheetData | null | undefined, ctx: TodaySheetContext) => boolean;
   collect(data: TodaySheetData | null | undefined, ctx?: TodaySheetContext): TodaySheetRow[];
-  allowed?: (ctx: TodaySheetContext) => boolean;
 }
 
 /** Zeitlose Plaetze im Tag - dieselben drei Stufen, die das Programm schon kennt. */
@@ -555,7 +552,7 @@ export function sourceSpeaks(source: TodaySheetSource, ctx: TodaySheetContext): 
   if (source.module && ctx.moduleOff(source.module)) return false;
   if (source.widget && !ctx.canSeeWidget(source.widget)) return false;
   if (source.widget && ctx.widgetShown(source.widget)) return false;
-  return source.allowed ? Boolean(source.allowed(ctx)) : true;
+  return true;
 }
 
 /** Module, die ein Display auf der Wand zeigen darf, obwohl sein Credential
@@ -569,7 +566,7 @@ const WALL_DISPLAY_MODULES = new Set(['meals', 'shopping', 'housekeeping', 'wast
  * @param options
  */
 export function todaySheetContext({
-  todayKey, tomorrowKey, nowTime, cfg = [], isAdmin = isPermAdmin(), viewer = null,
+  todayKey, tomorrowKey, nowTime, cfg = [], viewer = null,
   isModuleDisabled = () => false,
   canSeeWidget = canSeeWidgetDefault,
   existing = [],
@@ -595,7 +592,7 @@ export function todaySheetContext({
   // `sourceSpeaks()`, obwohl die Daten ankommen (#2753). Die fuenf Widgets
   // heissen wie ihre Module. Das Cockpit des Displays fragt ohne `isDisplay`.
   const canSee = (widget: string): boolean => (isDisplay && WALL_DISPLAY_MODULES.has(widget)) || canSeeWidget(widget);
-  return { todayKey, tomorrowKey, nowTime, isAdmin, viewer, moduleOff, canSeeWidget: canSee, widgetShown, existing, healthScope };
+  return { todayKey, tomorrowKey, nowTime, viewer, moduleOff, canSeeWidget: canSee, widgetShown, existing, healthScope };
 }
 
 /** Die Zeilen aller sprechenden Quellen, plus ob eine davon „heute erledigt" meldet. */

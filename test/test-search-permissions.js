@@ -432,7 +432,7 @@ test('Haushaltweit abgeschaltet: die Trefferart faellt, auch fuer den Admin, und
 // So stand die Entsorgung monatelang in der Antwort, aber in keiner Kachel.
 // --------------------------------------------------------------------------
 test('Die Suchoberflaeche kennt genau die Trefferarten der Antwort, jede mit Siegel und Text', async () => {
-  const { SEARCH_SECTIONS, searchScopeModules, searchResultCount } = await import('../public/utils/search-sections.ts');
+  const { SEARCH_SECTIONS, searchResultCount } = await import('../public/utils/search-sections.ts');
   const { MODULE_ICON } = await import('../public/nav-icons.ts');
   const { emptySearchResults } = await import('../server/services/search.js');
   const { readFileSync } = await import('node:fs');
@@ -450,8 +450,6 @@ test('Die Suchoberflaeche kennt genau die Trefferarten der Antwort, jede mit Sie
 
   const body = await searchAs(KID);
   assert.equal(searchResultCount(body), BUCKETS.length, 'jede Trefferart zaehlt mit');
-  assert.ok(searchScopeModules().includes('waste'), 'die Entsorgung hat ihre Kachel');
-  assert.ok(!searchScopeModules((m) => m !== 'budget').includes('budget'), 'ein nicht verfuegbares Modul faellt heraus');
 });
 
 // --------------------------------------------------------------------------

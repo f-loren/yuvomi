@@ -131,19 +131,6 @@ export const SEARCH_SECTIONS: ReadonlyArray<SearchSection> = Object.freeze([
   { bucket: 'waste', labelKey: 'nav.waste', module: 'waste', route: (i) => `/waste?type=${i.id}` },
 ]);
 
-/**
- * Die durchsuchten Module: jedes einmal, in der Reihenfolge der Sektionen, und
- * nur die, die der Betrachter hat (`isAvailable(module)`). Bis 2026-09-28 waren
- * das auch die Kacheln im Leerzustand - denen fehlten damit Schichtplan,
- * Haushaltshilfe, Belohnungen und Mahlzeiten (keine Daten in der Suche). Die
- * Kacheln sind jetzt die sichtbaren Navigationsziele (shell/router/nav-items.ts).
- * @param isAvailable
- * @returns Navigations-Module
- */
-export function searchScopeModules(isAvailable: (module: string) => boolean = () => true): string[] {
-  return [...new Set(SEARCH_SECTIONS.map((s) => s.module))].filter((m) => isAvailable(m));
-}
-
 /** Alle Treffer einer Antwort gezaehlt - ueber die Liste, nicht ueber eine zweite Aufzaehlung. */
 export function searchResultCount(data: Record<string, unknown>): number {
   return SEARCH_SECTIONS.reduce((sum, s) => sum + (Array.isArray(data?.[s.bucket]) ? (data[s.bucket] as unknown[]).length : 0), 0);

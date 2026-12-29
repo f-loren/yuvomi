@@ -163,11 +163,6 @@ async function loadModuleLocales(module: string | ExtensionLocaleModule): Promis
   return { loaded: true, complete };
 }
 
-/** Laedt alle vom Server gemeldeten locale-Dateien des Moduls. */
-export async function loadExtensionLocales(module: string | ExtensionLocaleModule): Promise<boolean> {
-  return (await loadModuleLocales(module)).loaded;
-}
-
 // Fingerabdruck des zuletzt geladenen Modulsatzes. Der Router ruft diese
 // Funktion nach JEDER /modules-Abfrage (alle 30 s); ohne den Vergleich holte
 // jeder Takt alle Sprachdateien aller Module mit no-store neu.

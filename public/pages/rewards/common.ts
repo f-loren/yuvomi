@@ -354,7 +354,3 @@ export function wireGoalPickers(root: ParentNode, shown: (goalId: number | null)
 export function redeemVerb() {
   return isAdmin() ? t('rewards.redeem') : t('rewards.request');
 }
-
-export function enrolledMembers() {
-  return balances();
-}

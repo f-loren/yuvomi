@@ -7,7 +7,7 @@
  *                 i18n.js (t)
  *
  * API:
- *   openModal({ title, content, onSave, onDelete, onClose, size,
+ *   openModal({ title, content, onSave, onClose, size,
  *               initialFocus, headerAction, staged }) → void
  *               (`staged`: Buehne zuerst, Formular nach dem ersten Bild;
  *               `content` darf dann eine Funktion sein - siehe _canStage)

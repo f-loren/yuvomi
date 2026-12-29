@@ -179,7 +179,7 @@ export function renderBody() {
   // DER SALDO FUEHRT (Critique R18): eine Display-Stufe in der Seitenleiste,
   // Einnahmen und Ausgaben eine Stufe leiser (panel.css `.metric-card--lead`).
   const balanceCard = html`
-      <div class="metric-card budget-balance-card ${balanceTone} ${(leadCardClass as (value: string) => string)(amountByRole(s.balance, 'balance', { currency: viewCurrency() }).text)}">
+      <div class="metric-card budget-balance-card ${balanceTone} ${leadCardClass()}">
         <div class="metric-card__label">${t('budget.balance')}</div>
         <div class="metric-card__value">${amountByRole(s.balance, 'balance', { currency: viewCurrency() }).text}</div>
         ${p && !balanceNeutral ? renderTrend(s.balance, p.balance, prevLabel) : nothing}

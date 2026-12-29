@@ -68,11 +68,6 @@ export function isSoloHousehold(): boolean {
   return _size === 1;
 }
 
-/** Die gezaehlte Groesse, oder `null`, solange keine Auth-Antwort da war. */
-export function getHouseholdSize(): number | null {
-  return _size;
-}
-
 let _otherReaders: Set<string> | null = null;
 
 /**

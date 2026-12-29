@@ -137,45 +137,6 @@ export async function getPhoneFormatter(): Promise<PhoneFormatter | null> {
 }
 
 /**
- * Formatiert eine Nummer zur Anzeige: national bei gleichem Land, sonst
- * international. Nicht-parsbare Werte bleiben UNVERÄNDERT.
- * @param value - roher Wert (Source of Truth, bleibt unberührt)
- * @param [defaultCountry] - ISO-3166-Alpha-2 (z. B. 'DE')
- * @returns
- */
-export async function formatPhoneDisplay(value: string | null | undefined, defaultCountry?: string | null): Promise<string> {
-  const fmt = await getPhoneFormatter();
-  return fmt ? fmt.display(value, defaultCountry) : String(value ?? '');
-}
-
-/**
- * Liefert einen tel:-Href. Bevorzugt E.164 (nur zur Laufzeit abgeleitet, NICHT
- * gespeichert); fällt sonst auf wählbare Zeichen / den Rohwert zurück.
- * @param value - roher Wert
- * @param [defaultCountry] - ISO-3166-Alpha-2
- * @returns
- */
-export async function toTelHref(value: string | null | undefined, defaultCountry?: string | null): Promise<string> {
-  const fmt = await getPhoneFormatter();
-  if (fmt) return fmt.tel(value, defaultCountry);
-  const raw = String(value ?? '');
-  const dialable = raw.replace(/[^\d+*#]/g, '');
-  return `tel:${dialable || raw}`;
-}
-
-/**
- * Unverbindliche Plausibilitätsprüfung (nie blockierend). Leer → true (kein
- * Warnhinweis), nicht ladbare Lib → true (nie fälschlich warnen).
- * @param value - roher Wert
- * @param [defaultCountry] - ISO-3166-Alpha-2
- * @returns
- */
-export async function isPlausiblePhone(value: string | null | undefined, defaultCountry?: string | null): Promise<boolean> {
-  const fmt = await getPhoneFormatter();
-  return fmt ? fmt.plausible(value, defaultCountry) : true;
-}
-
-/**
  * Liefert eine AsYouType-Formatter-Instanz (visuelle Tipphilfe). Gibt null zurück,
  * wenn die Lib (noch) nicht geladen ist - der Aufrufer nutzt dann keine Hilfe.
  * @param [defaultCountry] - ISO-3166-Alpha-2

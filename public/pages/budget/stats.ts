@@ -207,11 +207,6 @@ function renderShell(): void {
       <div id="budget-stats-body" tabindex="-1"></div>
     </div>
   `);
-  wire();
-}
-
-function wire(): void {
-  // Nichts mehr zu verdrahten: die Aufloesung waehlt der Kopf (budget.js).
 }
 
 function renderBodyContent(body: HTMLElement): void {

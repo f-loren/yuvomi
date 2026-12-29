@@ -43,7 +43,6 @@ export interface ModalOptions {
    */
   mount?: (body: HTMLElement, lifecycle: DialogLifecycle) => unknown;
   onSave?: (panel: any, lifecycle: DialogLifecycle) => unknown;
-  onDelete?: unknown;
   onClose?: () => unknown;
   /** Asked before a close the user starts (not `force`). False keeps the dialog open (#1630). */
   beforeClose?: () => boolean | Promise<boolean>;

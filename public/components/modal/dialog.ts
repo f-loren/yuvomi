@@ -39,7 +39,6 @@ interface CloseOptions { force?: boolean; context?: OwnDialog | null }
  * @param opts.mount  - zeichnet den Rumpf selbst (Renderer wie lit-html), siehe ModalOptions.mount
  * @param opts.onSave   - Callback, wird nach Einfügen in DOM aufgerufen
  * @param opts.onClose  - Callback, wird aufgerufen wenn das Modal geschlossen wird
- * @param opts.onDelete - Falls vorhanden, wird ein Löschen-Button eingebaut
  * @param opts.size - 'sm' (400px) | 'md' (520px) | 'lg' (680px) | 'xl' (min(960px, 95vw)); Breiten siehe layout.css .modal-panel--*
  * @param opts.initialFocus - siehe applyInitialFocus
  *   (ein Selektor ab `#`, `.` oder `[` nennt das Pflichtfeld, resolveInitialFocus);
@@ -55,7 +54,7 @@ interface CloseOptions { force?: boolean; context?: OwnDialog | null }
  *   selbst aufgemacht hat, bekommt das NICHT: dort ist der erste Klick Absicht.
  */
 export function openModal({
-  title, content = '', mount, onSave, onDelete, onClose, beforeClose, size = 'md',
+  title, content = '', mount, onSave, onClose, beforeClose, size = 'md',
   initialFocus = 'first-field', headerAction = null, dirtyGuard = true,
   pointerDeadTime = false, staged = false,
 }: ModalOptions = {}): DialogHandle {

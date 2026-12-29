@@ -95,11 +95,6 @@ export function layoutHintTiles(fallbackSizes: string[]): { sizes: string[]; spa
   return { sizes, spans: sizes.map((_, i) => (Number.isInteger(rows[i]) && rows[i] > 0 && rows[i] <= SPAN_MAX ? rows[i] : 0)) };
 }
 
-/** Gemerkte Formen, sonst die uebergebenen Standardformen. */
-export function layoutHintSizes(fallbackSizes: string[]): string[] {
-  return layoutHintTiles(fallbackSizes).sizes;
-}
-
 /** Gemerkter Abfragepfad, sonst der uebergebene Standardpfad. */
 export function layoutHintQuery(fallbackQuery: string): string {
   const { query } = readHint();

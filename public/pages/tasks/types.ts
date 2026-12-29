@@ -183,7 +183,6 @@ export interface TaskPageState {
   defaultVisibility?: string;
   showCreator: boolean;
   defaultLocked?: boolean;
-  expandedTasks: Set<number>;
   collapsedGroups: Set<string>;
   collapsedKanbanCols: Set<string>;
   filterSheet: any;

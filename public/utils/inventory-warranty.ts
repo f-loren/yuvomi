@@ -84,12 +84,6 @@ export function warrantyStatus(item: WarrantyItem, todayKey: string = householdT
   return { state, endDateKey, days };
 }
 
-/** Trifft der Listen-Hinweis zu (läuft bald ab ODER bereits abgelaufen)? */
-export function hasWarrantyAlert(item: WarrantyItem, todayKey: string = householdToday()): boolean {
-  const status = warrantyStatus(item, todayKey);
-  return !!status && status.state !== 'valid';
-}
-
 /**
  * Wie lange eine ABGELAUFENE Garantie noch Aufmerksamkeit verlangt, in Tagen
  * nach ihrem Ende (Critique 2026-09-26). Gegen eine abgelaufene Garantie ist

@@ -121,11 +121,6 @@ export function getExtensionWidgetMeta(id: string): ExtensionWidgetMeta | null {
   return extensionWidgetCatalog().find((w) => w.id === id) || null;
 }
 
-export function extensionModuleForWidget(id: string): string | null {
-  const meta = getExtensionWidgetMeta(id);
-  return meta?.permissionModuleKey || null;
-}
-
 // Same rule as dashboard-widgets.js defaultInsertIndex: follow the predecessor
 // in widgetIdOrder; if none is present, insert at 0 — never append. Appending
 // made every stored layout read as user-ordered and dropped the grid out of
