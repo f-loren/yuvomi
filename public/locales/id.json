@@ -3958,6 +3958,7 @@
         "icsErrorHttpStatus": "Alamat tidak memberikan kalender (respons {{status}}). Periksa alamatnya atau coba lagi nanti.",
         "icsErrorTooLarge": "Kalender di alamat ini lebih besar dari {{limit_mb}} MB dan tidak dapat diambil.",
         "icsErrorTooManyEvents": "Kalender berisi terlalu banyak acara atau pengulangan dan tidak diimpor.",
+        "icsErrorNotCalendar": "Alamat tidak memberikan kalender, mungkin halaman masuk atau halaman galat.",
         "backupRestoreErrorFileEmpty": "File yang dipilih kosong. Pilih file cadangan yang diunduh Yuvomi. Tidak ada yang diubah di sini.",
         "backupRestoreErrorNotYuvomi": "File ini adalah database, tetapi bukan milik Yuvomi. Pilih file cadangan yang diunduh Yuvomi. Tidak ada yang diubah di sini.",
         "backupRestoreErrorNewerVersion": "Cadangan ini berasal dari versi Yuvomi yang lebih baru. Perbarui Yuvomi terlebih dahulu, lalu pulihkan. Tidak ada yang diubah di sini.",

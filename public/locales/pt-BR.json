@@ -3939,6 +3939,7 @@
         "icsErrorHttpStatus": "O endereço não entregou um calendário (resposta {{status}}). Verifique o endereço ou tente novamente mais tarde.",
         "icsErrorTooLarge": "O calendário neste endereço tem mais de {{limit_mb}} MB e não pode ser obtido.",
         "icsErrorTooManyEvents": "O calendário tem eventos ou repetições demais e não será importado.",
+        "icsErrorNotCalendar": "O endereço não entregou um calendário, talvez uma página de login ou de erro.",
         "backupRestoreErrorFileEmpty": "O arquivo selecionado está vazio. Escolha o arquivo de backup que o Yuvomi baixou. Nada foi alterado aqui.",
         "backupRestoreErrorNotYuvomi": "O arquivo é um banco de dados, mas não do Yuvomi. Escolha um arquivo de backup que o Yuvomi baixou. Nada foi alterado aqui.",
         "backupRestoreErrorNewerVersion": "Este backup vem de uma versão mais nova do Yuvomi. Atualize o Yuvomi primeiro e depois restaure-o. Nada foi alterado aqui.",

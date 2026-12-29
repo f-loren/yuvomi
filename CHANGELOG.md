@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A calendar address that answers with a web page no longer empties the subscription.** A sign-in
+  page, a captive portal or an error page sent as success read as a calendar without events, so the
+  sync removed them all with their reminders and assignments. The sync now fails, keeps what is stored
+  and says so; a one-time import from such an address says so too.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

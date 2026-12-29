@@ -3939,6 +3939,7 @@
         "icsErrorHttpStatus": "Adres bir takvim vermedi (yanıt {{status}}). Adresi kontrol et veya daha sonra yeniden dene.",
         "icsErrorTooLarge": "Bu adresteki takvim {{limit_mb}} MB'tan büyük ve alınamıyor.",
         "icsErrorTooManyEvents": "Takvimde çok fazla etkinlik veya tekrar var ve içe aktarılmıyor.",
+        "icsErrorNotCalendar": "Adres bir takvim vermedi, belki bir oturum açma veya hata sayfası.",
         "backupRestoreErrorFileEmpty": "Seçilen dosya boş. Yuvomi’nin indirdiği yedek dosyasını seç. Burada hiçbir şey değiştirilmedi.",
         "backupRestoreErrorNotYuvomi": "Dosya bir veritabanı, ama Yuvomi’ye ait değil. Yuvomi’nin indirdiği bir yedek dosyası seç. Burada hiçbir şey değiştirilmedi.",
         "backupRestoreErrorNewerVersion": "Bu yedek Yuvomi’nin daha yeni bir sürümünden geliyor. Önce Yuvomi’yi güncelle, sonra geri yükle. Burada hiçbir şey değiştirilmedi.",

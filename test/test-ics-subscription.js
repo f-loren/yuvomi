@@ -367,6 +367,17 @@ await (async () => {
         `Rowid verbraucht, obwohl nichts zu tun war: ${seqBefore} -> ${seqAfter}`);
     });
 
+    // A login page, a captive portal or an error page answers 200 too.
+    await atest('A 200 reply that is not a calendar fails the sync and keeps the events', async () => {
+      const [former, count] = [body, () => syncDb.prepare('SELECT COUNT(*) AS n FROM calendar_events WHERE subscription_id = ?').get(subId).n];
+      body = '<!DOCTYPE html><html><body>Please sign in</body></html>';
+      /** @type {any} */
+      let thrown = null;
+      try { await sync(subId, { rethrowFetch: true }); } catch (err) { thrown = err; } finally { body = former; }
+      assert(count() === 1, `events left: ${count()}`);
+      assert(thrown?.code === 'calendar_ics_not_a_calendar', `thrown: ${thrown?.code ?? thrown?.message}`);
+    });
+
     // Gegenprobe: der Vergleich darf echte Änderungen nicht wegfiltern.
     await atest('Geänderter Titel kommt weiterhin an', async () => {
       body = icsWith('Zahnarzt (verschoben)');
@@ -1064,7 +1075,7 @@ await (async () => {
           const stored = () => JSON.stringify(syncDb.prepare('SELECT id, title FROM calendar_events WHERE subscription_id = ? ORDER BY id').all(liveId));
           const [former, before] = [body, stored()];
           assert(before !== '[]', 'the subscription has no events to keep');
-          body = Array.from({ length: 25_001 }, (_, i) => `BEGIN:VEVENT\r\nUID:g${i}\r\nDTSTART;VALUE=DATE:20260301\r\nEND:VEVENT\r\n`).join('');
+          body = `BEGIN:VCALENDAR\r\n${Array.from({ length: 25_001 }, (_, i) => `BEGIN:VEVENT\r\nUID:g${i}\r\nDTSTART;VALUE=DATE:20260301\r\nEND:VEVENT\r\n`).join('')}END:VCALENDAR\r\n`;
           try {
             const res = await fetch(`${base}/subscriptions/${liveId}/sync`, { method: 'POST' });
             const json = await res.json();

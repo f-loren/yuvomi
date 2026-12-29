@@ -3939,6 +3939,7 @@
         "icsErrorHttpStatus": "Adressen leverte ingen kalender (svar {{status}}). Sjekk adressen eller prøv igjen senere.",
         "icsErrorTooLarge": "Kalenderen på denne adressen er større enn {{limit_mb}} MB og kan ikke hentes.",
         "icsErrorTooManyEvents": "Kalenderen har for mange hendelser eller gjentakelser og blir ikke importert.",
+        "icsErrorNotCalendar": "Adressen leverte ingen kalender, kanskje en innloggings- eller feilside.",
         "backupRestoreErrorFileEmpty": "Den valgte filen er tom. Velg sikkerhetskopifilen som Yuvomi lastet ned. Ingenting ble endret her.",
         "backupRestoreErrorNotYuvomi": "Filen er en database, men ikke fra Yuvomi. Velg en sikkerhetskopifil som Yuvomi lastet ned. Ingenting ble endret her.",
         "backupRestoreErrorNewerVersion": "Denne sikkerhetskopien kommer fra en nyere versjon av Yuvomi. Oppdater Yuvomi først, og gjenopprett den deretter. Ingenting ble endret her.",

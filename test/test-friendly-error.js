@@ -802,6 +802,7 @@ test('die Faelle der Einstellungen haben ihren Satz, und die Toasts sagen ihn (#
   assert.equal(errorSentence(feed('calendar_ics_http_status', { status: 404 })), 'settings.icsErrorHttpStatus{"status":404}');
   assert.equal(errorSentence(feed('calendar_ics_too_large', { limit_mb: 10 })), 'settings.icsErrorTooLarge{"limit_mb":10}');
   assert.equal(errorSentence(feed('calendar_ics_too_many_events')), 'settings.icsErrorTooManyEvents');
+  assert.equal(errorSentence(feed('calendar_ics_not_a_calendar')), 'settings.icsErrorNotCalendar');
   assert.equal(errorSentence(feed('calendar_ics_http_status', { status: 'x' }), 'settings.x'), 'settings.x');
 });
 

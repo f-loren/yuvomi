@@ -4194,6 +4194,7 @@
         "icsErrorHttpStatus": "Adres nie zwrócił kalendarza (odpowiedź {{status}}). Sprawdź adres lub spróbuj ponownie później.",
         "icsErrorTooLarge": "Kalendarz pod tym adresem jest większy niż {{limit_mb}} MB i nie można go pobrać.",
         "icsErrorTooManyEvents": "Kalendarz zawiera zbyt wiele wydarzeń lub powtórzeń i nie zostanie zaimportowany.",
+        "icsErrorNotCalendar": "Adres nie zwrócił kalendarza, być może to strona logowania lub błędu.",
         "backupRestoreErrorFileEmpty": "Wybrany plik jest pusty. Wybierz plik kopii zapasowej pobrany przez Yuvomi. Nic tu nie zostało zmienione.",
         "backupRestoreErrorNotYuvomi": "Plik jest bazą danych, ale nie z Yuvomi. Wybierz plik kopii zapasowej pobrany przez Yuvomi. Nic tu nie zostało zmienione.",
         "backupRestoreErrorNewerVersion": "Ta kopia zapasowa pochodzi z nowszej wersji Yuvomi. Najpierw zaktualizuj Yuvomi, a potem ją przywróć. Nic tu nie zostało zmienione.",

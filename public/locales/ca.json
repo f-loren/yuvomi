@@ -3939,6 +3939,7 @@
         "icsErrorHttpStatus": "L'adreça no ha retornat cap calendari (resposta {{status}}). Comprova l'adreça o torna-ho a provar més tard.",
         "icsErrorTooLarge": "El calendari d'aquesta adreça ocupa més de {{limit_mb}} MB i no es pot obtenir.",
         "icsErrorTooManyEvents": "El calendari té massa esdeveniments o repeticions i no s'importa.",
+        "icsErrorNotCalendar": "L'adreça no ha retornat cap calendari, potser una pàgina d'inici de sessió o d'error.",
         "backupRestoreErrorFileEmpty": "El fitxer seleccionat és buit. Tria el fitxer de còpia de seguretat que ha baixat el Yuvomi. Aquí no s'ha canviat res.",
         "backupRestoreErrorNotYuvomi": "El fitxer és una base de dades, però no del Yuvomi. Tria un fitxer de còpia de seguretat que hagi baixat el Yuvomi. Aquí no s'ha canviat res.",
         "backupRestoreErrorNewerVersion": "Aquesta còpia de seguretat prové d'una versió més nova del Yuvomi. Actualitza primer el Yuvomi i després restaura-la. Aquí no s'ha canviat res.",

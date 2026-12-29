@@ -3958,6 +3958,7 @@
         "icsErrorHttpStatus": "Die Adresse hat keinen Kalender geliefert (Antwort {{status}}). Prüfe die Adresse oder versuche es später noch einmal.",
         "icsErrorTooLarge": "Der Kalender unter dieser Adresse ist größer als {{limit_mb}} MB und kann nicht abgerufen werden.",
         "icsErrorTooManyEvents": "Der Kalender enthält zu viele Termine oder Wiederholungen und wird nicht übernommen.",
+        "icsErrorNotCalendar": "Die Adresse hat keinen Kalender geliefert, vielleicht eine Anmelde- oder Fehlerseite.",
         "backupRestoreErrorFileEmpty": "Die gewählte Datei ist leer. Wähle die Backup-Datei aus, die Yuvomi heruntergeladen hat. Hier wurde nichts geändert.",
         "backupRestoreErrorNotYuvomi": "Die Datei ist eine Datenbank, aber keine von Yuvomi. Wähle eine Backup-Datei, die Yuvomi heruntergeladen hat. Hier wurde nichts geändert.",
         "backupRestoreErrorNewerVersion": "Das Backup stammt aus einer neueren Yuvomi-Version. Aktualisiere Yuvomi zuerst und stelle es dann wieder her. Hier wurde nichts geändert.",

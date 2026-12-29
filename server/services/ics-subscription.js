@@ -150,6 +150,9 @@ async function fetchAndParse(urlRaw, etag, lastModified) {
     body += chunk.toString();
   }
 
+  // A login or error page answers 200 too; it parses to no events, and the sync would delete them all.
+  if (!body.includes('BEGIN:VCALENDAR')) throw icsFailure('The address did not answer with a calendar.', 'calendar_ics_not_a_calendar');
+
   return {
     events:          withinIcsLimits(() => parseICS(body, { maxEntries: MAX_ICS_ENTRIES })),
     newEtag:         res.headers.get('etag') || null,
