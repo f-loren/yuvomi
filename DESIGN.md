@@ -188,8 +188,7 @@ components:
   # Erhabene Surface-Pille, Modulton NUR in der Tinte (seit 2026-08-12; die
   # gefuellte Fassung ist zurueckgenommen, Rezept in tokens.css Abschnitt 6c).
   # Traeger ist das .segmented__item (auch die Ansichtswahl des Kalenders),
-  # konzentrisch im radius-md-Well, daher rounded.sm
-  # (radius-sm - 2px). Der aktive Reiter (.sub-tab,
+  # konzentrisch im radius-md-Well, daher rounded.sm. Der aktive Reiter (.sub-tab,
   # .list-tab) traegt diese Pille seit R24 E3 NICHT mehr, sondern eine getoente
   # Kapsel (siehe „Ein Reiter ist kein Segment"); bis dahin stand hier
   # rounded.full fuer ihn.
@@ -5855,9 +5854,7 @@ Angabe braeuchte einen zweiten Timer, nur damit sie sich selbst aktuell haelt.
   (utils/metric-card.ts) misst Karte bzw. Kurzzeile per ResizeObserver vor dem ersten Bild und
   setzt `data-fit` (Title 2, dann Title 3). Bis R23 waehlte die Zahl ihre Stufe nach ihrer
   Zeichenzahl (18-48px, sechs Groessen derselben Rolle). Ein Ziel ("von 90,00 €") steht in der
-  Notiz, nie neben dem Wert. In einer VIERERZEILE (Darlehen) bricht eine lange Leitzahl
-  (`leadStep()`, ab 11 Zeichen) die Reihe unter 928px in zwei mal zwei (`.metric-grid--long-lead`,
-  R22 S10) - eine Layout-, keine Schriftfrage. Inventar fuehrt seine Kennzahlen auch in der
+  Notiz, nie neben dem Wert. Inventar fuehrt seine Kennzahlen auch in der
   Listenspur als Karten (zu zweit, die waehlbare ueber die volle Zeile), nicht als Tabelle.
   Display-Stufen bleiben Anzeigewerten vorbehalten; eine Ueberschrift endet weiter bei Large Title.
 - **Do** das LABEL einer Kennzahl in Satzschreibung setzen (Caption 1, medium), nicht als

@@ -83,7 +83,7 @@
    *
    *    Innerhalb eines Trägers gilt die Konzentrik-Formel:
    *    calc(var(--radius-*) - Npx) mit N = Innenabstand des Trägers
-   *    (.cal-toolbar__view-btn — 2px).
+   *    (.cal-toolbar__view-btn, 2px).
    *
    *    Geprüft auf Ebene 3 (Signatur, statisch: `one button shape
    *    app-wide` in test-frontend-audit.js) und Ebene 4 (Dokument,
