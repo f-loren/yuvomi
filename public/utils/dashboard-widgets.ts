@@ -90,7 +90,7 @@ export const WIDGET_SIZE_PRESETS = [
   { value: '2x2', labelKey: 'dashboard.widgetSizeSquare'   },
 ];
 
-// Alle bekannten Größen inkl. Legacy-Werte — für normalizeDashboardConfigWithExtensions-Validierung
+// Alle bekannten Größen inkl. Legacy-Werte, für normalizeDashboardConfigWithExtensions-Validierung
 export const WIDGET_SIZE_OPTIONS = [...new Set([
   ...WIDGET_SIZE_PRESETS.map((p) => p.value),
   '1x2', '1x3', '1x4', '2x3', '2x4', '3x1', '3x3', '3x4', '4x1', '4x3', '4x4',
