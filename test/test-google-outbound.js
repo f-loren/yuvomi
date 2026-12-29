@@ -3597,6 +3597,21 @@ test('#2565: ein neuer Termin mit Google-Ziel geht mit dem Sofortversuch hinauf,
   assert.equal(calendar.inserts.length, 1, 'der Lauf hat den Termin noch einmal angelegt');
 });
 
+test('#3761: a deleted occurrence is left out when a series is first uploaded to Google', async () => {
+  reset();
+  __test.setCalendarEnabled(db, 'family', true, { name: 'Family' });
+  const id = insertLocalEventFor('family');
+  db.prepare(`UPDATE calendar_events SET start_datetime = '2035-03-10T09:00', end_datetime = '2035-03-10T10:00',
+    recurrence_rule = 'FREQ=WEEKLY' WHERE id = ?`).run(id);
+  db.prepare("INSERT INTO calendar_event_exceptions (event_id, exception_date) VALUES (?, '2035-03-17')").run(id);
+
+  const calendar = fakeSyncCalendar('Europe/Berlin');
+  await flushOutbound({ createCalendar: () => /** @type {any} */ (calendar) });
+
+  const { recurrence, start } = calendar.inserts[0].requestBody;
+  assert.deepEqual(recurrence, ['RRULE:FREQ=WEEKLY', `EXDATE;TZID=${start.timeZone}:20350317T090000`]);
+});
+
 test('#2565: im Nur-Lesen-Modus legt auch der Sofortversuch keinen Termin an', async () => {
   reset();
   __test.setCalendarEnabled(db, 'family', true, { name: 'Family' });

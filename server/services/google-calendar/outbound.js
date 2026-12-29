@@ -7,6 +7,7 @@
 import { createLogger } from '../../logger.js';
 import * as outbound from '../calendar-outbound/index.js';
 import { runSerializedDb } from '../../utils/sync-lock.js';
+import { uploadExdateLines } from '../ics-occurrence-slot.js';
 import { outboundTimeZone, buildGoogleRequest } from './fields.js';
 import {
   isReadonly, isWritableRole, isConnected, needsReauth, passOnRefusal,
@@ -384,7 +385,10 @@ export async function uploadLocalEvents(conn, calendar, calendarIds, eventColorM
       continue;
     }
     try {
-      const { body: gEvent, snapshot } = buildGoogleRequest(conn, event, eventColorMap, outboundTimeZone(conn, meta?.timeZone));
+      const zone = outboundTimeZone(conn, meta?.timeZone);
+      const { body: gEvent, snapshot } = buildGoogleRequest(conn, event, eventColorMap, zone);
+      // First upload only: without these lines the days deleted here are back in Google (#3761).
+      /** @type {{ recurrence?: string[] }} */ (gEvent).recurrence?.push(...uploadExdateLines(conn, event, zone));
       const created = await calendar.events.insert({ calendarId: targetId, requestBody: gEvent });
       // refId aus den Metadaten: trägt Name und Farbe des Kalenders statt der
       // rohen ID als Notnamen.

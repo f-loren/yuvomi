@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A deleted occurrence also stays deleted when its series goes to Google Calendar.** The first
+  upload left the deleted days out, so they showed up there again, as it did for CalDAV and iCloud
+  before 2.103.0 (#3761). A series uploaded before this update keeps them; delete those days there.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added
