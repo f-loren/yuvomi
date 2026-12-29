@@ -22,7 +22,7 @@ const LATO = 2400;
 
 interface Scelto { nome: string; id?: number; contenuto?: string; una?: ReturnType<typeof tentativo<{ id: number }>> }
 
-const leggi = (file: Blob): Promise<string> => new Promise((si, no) => {
+export const leggi = (file: Blob): Promise<string> => new Promise((si, no) => {
   const lettore = new FileReader();
   lettore.onload = () => si(String(lettore.result));
   lettore.onerror = () => no(lettore.error);
@@ -30,7 +30,7 @@ const leggi = (file: Blob): Promise<string> => new Promise((si, no) => {
 });
 
 /** A photo as JPEG within LATO; anything else, and what the browser cannot decode, as it is. */
-async function contenutoDi(file: File): Promise<string> {
+export async function contenutoDi(file: File): Promise<string> {
   const foto = file.type.startsWith('image/') ? await createImageBitmap(file).catch(() => null) : null;
   if (!foto) return leggi(file);
   const scala = Math.min(1, LATO / Math.max(foto.width, foto.height));
@@ -47,7 +47,10 @@ async function contenutoDi(file: File): Promise<string> {
   return piccola.length < file.size * 4 / 3 || file.size > maxUploadBytes() ? piccola : leggi(file);
 }
 
-const peso = (dati: string) => (dati.length - dati.indexOf(',') - 1) * 3 / 4 - (/=*$/.exec(dati.slice(-2))![0].length);
+export const peso = (dati: string) => (dati.length - dati.indexOf(',') - 1) * 3 / 4 - (/=*$/.exec(dati.slice(-2))![0].length);
+
+/** A photo sent as JPEG is called one. */
+export const nomeFile = (nome: string, contenuto: string) => (contenuto.startsWith('data:image/jpeg') ? nome.replace(/\.(png|webp|jpeg)$/i, '.jpg') : nome).slice(-200);
 
 export function scontrini(presenti: Allegato[] | null | undefined) {
   const scelti: Scelto[] = (presenti ?? []).map((a) => ({ nome: a.name || a.original_name || '?', id: a.document_id }));
@@ -113,7 +116,7 @@ export function scontrini(presenti: Allegato[] | null | undefined) {
         if (s.id) continue;
         s.una ??= tentativo<{ id: number }>((corpo, chiave) => api.post('/documents', corpo, { headers: { 'Idempotency-Key': chiave } }));
         const esito = await s.una.manda({
-          name: titolo, original_name: (s.contenuto!.startsWith('data:image/jpeg') ? s.nome.replace(/\.(png|webp|jpeg)$/i, '.jpg') : s.nome).slice(-200), description: '',
+          name: titolo, original_name: nomeFile(s.nome, s.contenuto!), description: '',
           category: 'finance', visibility: 'family', status: 'active', allowed_member_ids: [], content_data: s.contenuto,
           folder_key: 'splitExpenses', folder_name: t('documents.splitExpensesFolder'),
         });

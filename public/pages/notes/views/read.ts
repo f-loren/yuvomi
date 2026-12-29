@@ -6,6 +6,7 @@
 import { html, nothing } from 'lit-html';
 import { t } from '/i18n.js';
 import { renderMarkdownLight } from '/utils/html.ts';
+import { miniature, notaSenzaFoto } from '/coppia/importa/foto.ts'; // coppia
 import { foreign } from '/utils/lit-draw.ts';
 import { CHECKLIST_OPTS, categoryScopeLabel } from '../common.ts';
 import type { Note, NoteCategory } from '../types.ts';
@@ -30,10 +31,11 @@ export function renderCategoryBadge(category: NoteCategory) {
  *   Zeilennummern auf einen Text, den der Server noch nicht kennt (#704).
  */
 export function renderNoteReadHtml(content: string | null | undefined, { live = false, categories = [], note = null }: { live?: boolean; categories?: NoteCategory[]; note?: Note | null } = {}) {
+  const { testo, foto } = notaSenzaFoto(content); // coppia
   const body = (content || '').trim()
-    ? foreign(renderMarkdownLight(content, live ? CHECKLIST_OPTS(note) : {}))
+    ? foreign(renderMarkdownLight(testo, live ? CHECKLIST_OPTS(note) : {}))
     : html`<p class="note-read__empty">${t('notes.readEmpty')}</p>`;
   return html`${categories.length ? html`<div class="note-read__categories" role="group" aria-label="${t('noteCategories.categories')}">
     ${categories.map(renderCategoryBadge)}
-  </div>` : nothing}<div class="note-read__body">${body}</div>`;
+  </div>` : nothing}<div class="note-read__body">${body}${miniature(foto)}</div>`;
 }
