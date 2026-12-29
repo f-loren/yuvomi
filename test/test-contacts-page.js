@@ -615,6 +615,22 @@ test('a form built without the full record does not save over the stored numbers
   });
 });
 
+test('a contact deleted elsewhere: the form from the list row saves, hears 404 and drops the row', async () => {
+  const row = contactRow();
+  const gone = () => { throw Object.assign(new Error('gone'), { status: 404, data: { reason: 'contacts_contact_not_found' } }); };
+  await withContacts({ contacts: [row], answers: { '/contacts/42': gone } }, async ({ contacts, container, openDialog, toasts }) => {
+    await contacts.openContactModal({ mode: 'edit', contact: row });
+    const { panel } = await openDialog();
+    let puts = 0;
+    /** @type {any} */ (globalThis).__apiStub.put = async () => { puts += 1; gone(); };
+    at(panel, '#cm-save').click();
+    await settle(20);
+    assert.equal(puts, 1);
+    assert.deepEqual(toasts, [['contacts.errorContactGone', 'danger']]);
+    assert.equal(container.querySelector('.contact-item[data-id="42"]'), null);
+  });
+});
+
 test('Leseansicht: Werte aus CardDAV stehen als Text, und nur eine Web-Adresse wird zum Link', async () => {
   const markup = '<img src=x onerror=alert(1)>';
   for (const [website, href] of [['https://weber.example', 'https://weber.example'], ['javascript:alert(1)', undefined]]) {

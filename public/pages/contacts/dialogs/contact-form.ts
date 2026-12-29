@@ -40,8 +40,9 @@ import { advancedFieldsMarkup, categoryOptionsMarkup, mvRowMarkup, mvSectionMark
  */
 export async function fetchFullContact(contact: Contact): Promise<Contact> {
   try { return (await api.get(`/contacts/${contact.id}`)).data ?? contact; }
-  catch {
-    listOnly.add(contact);
+  catch (err) {
+    // A deleted contact stays saveable: the PUT answers 404 and the save handler drops the row.
+    if (!isAlreadyDeleted(err, 'contacts_contact_not_found')) listOnly.add(contact);
     return contact;
   }
 }
