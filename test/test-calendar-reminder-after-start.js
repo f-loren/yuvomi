@@ -45,6 +45,8 @@ globalThis.window.yuvomi = /** @type {YuvomiApi} */ (/** @type {Partial<YuvomiAp
 
 const { __test: calendar } = await import('../public/pages/calendar/index.ts');
 const recurrenceScope = await import('../public/utils/recurrence-scope.ts');
+const { openEventDetail } = await import('../public/pages/calendar/detail.ts');
+const { litDocument } = await import('./lit-document.mjs');
 const { scopeQuestion, settles } = await import('./calendar-scope-question.js');
 /** @typedef {import('../public/pages/calendar/event-form.ts').CalendarEventDetail} CalendarEventDetail */
 
@@ -253,6 +255,7 @@ function openDialog({
   reminders = [],
   start = event.start_datetime,
   end = event.end_datetime,
+  wire = /** @type {any} */ (null),
 } = {}) {
   const section = calendar.renderCalendarReminderSection(reminders, event, []);
   const panel = new FakeEl('div');
@@ -286,7 +289,8 @@ function openDialog({
   for (const row of rowsFromMarkup(section)) rowsEl.append(row);
   fields.append(new FakeEl('button', { id: 'modal-reminder-add' }));
 
-  calendar.wireEventForm(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)), { mode: 'edit', event, reminder: reminders });
+  if (wire) wire(panel);
+  else calendar.wireEventForm(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)), { mode: 'edit', event, reminder: reminders });
   return panel;
 }
 
@@ -314,7 +318,7 @@ function userSets(el, value, type = 'change') {
  * `closes` zaehlt, wie oft etwas geschlossen wurde: der Dialog schliesst sich
  * selbst, ein Speichern, das durchlaeuft, schliesst danach das Formular.
  */
-async function save(panel, { event = EVENT, reminders = [], master = null, scope } = {}) {
+async function save(panel, { event = EVENT, reminders = [], master = null, scope, submit = /** @type {any} */ (null) } = {}) {
   const calls = [];
   const fieldErrors = [];
   const closes = [];
@@ -338,7 +342,7 @@ async function save(panel, { event = EVENT, reminders = [], master = null, scope
   globalThis.__rruleValues = { recurrence_rule: event.recurrence_rule ?? null, valid_until: true };
   globalThis.__reportFieldError = (input, message) => fieldErrors.push({ input, message });
   try {
-    await settles(calendar.saveEvent(panel, 'edit', event, reminders, null), 'Speichern');
+    await settles(submit ? submit() : calendar.saveEvent(panel, 'edit', event, reminders, null), 'Speichern');
   } finally {
     question.uninstall();
     delete globalThis.__apiStub;
@@ -968,4 +972,68 @@ test('#2255: a too large attachment says so and sends nothing', async () => {
   assert.deepEqual(calls, [], 'no request leaves for a file the server would turn away');
   const saveBtn = panel.querySelector('#modal-save');
   assert.equal(saveBtn.disabled, false, 'the form stays usable');
+});
+
+// --------------------------------------------------------------------------
+// The reminders could not be loaded
+// --------------------------------------------------------------------------
+
+/** Opens the read view with a failing reminder request, then "Edit" and its form. @param {any} event */
+async function formAfterFailedLoad(event) {
+  const hooks = /** @type {any} */ (globalThis);
+  let view = /** @type {any} */ (null);
+  let modal = /** @type {any} */ (null);
+  hooks.__apiStub = {
+    get: async (/** @type {string} */ path) => { if (path.startsWith('/reminders')) throw new Error('offline'); return { data: [] }; },
+  };
+  hooks.__openDetailView = (/** @type {any} */ options) => { view = options; };
+  hooks.__openModal = (/** @type {any} */ options) => { modal = options; };
+  // The comment row of the read view draws with lit-html.
+  const realDocument = globalThis.document;
+  globalThis.document = /** @type {any} */ ({
+    createElement: () => ({ style: { setProperty() {} }, dataset: {}, append() {}, appendChild() {}, setAttribute() {} }),
+    createTextNode: (/** @type {string} */ text) => text,
+    createDocumentFragment: () => litDocument.createDocumentFragment(),
+    importNode: (/** @type {any} */ node, /** @type {boolean} */ deep) => litDocument.importNode(node, deep),
+  });
+  try {
+    await openEventDetail(event);
+    await view.edit.standalone();
+  } finally {
+    globalThis.document = realDocument;
+    delete hooks.__apiStub;
+    delete hooks.__openDetailView;
+    delete hooks.__openModal;
+  }
+  const panel = openDialog({ event, wire: (/** @type {any} */ el) => modal.onSave(el) });
+  userSets(panel.querySelector('#modal-title'), 'New title', 'input');
+  const submit = () => Promise.all(panel.querySelector('#modal-save').listeners.click.map((/** @type {any} */ fn) => fn()));
+  return { panel, submit };
+}
+
+test('a failed reminder load: saving a new title leaves the reminders alone', async () => {
+  const { panel, submit } = await formAfterFailedLoad(EVENT);
+  const { calls } = await save(panel, { submit });
+  assert.ok(calls.some((c) => c.method === 'put' && c.path === '/calendar/7'), 'the event is saved');
+  assert.deepEqual(calls.filter((c) => c.path.startsWith('/reminders')), []);
+});
+
+for (const scope of ['this', 'following']) {
+  test(`a failed reminder load: "${scope}" sends no lead times`, async () => {
+    const { panel, submit } = await formAfterFailedLoad(SERIES_OCCURRENCE);
+    const { calls } = await save(panel, { event: SERIES_OCCURRENCE, scope, submit });
+    const write = calls.find((c) => c.method !== 'get');
+    assert.ok(write, 'the occurrence is saved');
+    assert.equal('reminder_offsets' in write.body, false);
+    assert.deepEqual(calls.filter((c) => c.path.startsWith('/reminders')), []);
+  });
+}
+
+test('a failed reminder load: a reminder switched on is saved as chosen', async () => {
+  const { panel, submit } = await formAfterFailedLoad(EVENT);
+  const toggle = panel.querySelector('#modal-reminder-toggle');
+  toggle.checked = true;
+  toggle.dispatch('change');
+  const { calls } = await save(panel, { submit });
+  assert.deepEqual(reminderPut(calls)?.body, { remind_ats: ['2026-09-18T07:00:00'] });
 });

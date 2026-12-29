@@ -334,6 +334,8 @@ export async function saveEvent(overlay: HTMLElement, mode: 'create' | 'edit', e
     // keinen Vorlauf, sondern einen gespeicherten Zeitpunkt (#1260). Was
     // daraus wird, haengt am Schreibweg weiter unten.
     const reminderForm = reminderRowsFromForm(overlay);
+    // Not loaded and the section left off: nobody chose "no reminders", so none are written.
+    const keepReminders = mode === 'edit' && existingReminder === null && !reminderForm.enabled;
     let savedEventId = eventId;
     let remindersHandledAtomically = false;
     // Start, an dem die Erinnerungs-Offsets ausgerichtet werden. Für „ganze Serie"
@@ -379,7 +381,7 @@ export async function saveEvent(overlay: HTMLElement, mode: 'create' | 'edit', e
         // Reichweite ist dann schon beantwortet und zu (#1284), das Formular
         // steht wieder offen - die Meldung trifft also die Zeile, nicht den
         // Dialog darueber.
-        const reminderOffsets = occurrenceReminderOffsets(reminderForm.rows, reminderForm.enabled);
+        const reminderOffsets = keepReminders ? null : occurrenceReminderOffsets(reminderForm.rows, reminderForm.enabled);
         if (reminderOffsets === null && canOverrideOccurrence && target.carriesReminderOffsets
             && !reminderRowsUnchanged(reminderForm, reminderList(existingReminder)
               .map((rem) => reminderRowFromReminder(event, rem)))) {
@@ -457,7 +459,7 @@ export async function saveEvent(overlay: HTMLElement, mode: 'create' | 'edit', e
     // Einzeltermine und ganze Serien behalten ihren etablierten Reminder-Pfad.
     // Occurrence- und Split-Endpunkte schreiben die Offsets in derselben
     // Transaktion wie Ersatzzeile, EXDATE und Reparenting.
-    if (savedEventId && !remindersHandledAtomically) {
+    if (savedEventId && !remindersHandledAtomically && !keepReminders) {
       if (await saveEventReminders(savedEventId, reminderTimesFromRows(reminderForm.rows, reminderBaseStart, reminderForm.enabled, untouchedReminders), existingReminder)) reloadAfter = true;
     }
     if (savedEventId) refreshReminders();

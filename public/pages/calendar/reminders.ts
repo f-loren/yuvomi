@@ -49,12 +49,13 @@ export interface ReminderRow {
   select?: HTMLSelectElement | null;
 }
 
-export async function loadReminderForEvent(eventId: number | string): Promise<CalendarReminder[]> {
+/** `null`: they could not be loaded, which is not "none" - a save must leave them alone. */
+export async function loadReminderForEvent(eventId: number | string): Promise<CalendarReminder[] | null> {
   try {
     const data = await api.get(`/reminders/all?entity_type=event&entity_id=${eventId}`);
     return Array.isArray(data.data) ? data.data : [];
   } catch {
-    return [];
+    return null;
   }
 }
 

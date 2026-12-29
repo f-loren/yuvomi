@@ -492,7 +492,8 @@ export async function openEventDetail(ev: CalendarEventDetail, anchor: HTMLEleme
   // einzige, dessen ganzer Zweck Leichtigkeit ist - blieb einen Roundtrip lang
   // stumm. Jetzt läuft der Aufruf neben dem Öffnen her und die Zeile kommt
   // nach. Die Sync-Ziele braucht nur das Formular, die lädt erst dessen mount().
-  let reminders: CalendarReminder[] = [];
+  // `null`: the load failed. The form gets that too, so its save knows.
+  let reminders: CalendarReminder[] | null = [];
   const remindersReady = loadReminderForEvent(reminderOwnerId(ev)).then((r) => { reminders = r; });
   // Das Formular braucht beides: die Erinnerungen und - ueber einer fremden
   // Seite - Mitglieder, Kalender und Praeferenzen (openEventById).
@@ -566,7 +567,7 @@ export async function openEventDetail(ev: CalendarEventDetail, anchor: HTMLEleme
         const wish = beginModalOpen();
         await formReady;
         if (wish.aborted) return;
-        openDuplicateEvent(ev, reminders);
+        openDuplicateEvent(ev, reminders ?? []);
         // Greift nur, wenn kein Dialog aufging: sonst haelt das Formular den Fokus.
         refocusAfterRender();
       },
@@ -587,7 +588,7 @@ export async function openEventDetail(ev: CalendarEventDetail, anchor: HTMLEleme
     // fuehrt ins Formular-Modal (`edit.standalone`).
     pane: pane ?? undefined,
     sections: [
-      ...renderEventDetail(ev, reminders),
+      ...renderEventDetail(ev, reminders ?? []),
       ...hints,
       comments,
     ],
@@ -625,7 +626,7 @@ export async function openEventDetail(ev: CalendarEventDetail, anchor: HTMLEleme
   // Termin ohne Erinnerung bewegt sich also gar nicht. `update` verwirft sich
   // selbst, wenn der Nutzer inzwischen etwas anderes geöffnet hat.
   await remindersReady;
-  const shown = remindersShownInDetail(ev, reminders);
+  const shown = remindersShownInDetail(ev, reminders ?? []);
   if (shown.length) view.update([...renderEventDetail(ev, shown), ...hints, comments]);
 }
 
