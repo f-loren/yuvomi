@@ -808,7 +808,7 @@ export function getRRuleValues(root: ParentNode, prefix: string) {
   const freq     = root.querySelector<HTMLSelectElement>(`#${prefix}-rrule-freq`)?.value || '';
   const interval = parseInt(root.querySelector<HTMLInputElement>(`#${prefix}-rrule-interval`)?.value as string, 10) || 1;
   const endMode  = root.querySelector<HTMLSelectElement>(`#${prefix}-rrule-end`)?.value || 'never';
-  const untilInput = root.querySelector<HTMLInputElement>(`#${prefix}-rrule-until`);
+  const untilInput = root.querySelector<HTMLInputElement & { unreadable?: boolean }>(`#${prefix}-rrule-until`);
   const untilRaw = endMode === 'until' ? (untilInput?.value || '') : '';
   const until = parseDateInput(untilRaw);
   const count = endMode === 'count'
@@ -861,6 +861,6 @@ export function getRRuleValues(root: ParentNode, prefix: string) {
     recurrence_rule: rule,
     recurrence_from_completion: fromCompletion,
     // UNTIL nur validieren, wenn "Am Datum" gewählt ist (sonst irrelevant).
-    valid_until:     endMode !== 'until' || isDateInputValid(untilRaw),
+    valid_until:     endMode !== 'until' || (!untilInput?.unreadable && isDateInputValid(untilRaw)),
   };
 }

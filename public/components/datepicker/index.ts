@@ -16,6 +16,7 @@
  *   step   - minute grid of the minute column (default 5)
  *   disabled
  *   The property `.value` always returns the canonical ISO form (or "").
+ *   `.unreadable` - a field shows text that is not a date or time within the bounds.
  *   Fires `input` + `change` (bubbling) on every change of value.
  */
 import {
@@ -120,6 +121,12 @@ class YuvomiDatepicker extends HTMLElement {
       this._setSubIso(this._subs[0], raw, false);
     }
     this._internals?.setFormValue(this.value);
+  }
+
+  /** A field shows text it cannot read: `.value` is "" then, as for an empty field.
+   *  A save that takes "" as "clear it" has to ask here first. */
+  get unreadable(): boolean {
+    return this._subs.some((s) => !s.iso && s.input.value.trim() !== '');
   }
 
   get type() { return this._type; }

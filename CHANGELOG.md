@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A date or time that cannot be read now stops the save instead of clearing the stored one.** Typing "15/3" or "31.02.2027" into a task's dates, an event's end date or times, or the end of a repeating task, event or meal marked the field red, yet saving sent it as empty: the due date or end was removed. The dialog now stays open and reports the invalid date.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

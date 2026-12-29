@@ -194,3 +194,12 @@ test('a new reminder never starts in the past: the next quarter hour of the hous
   assert.equal(await reminderDefault(own, `${MONDAY}T21:50:00Z`), '2026-10-06 00:00');
   assert.equal(await reminderDefault(own, '2026-10-20T22:30:00Z'), '2026-10-21 00:45', 'a meal long past');
 });
+
+test('a "repeat until" date the field cannot read is not sent as "no end"', async () => {
+  const body = await saved(series, ({ field }) => {
+    field('#modal-edit-scope').value = 'series';
+    // What the datepicker reports for "31.02.2027": no value, but typed text.
+    Object.assign(field('#modal-repeat-until'), { value: '', unreadable: true });
+  });
+  assert.equal(body, undefined);
+});

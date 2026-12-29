@@ -65,11 +65,14 @@ export async function handleFormSubmit(e: Event, { container = null, onChanged =
     reportFieldError(field, msg);
   };
   const dueDateField = form.querySelector('#task-due-date');
-  if (!(startDateRaw && !isDateInputValid(startDateRaw)) && !isDateInputValid(dueDateRaw) && dueDateField) {
+  // An unreadable date field reads as "", which would clear the stored date.
+  const startInvalid = form.start_date?.unreadable || Boolean(startDateRaw && !isDateInputValid(startDateRaw));
+  const dueInvalid = form.due_date?.unreadable || !isDateInputValid(dueDateRaw);
+  if (!startInvalid && dueInvalid && dueDateField) {
     failAt(dueDateField, t('calendar.invalidDate'));
     return;
   }
-  if ((startDateRaw && !isDateInputValid(startDateRaw)) || !isDateInputValid(dueDateRaw) || !rrule.valid_until) {
+  if (startInvalid || dueInvalid || !rrule.valid_until) {
     errorEl.textContent = t('calendar.invalidDate');
     errorEl.hidden = false;
     errorEl?.scrollIntoView?.({ block: 'nearest' });
@@ -119,7 +122,7 @@ export async function handleFormSubmit(e: Event, { container = null, onChanged =
     submitBtn.textContent = originalLabel;
   };
   const dueTimeField = form.querySelector('#task-due-time');
-  if (dueTimeRaw && !dueTime) {
+  if (form.due_time?.unreadable || (dueTimeRaw && !dueTime)) {
     if (dueTimeField) failAt(dueTimeField, t('calendar.invalidDate'));
     else resetSubmit(t('calendar.invalidDate'));
     return;

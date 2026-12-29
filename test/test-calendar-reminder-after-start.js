@@ -351,6 +351,16 @@ async function save(panel, { event = EVENT, reminders = [], master = null, scope
 
 const reminderPut = (calls) => calls.find((c) => c.method === 'put' && c.path.startsWith('/reminders'));
 
+test('an end date or a time the field cannot read blocks the save', async () => {
+  for (const id of ['#modal-end-date', '#modal-start-time', '#modal-end-time']) {
+    const panel = openDialog();
+    // What the datepicker reports for "15/3": no value, but typed text.
+    Object.assign(panel.querySelector(id), { value: '', unreadable: true });
+    const { calls, fieldErrors } = await save(panel);
+    assert.deepEqual([fieldErrors.map((e) => `#${e.input.id}`), calls.length], [[id], 0], id);
+  }
+});
+
 // --------------------------------------------------------------------------
 // Der Dialog nennt den Zustand
 // --------------------------------------------------------------------------

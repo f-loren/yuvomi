@@ -299,7 +299,7 @@ test('Mehrere loeschen: eine schon geloeschte Aufgabe zaehlt als geloescht; alle
 const feld = (value = '') => ({ value: String(value) });
 
 /** @param {any} err Antwort auf das Speichern; null: gelungen @param {string} [taskId] @param {any} [reloadErr] Fehler beim Neuladen der Liste danach */
-async function saveInEditForm(err, taskId = '7', reloadErr = null) {
+async function saveInEditForm(err, taskId = '7', reloadErr = null, fields = {}) {
   let changed = 0;
   let searched = 0;
   const nodes = {
@@ -313,6 +313,7 @@ async function saveInEditForm(err, taskId = '7', reloadErr = null) {
     title: 'Blumen giessen', description: '', priority: 'none', category: 'household',
     start_date: '', due_date: '2030-06-15', due_time: '', points: '0',
   })) form[name] = feld(value);
+  Object.assign(form, fields);
   globalThis.__rruleValues = { is_recurring: 0, valid_until: true };
   // Der erste Schritt auf dem Weg zur neuen Zeile; weiter geht es hier nicht, die Seite dazu fehlt.
   /** @type {any} */ (globalThis).__whenModalClosed = () => { searched += 1; return new Promise(() => {}); };
@@ -365,6 +366,14 @@ test('Formular: scheitert das Neuladen NACH dem Schliessen, steht das auf der Se
     assert.equal(r.searched, 0, 'ohne frische Liste gibt es keine neue Zeile zu zeigen');
   }
   assert.equal((await saveInEditForm(null, '')).searched, 1, 'Reichweite: gelungen angelegt, wird die neue Zeile gezeigt');
+});
+
+test('form: a date or time the field cannot read blocks the save instead of clearing the stored one', async () => {
+  for (const name of ['start_date', 'due_date', 'due_time']) {
+    // What the datepicker reports for "15/3": no value, but typed text.
+    const r = await saveInEditForm(null, '7', null, { [name]: { value: '', unreadable: true } });
+    assert.deepEqual([r.errorLine, r.closed.length, r.changed], ['calendar.invalidDate', 0, 0], name);
+  }
 });
 
 // --- #1997: eine spaete Erfolgsantwort schliesst nur ihren EIGENEN Dialog -----

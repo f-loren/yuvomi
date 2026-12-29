@@ -55,7 +55,7 @@ export async function saveModal(overlay: HTMLElement) {
   // Anlegen mit gesetztem Schalter, beim Bearbeiten im Serien-Umfang. Sonst
   // steht im Feld zwar ein Wert, er gehört aber zu keiner der beiden Absichten.
   const seriesScoped   = state.modal?.mode === 'create' ? repeat_weekly : scope === 'series';
-  const repeatUntilEl  = overlay.querySelector<HTMLInputElement>('#modal-repeat-until');
+  const repeatUntilEl  = overlay.querySelector<HTMLInputElement & { unreadable?: boolean }>('#modal-repeat-until');
   const repeatUntilRaw = seriesScoped ? (repeatUntilEl?.value ?? '') : '';
   // Leeres Feld heißt „ohne Ende" und geht als leerer String raus: der Server
   // unterscheidet das ausdrücklich vom fehlenden Feld (Ende bleibt unverändert).
@@ -66,7 +66,9 @@ export async function saveModal(overlay: HTMLElement) {
   // Alle Feldfehler auf einmal, Fokus aufs erste im Bild (Critique R19):
   // der Titel steht oben, wurde aber zuletzt geprueft.
   const dateValid = Boolean(date) && isDateInputValid(dateRaw);
-  const untilInvalid = Boolean(repeatUntilRaw) && (!repeat_until || !isDateInputValid(repeatUntilRaw));
+  // An unreadable date reads as "", which the server takes as "no end".
+  const untilInvalid = (seriesScoped && Boolean(repeatUntilEl?.unreadable))
+    || (Boolean(repeatUntilRaw) && (!repeat_until || !isDateInputValid(repeatUntilRaw)));
   const editedMeal = state.modal?.mode === 'edit' ? state.modal.meal : null;
   const storedTime = storedMealTime(overlay, editedMeal);
   const { invalid: timeInvalid, ...time } = readMealTime(overlay, storedTime, meal_type);

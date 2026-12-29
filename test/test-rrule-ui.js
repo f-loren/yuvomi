@@ -1018,3 +1018,11 @@ test('das Ende der Serie traegt den geteilten Datumswaehler, kein natives Feld (
   assert.equal(/<yuvomi-datepicker [^>]*id="event-rrule-until"[^>]*>/.exec(html)?.[0].includes('type="date"'), true);
   assert.equal(html.includes('<input type="date"'), false);
 });
+
+test('an end date the field cannot read is not "no end"', () => {
+  const root = formRoot(renderRRuleFields('event', 'FREQ=WEEKLY;UNTIL=20260930', { expandsFromStart: false, allowCount: true }));
+  const read = root.querySelector;
+  // What the datepicker reports for "31.02.2027": no value, but typed text.
+  root.querySelector = (selector) => (selector === '#event-rrule-until' ? /** @type {any} */ ({ value: '', unreadable: true }) : read(selector));
+  assert.equal(getRRuleValues(/** @type {any} */ (root), 'event').valid_until, false);
+});

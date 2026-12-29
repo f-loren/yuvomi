@@ -220,13 +220,12 @@ export async function saveEvent(overlay: HTMLElement, mode: 'create' | 'edit', e
     start_datetime = eventStartFromForm(overlay);
     end_datetime   = eventEndFromForm(overlay);
   } else {
-    const stRaw = overlay.querySelector<HTMLInputElement>('#modal-start-time')!.value;
-    const st = parseTimeInput(stRaw);
-    const etRaw = overlay.querySelector<HTMLInputElement>('#modal-end-time')!.value;
-    const et = parseTimeInput(etRaw);
-    if (stRaw && !st) fieldErrors.push([overlay.querySelector('#modal-start-time'), t('calendar.invalidDate')]);
-    if (etRaw && !et) fieldErrors.push([overlay.querySelector('#modal-end-time'), t('calendar.invalidDate')]);
-    timeInvalid = Boolean((stRaw && !st) || (etRaw && !et));
+    for (const selector of ['#modal-start-time', '#modal-end-time']) {
+      const field = overlay.querySelector<HTMLInputElement & { unreadable?: boolean }>(selector)!;
+      if (!field.unreadable && (!field.value || parseTimeInput(field.value))) continue;
+      fieldErrors.push([field, t('calendar.invalidDate')]);
+      timeInvalid = true;
+    }
     // Dieselbe Zusammensetzung, mit der die Erinnerungszeilen den Beginn im
     // Dialog verfolgen - zwei Schreibweisen koennten auseinanderlaufen.
     start_datetime = eventStartFromForm(overlay);
@@ -236,7 +235,9 @@ export async function saveEvent(overlay: HTMLElement, mode: 'create' | 'edit', e
   const visibleDateFields = allday
     ? ['#modal-allday-start', '#modal-allday-end']
     : ['#modal-start-date', '#modal-end-date'];
-  const invalidDateFields = visibleDateFields.filter((selector) => !isDateInputValid(overlay.querySelector<HTMLInputElement>(selector)?.value));
+  // An unreadable end date reads as "", which would clear the stored end.
+  const dateField = (selector: string) => overlay.querySelector<HTMLInputElement & { unreadable?: boolean }>(selector);
+  const invalidDateFields = visibleDateFields.filter((selector) => dateField(selector)?.unreadable || !isDateInputValid(dateField(selector)?.value));
   for (const selector of invalidDateFields) fieldErrors.push([overlay.querySelector(selector), t('calendar.invalidDate')]);
   // The start the user sees decides, not the composed value: all-day falls back to
   // the hidden timed field, and an empty date with a time still reads `T09:00` (#3714).

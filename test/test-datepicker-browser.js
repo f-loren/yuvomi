@@ -435,6 +435,20 @@ test('bounds: a typed day outside min/max is invalid and keeps no value', async 
   });
 });
 
+test('text the field cannot read leaves no value, and `unreadable` tells it from an empty field', async () => {
+  await withPage(async (page) => {
+    const read = () => page.$eval('#due', (el) => [/** @type {Picker} */ (el).value, /** @type {any} */ (el).unreadable]);
+    assert.deepEqual(await read(), ['', false], 'an empty field');
+    await page.focus('#due .ydp__input');
+    await page.keyboard.type('15/3');
+    assert.deepEqual(await read(), ['', true], 'already before the blur: Enter in a form saves from here');
+    await page.click('#outside');
+    assert.deepEqual(await read(), ['', true]);
+    await page.evaluate(() => { /** @type {Picker} */ (document.getElementById('due')).value = '2026-03-11'; });
+    assert.deepEqual(await read(), ['2026-03-11', false]);
+  });
+});
+
 test('time: hour and minute columns named by Intl; the hour keeps the sheet open, the minute closes it', async () => {
   await withPage(async (page) => {
     await page.click('#clock .ydp__trigger');
