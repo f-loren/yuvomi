@@ -163,7 +163,6 @@
 .list-tab--active svg,
 .filter-chip--active svg,
 .contact-filter-chip--active svg,
-.group-toggle__btn--active svg,
 .segmented__item.is-active svg {
   /* 30 % statt 16 %: auf Tab-Bar-Größe (20px) las die schwächere Füllung
    * weiter als Outline (Finish-Verdict Fundament-Phase, Fix 8). */

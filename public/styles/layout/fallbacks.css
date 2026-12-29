@@ -58,7 +58,6 @@
   border-bottom: none;
 }
 
-.shortcuts-row,
 .help-row {
   display: flex;
   align-items: center;
@@ -67,7 +66,6 @@
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.shortcuts-row:last-child,
 .help-row:last-child {
   border-bottom: none;
 }
@@ -154,15 +152,13 @@
 @media print {
   .nav-sidebar,
   .nav-bottom,
-  .fab,
   .toast-container,
   /* Der ganze Stapel, nicht nur die Toasts darin: seit die Sammelpille dort
    * wohnt, druckte eine laufende Auswahl (Kontakte im Auswahlmodus, abgehakte
    * Artikel, knapper Vorrat) ihre dunkle Kapsel mit aufs Blatt, am Fuss jeder
    * Seite (Codex-Review zu PR #754). Chrome gehoert nicht auf Papier. */
   .shell-bottom-stack,
-  .modal-overlay,
-  .modal-backdrop {
+  .modal-overlay {
     display: none !important;
   }
 
@@ -335,10 +331,6 @@ textarea.input { resize: vertical; }
     border: 1px solid var(--color-border);
   }
 
-  .card--flat {
-    border-color: var(--color-text-secondary);
-  }
-
   /* Formulareingaben: kräftigere Border */
   .input,
   .form-input {
@@ -376,8 +368,7 @@ textarea.input { resize: vertical; }
  * -------------------------------------------------------- */
 @media (forced-colors: active) {
   .btn,
-  .page-fab,
-  .fab          { border: 1px solid ButtonText; }
+  .page-fab     { border: 1px solid ButtonText; }
   .card         { border: 1px solid CanvasText; }
   .modal-panel  { border: 2px solid CanvasText; }
   .nav-item[aria-current="page"],

@@ -353,19 +353,6 @@
   }
 }
 
-/* Auf Touch-Eingabe (Finger) müssen die kompakten Anpassen-/Edit-Controls das
- * 44px-iOS-Minimum erreichen; auf dem Desktop (Maus) bleiben sie schlank bei
- * --target-md (Assessment B: Touch-Target < 44px). */
-@media (pointer: coarse) {
-  .widget-edit-controls__handle,
-  .widget-edit-controls__hide,
-  .widget-edit-controls__options,
-  .widget-edit-controls__move-btn {
-    min-width: var(--target-base);
-    min-height: var(--target-base);
-  }
-}
-
 /* ── Onboarding Overlay ── */
 .onboarding-overlay {
   position: fixed;

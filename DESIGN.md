@@ -188,8 +188,8 @@ components:
   # Erhabene Surface-Pille, Modulton NUR in der Tinte (seit 2026-08-12; die
   # gefuellte Fassung ist zurueckgenommen, Rezept in tokens.css Abschnitt 6c).
   # Traeger ist das .segmented__item (auch die Ansichtswahl des Kalenders),
-  # konzentrisch im radius-md-Well, daher rounded.sm; .group-toggle__btn--active
-  # rechnet dieselbe Konzentrik (radius-sm - 2px). Der aktive Reiter (.sub-tab,
+  # konzentrisch im radius-md-Well, daher rounded.sm
+  # (radius-sm - 2px). Der aktive Reiter (.sub-tab,
   # .list-tab) traegt diese Pille seit R24 E3 NICHT mehr, sondern eine getoente
   # Kapsel (siehe „Ein Reiter ist kein Segment"); bis dahin stand hier
   # rounded.full fuer ihn.

@@ -118,10 +118,9 @@
 }
 
 /* Aktiv = erhabene Surface-Pille im Well, Modulton nur in der Tinte - die eine
- * Segment-Sprache der Shell (Rezept: tokens.css, Abschnitt 6c; Schwester
- * .group-toggle__btn--active; die Ansichtswahl des Kalenders ist selbst ein
- * .segmented__item, der aktive Reiter .sub-tab--active seit R24 E3 eine
- * getönte Kapsel).
+ * Segment-Sprache der Shell (Rezept: tokens.css, Abschnitt 6c; die
+ * Ansichtswahl des Kalenders ist selbst ein .segmented__item, der aktive
+ * Reiter .sub-tab--active seit R24 E3 eine getönte Kapsel).
  *
  * Die Unterscheidung zum Primärbutton daneben trägt weiter die FORM, wie schon
  * unter der gefüllten Fassung: der Primärbutton ist ein Rechteck mit Schatten
@@ -225,9 +224,6 @@
 .metric-grid--expenses-only {
   --summary-cards: 1;
 }
-
-/* Vierer-Zeile (Abos). */
-.metric-grid--quad { --summary-cards: 4; }
 
 /* Die Kennzahlkarte des Moduls. EINE Bauart für alle sieben Untertabs.
  *
@@ -530,16 +526,6 @@
   }
 }
 
-/* DAS ZIEL NEBEN DEM WERT (R19, Abos: "113,60 € von 90,00 €"). Leiser und
- * kleiner als die Kennzahl, auf ihrer Grundlinie; umbricht als Ganzes. */
-.metric-card__of {
-  font-size: var(--type-secondary);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: normal;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
 /* Fußnote unter dem Betrag: „7 aktiv", „121% des Budgets genutzt", „EUR".
  * Löst die frühere <small>-Sonderbehandlung in subscriptions.css ab. */
 .metric-card__note {
@@ -565,9 +551,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Fortschritt in der Karte (Monatsbudget der Abos). Der Balken ist der
- * Zweitkanal zur Zahl, nicht ihr Ersatz - über 100% färbt er sich um, statt
- * stumm bei voller Breite stehen zu bleiben. */
+/* Fortschritt in der Karte. Der Balken ist der Zweitkanal zur Zahl, nicht
+ * ihr Ersatz. */
 .metric-card__progress {
   height: 6px;
   border-radius: var(--radius-full);
@@ -583,9 +568,8 @@
  * Animation wirft bei jedem Renderdurchlauf das Layout neu. Der Parent clippt
  * die Ecken, der Balken braucht deshalb keinen eigenen Radius. */
 /* Der Balken traegt die STIMME, nicht den Modulton (Eine-Stimme-Regel): ein
- * Fuellstand tut in jedem Modul dasselbe, und ein Abo-Budget zu 62 % ist keine
- * Aussage darueber, in welchem Raum man steht. Ueber 100 % kippt er auf Danger
- * - dort sagt die Farbe etwas ueber den WERT, und nur dann. */
+ * Fuellstand tut in jedem Modul dasselbe und ist keine Aussage darueber, in
+ * welchem Raum man steht. */
 .metric-card__progress > span {
   display: block;
   height: 100%;
@@ -595,12 +579,6 @@
   background: var(--color-accent);
   transition: transform var(--transition-base);
 }
-
-/* Dieselben Stufen wie der Budgetplan (budget/plans.ts `toneForRatio`): ab
- * 85 % der Warnton, ueber 100 % Danger - eine Ueberschreitung ist eine
- * Tatsache, kein Hinweis - und sie steht einmal: am Balken (R21 S7). */
-.metric-card__progress--near > span { background: var(--color-warning); }
-.metric-card__progress--over > span { background: var(--color-danger); }
 
 @media (prefers-reduced-motion: reduce) {
   .metric-card__progress > span { transition: none; }

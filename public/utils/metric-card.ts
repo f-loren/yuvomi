@@ -66,26 +66,6 @@ export function trendMarkup({ delta, betterWhen = null, text, icon = true }: Tre
 }
 
 /**
- * DIE ZEICHENZAHL EINER LEITZAHL (Critique R18, 2026-10-07).
- *
- * Bis R23 waehlte die Leitzahl daraus ihre Schriftstufe. Seit D12 steht sie in
- * EINER festen Stufe je Ort und wird nur kleiner, wenn sie wirklich nicht passt
- * (`fitMetricLeads` unten). Die Zahl bleibt fuer eine LAYOUT-Frage: eine
- * Viererreihe mit langer Leitzahl bricht am Tablet in zwei mal zwei
- * (budget.css `.metric-grid--long-lead`).
- *
- * @param text der fertig formatierte Wert (Klartext)
- * @returns
- */
-export function leadStep(text: string | null | undefined): '' | 'long' | 'xlong' | 'xxlong' {
-  const n = Array.from(String(text ?? '')).length;
-  if (n <= 10) return '';
-  if (n <= 13) return 'long';
-  if (n <= 17) return 'xlong';
-  return 'xxlong';
-}
-
-/**
  * Klassen der fuehrenden Kennzahlkarte. Der Wert-Parameter bleibt fuer die
  * Aufrufer stehen, entscheidet aber nichts mehr (R23, D12).
  */

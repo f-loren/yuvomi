@@ -139,16 +139,6 @@
  * hinter den gefuellten Primaerknopf am Ende zurueck (Guard
  * test:control-dialect, Regel danger-ghost). */
 
-/* Eingerasteter Zustand eines Umschalt-Buttons (z. B. Mehrfachauswahl in
-   Aufgaben). Trägt `aria-pressed="true"`; ohne diese Regel war der aktive
-   Zustand nur für Screenreader erkennbar, visuell aber identisch zum Ruhezustand.
-   Steht nach allen Varianten, damit es sie bei gleicher Spezifität überschreibt. */
-.btn--active {
-  background-color: var(--color-accent);
-  color: var(--color-ink-on-vivid);
-  border-color: transparent;
-}
-
 /* DER KLEINE KNOPF fuer dichte Aktionsreihen (Kartenfuss, Zeilenaktion,
  * Hinzufuegen unter einer Liste). Er stand bis 2026-09-24 in rewards.css,
  * und das laedt der Router nur auf /rewards: an rund hundert Stellen in
@@ -355,9 +345,8 @@
 }
 
 
-/* FAB und page-fab ausblenden wenn virtuelle Tastatur offen (nur Mobile) */
+/* page-fab ausblenden wenn virtuelle Tastatur offen (nur Mobile) */
 @media (max-width: 1023px) {
-  .keyboard-visible .fab,
   .keyboard-visible .page-fab {
     visibility: hidden;
     pointer-events: none;

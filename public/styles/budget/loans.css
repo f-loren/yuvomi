@@ -45,12 +45,6 @@
   gap: var(--space-3);
 }
 
-.budget-loans__summary {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-0h);
-}
-
 .budget-loan-card__amounts span,
 .budget-loan-card__meta,
 .budget-loan-card__dates > span {

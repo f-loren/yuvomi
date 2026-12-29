@@ -432,12 +432,6 @@
   margin: var(--space-2) 0 0;
 }
 
-.document-storage-status {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--space-px) solid var(--color-border);
-}
-
 /* Die Warnung steht nur bei aktivem WebDAV (per `hidden`); ihr display:flex
  * schlug das UA-[hidden] - seit D13 haelt das die globale Regel in reset.css. */
 

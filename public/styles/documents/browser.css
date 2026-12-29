@@ -744,10 +744,6 @@
   display: none;
 }
 
-.documents-danger {
-  color: var(--color-danger);
-}
-
 /* Die Erinnerungstage liegen in einer Huelle, damit `hidden` sie ohne Datum
  * ausblendet. `.modal-grid > .form-group` (layout.css) erreicht das Feld darin
  * nicht mehr - dieselbe Zuruecknahme des Abstands hier, sonst stuende es tiefer
@@ -1208,13 +1204,8 @@
     display: none;
   }
 
-  .document-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  /* Datum/Größe rücken neben den Titel-Block, die Aktionen in eine eigene Zeile. */
+  /* Datum/Größe rücken neben den Titel-Block. */
   .document-row__stats {
-    grid-column: 2;
     flex-direction: row;
     align-items: center;
     gap: var(--space-2);
@@ -1222,7 +1213,6 @@
   }
 
   .document-row__actions {
-    grid-column: 1 / -1;
     justify-content: flex-end;
   }
 

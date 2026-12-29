@@ -13,8 +13,6 @@
  * Varianten:
  * .card              - Basis (kein Padding)
  * .card--padded      - Mit Padding
- * .card--compact     - Enges Padding (12px)
- * .card--flat        - Kein Shadow, nur Border
  * .card--interactive - Hover-Lift + Cursor
  * -------------------------------------------------------- */
 .card {
@@ -26,15 +24,6 @@
 
 .card--padded {
   padding: var(--space-4);
-}
-
-.card--compact {
-  padding: var(--space-3);
-}
-
-.card--flat {
-  box-shadow: none;
-  border: 1px solid var(--color-border-subtle);
 }
 
 .card--interactive {
@@ -71,27 +60,11 @@
 }
 
 /* ── Card-Inhalts-Utilities ── */
-.card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
 .card__title {
   font-size: var(--type-card-title);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   text-wrap: balance;
-}
-
-.card__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 
 }

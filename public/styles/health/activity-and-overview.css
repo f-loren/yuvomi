@@ -599,7 +599,6 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.health-overview__reminders-empty,
 .health-overview__export-hint {
   color: var(--color-text-secondary);
   font-size: var(--text-sm);

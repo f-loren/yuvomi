@@ -758,22 +758,6 @@ textarea.form-input {
 }
 
 /* ================================================================
- * 33. Group-Toggle — Spur des Segment-Umbaus
- *
- * Der Aktiv-Zustand steht NICHT mehr hier: er ist seit dem HIG-Rollout
- * die shell-weite Segment-Sprache (Modul-Akzent gefüllt +
- * --color-ink-on-vivid, siehe tasks.css). Der frühere
- * `.group-toggle__btn--active { background: surface-work; box-shadow }`
- * war die erhabene Kachel der abgelösten Welt und überlebte den Umbau
- * nur, weil die Modul-CSS später lädt — eine Falle für den nächsten
- * Selektor, der hier gleiche Spezifität hat.
- * ================================================================ */
-.group-toggle {
-  background-color: var(--color-surface-raised);
-  border: 1px solid var(--color-border-subtle);
-}
-
-/* ================================================================
  * 34. FAB Speed-Dial Actions — Glass Labels + Buttons
  * ================================================================ */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {

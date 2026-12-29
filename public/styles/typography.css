@@ -24,7 +24,6 @@
  * Hero / Begrüßung — eine Instanz pro Screen, feste Produkt-Skala
  * ------------------------------------------------------------------------ */
 .u-hero,
-.dashboard-hero__title,
 .dashboard-overview__title {
   font-size: var(--type-hero-mobile);
   font-weight: var(--font-weight-bold);
@@ -159,11 +158,8 @@
 .budget-page .split-title,
 .budget-chart-section__title,
 .budget-list-header__title,
-.birthdays-toolbar__title,
-.birthdays-section__header h2,
 .list-header__name,
 .loan-report__title,
-.day-view__date-label,
 .today-cockpit__header h2,
 /* EIN ABSCHNITT IST IMMER 20 (R24, Critique G6-Einst-P2-2). Bis R24 trat er
  * unter einer Reichweite ("Fuer mich" / "Fuer den Haushalt") auf 17 zurueck -
@@ -548,8 +544,6 @@
 .rw-pending__meta,
 .rw-progress__label,
 .rw-standing__points,
-.schedule-today__meta,
-.schedule-today__empty,
 .waste-source-detail__meta,
 /* Gesundheit */
 .health-area-row__status,
@@ -595,7 +589,6 @@
 .fasting-widget__remaining,
 .nutrition-widget__value,
 .nutrition-widget__count,
-.event-item__cal,
 /* Shell und Einstellungen */
 .search-result__meta,
 .settings-overview__row-description,
@@ -651,7 +644,6 @@
 
 @media (min-width: 1024px) {
   .u-hero,
-  .dashboard-hero__title,
   .dashboard-overview__title {
     font-size: var(--type-hero-desktop);
   }

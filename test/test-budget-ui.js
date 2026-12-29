@@ -2835,20 +2835,11 @@ test('transfer category changes replace subcategory options and deletion delegat
 /* EINE LEITZAHL JE GELD-REITER (Critique R18, 2026-10-07). Gemessen 390x844:
  * das groesste Element jedes Geld-Bildschirms war das Wort "Budget" (34px), der
  * Saldo stand in 18px. Jetzt fuehrt je Reiter EINE Zahl auf einer Display-Stufe:
- * Saldo, Nettovermoegen, Restschuld, Monatskosten. Die Stufe folgt der Laenge,
- * damit "175.444,93 €" und "CHF 175'444.93" bei 390px nicht umbrechen (im
- * Browser gemessen: 252 bzw. 251px Textende vor dem Pfeil bei 346px). */
+ * Saldo, Nettovermoegen, Restschuld, Monatskosten. */
 test('R18: je Geld-Reiter fuehrt EINE Zahl, mobil in der Kurzzeile und in der Kennzahl-Reihe', async () => {
-  const { leadStep, leadCardClass } = await import('../public/utils/metric-card.ts');
+  const { leadCardClass } = await import('../public/utils/metric-card.ts');
   const { glanceLeadClass, metricGlanceHtml } = await import('../public/utils/metric-glance.ts');
-  // Die Stufe folgt der Zeichenzahl des fertigen Werts.
-  assert.equal(leadStep('2.503,89 €'), '');
-  assert.equal(leadStep('175.444,93 €'), 'long');
-  assert.equal(leadStep('-175.444,93 €'), 'long');
-  assert.equal(leadStep('CHF 175’444.93'), 'xlong');
-  assert.equal(leadStep('MX$ 175,444,933.00'), 'xxlong');
-  // R23 (D12): die Zeichenzahl entscheidet nur noch die Viererreihe (Layout),
-  // nicht mehr die Schrift - EINE Stufe je Ort, kleiner nur bei Ueberlauf.
+  // R23 (D12): EINE Stufe je Ort, kleiner nur bei Ueberlauf.
   assert.equal(leadCardClass('175.444,93 €'), 'metric-card--lead');
   assert.equal(glanceLeadClass('MX$ 175,444,933.00'), 'budget-glance--lead');
   assert.equal(glanceLeadClass('2.503,89 €'), 'budget-glance--lead');

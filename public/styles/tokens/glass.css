@@ -129,10 +129,6 @@
   --_glass-bg-card-hover: rgba(251, 250, 247, 0.74);
   --glass-bg-card-hover:  var(--_glass-bg-card-hover);
 
-  /* a3) Tint: Modul-Akzentfarbe als subtile Glass-Tonung */
-  --_glass-tint-strength: 6%;
-  --glass-tint-strength:  var(--_glass-tint-strength);
-
   /* b) Blur-Stufen — Liquid Glass blurt kräftiger als die klassische Ära */
   --blur-2xs: blur(2px);
   --blur-xs:  blur(6px);
@@ -148,7 +144,6 @@
   --glass-highlight:         var(--_glass-highlight);
   --_glass-highlight-subtle: rgba(255, 255, 255, 0.35);
   --glass-highlight-subtle:  var(--_glass-highlight-subtle);
-  --glass-highlight-mid:     rgba(255, 255, 255, 0.50);  /* Mittlere Stärke für Outlines auf dunklen Surfaces */
   /* Flächen-Sheen (Lichtfang der oberen Kapselhälfte, z.B. FAB-Glas). Eigener
    * Token statt color-mix aus --glass-highlight: der Dark-Wert darf NICHT im
    * gleichen Maß kollabieren wie die 1px-Kanten-Highlights (0.09), sonst ist
@@ -187,7 +182,6 @@
   /* d3) Dark-Inset-Specular: Unterrand-Schatten (komplementär zu den White-Insets
    * oben) - und deshalb am selben Schalter. */
   --glass-inset-bottom-base:  inset 0 -1px 0 rgba(0, 0, 0, calc(0.12 * var(--glass-inset-strength)));
-  --glass-inset-bottom-hover: inset 0 -1px 0 rgba(0, 0, 0, calc(0.16 * var(--glass-inset-strength)));
   /* Gegenlicht statt Schatten: die SCHWEBENDEN Chrome-Flächen (Tab-Bar-Kapsel,
    * Sidebar) haben unter sich keine Fläche, auf die sie einen Unterrand-Schatten
    * werfen könnten - dort hebt eine sehr schwache helle Kante sie ab. Stand bis

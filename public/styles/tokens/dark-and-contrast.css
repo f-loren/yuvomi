@@ -103,8 +103,6 @@
     --_seg-active-ring:    #857F76;
 
     --_sidebar-bg:           #221F1D;
-    --_sidebar-shadow-light: rgba(255, 255, 255, 0.04);
-    --_sidebar-shadow-dark:  rgba(0, 0, 0, 0.5);
 
     /* Akzent — Violett Dark
      *
@@ -320,7 +318,6 @@
     --_glass-shadow-lg: 0 10px 44px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.05);
     --_glass-bg-card:          var(--_color-surface-glass);
     --_glass-bg-card-hover:    rgba(43, 40, 37, 0.80);
-    --_glass-tint-strength:    6%;
     --_brand-field-opacity:    0.26;
   }
 }
@@ -389,8 +386,6 @@
 
     /* Sidebar */
     --_sidebar-bg:           #221F1D;
-    --_sidebar-shadow-light: rgba(255, 255, 255, 0.04);
-    --_sidebar-shadow-dark:  rgba(0, 0, 0, 0.5);
 
     /* Akzent — Violett Dark (Werte und Begruendung: Dark-Block oben) */
     --_color-accent:            #A78BFA;
@@ -559,7 +554,6 @@
     --_glass-shadow-lg: 0 10px 44px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.05);
     --_glass-bg-card:         var(--_color-surface-glass);
     --_glass-bg-card-hover:   rgba(43, 40, 37, 0.80);
-    --_glass-tint-strength:   6%;
     --_brand-field-opacity:   0.26;
   }
 }
@@ -580,7 +574,6 @@
     --glass-highlight-subtle: transparent;
     --glass-sheen:            transparent;
     --glass-sheen-capsule:    transparent;
-    --glass-tint-strength: 0%;
     --blur-2xs: blur(0px);
     --blur-xs:  blur(0px);
     --blur-sm:  blur(0px);

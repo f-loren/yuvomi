@@ -804,8 +804,7 @@ button.split-expense:hover {
 /* Die Felder tragen seit R17 (E6) den Kanon-Feldsatz (`.form-field` >
  * `.form-label` + `.form-input`, layout.css): Label 14px sekundaer statt
  * 16px primaer, Pflicht-Stern, Betrag als `.budget-amount-input`. Diese Regel
- * gilt nur noch den Haken-Zeilen und den Gruppen. */
-.split-form .split-check,
+ * gilt nur noch den Gruppen. */
 .split-defaults {
   display: flex;
   flex-direction: column;
@@ -842,14 +841,6 @@ button.split-expense:hover {
   border-radius: var(--radius-md);
   padding: var(--space-3);
   background: var(--color-fill-well);
-}
-
-/* Zwei Klassen statt `!important`: (0,2,0) schlaegt `.split-form label`
- * (0,1,1) auch ohne den Hammer. */
-.split-form .split-check {
-  flex-direction: row;
-  align-items: center;
-  font-weight: var(--font-weight-medium);
 }
 
 /* DIE BETEILIGTEN ALS PERSONEN-CHIPS (Critique R24 G4-Budget-P1-1):

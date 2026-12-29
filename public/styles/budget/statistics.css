@@ -130,7 +130,6 @@
   .budget-stats__point::after { transition:none; }
 }
 .budget-stats__legend { display:flex; gap:var(--space-4); margin-top:var(--space-2); color:var(--color-text-secondary); }
-.budget-stats__legend--wrap { flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
 /* Legenden-Swatches zeigen die Linie ihrer Serie. Seit R18 beide durchgezogen
  * (EIN Strichprinzip: gestrichelt heisst im Diagramm "kommt noch"); den
  * Zweitkanal traegt das Wort daneben. */

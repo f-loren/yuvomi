@@ -396,10 +396,6 @@
   display: inline-block;
 }
 
-[dir="rtl"] .budget-transfer-route__arrow {
-  transform: scaleX(-1);
-}
-
 /* „Nur Betrag" an fremden Buchungen, die ihren Zweck verbergen (#659). Teilt
  * die Pille des Haushalt-Badges, weil es dasselbe tut: ZUORDNEN, welcher Art
  * diese Zeile ist. Kein Warnton - hier ist nichts schiefgegangen, die Zeile

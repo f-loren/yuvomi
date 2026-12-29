@@ -118,32 +118,6 @@
   flex-shrink: 0;
 }
 
-.caldav-calendars-details {
-  margin: var(--space-3) 0;
-  border-top: var(--space-px) solid var(--color-border);
-  padding-top: var(--space-3);
-}
-
-/* Aufklapp-Zeile ist eine Trefferfläche wie die Zeilen darunter: --target-lg.
-   Kein display:flex - Chrome zeigt damit den Disclosure-Marker nicht mehr. */
-.caldav-calendars-summary {
-  cursor: pointer;
-  user-select: none;
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  min-height: var(--target-lg);
-  padding: var(--space-3) var(--space-2);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--transition-fast);
-}
-
-/* Dieselbe Hover-Fläche wie die Zeilen darunter - zwei Hover-Farben in einer
-   Liste lesen sich wie zwei verschiedene Listen. */
-.caldav-calendars-summary:hover {
-  background-color: var(--color-surface-hover);
-}
-
 .caldav-calendars-list,
 .google-calendars-list {
   display: flex;
@@ -824,10 +798,6 @@
 }
 
 @media (max-width: 639px) {
-  .settings-module-row--fixed.settings-module-row--menu {
-    grid-template-columns: var(--target-base) minmax(0, 1fr) auto auto;
-  }
-
   .settings-module-row--menu .settings-module-row__actions {
     grid-column: 4;
     grid-row: 1;

@@ -288,12 +288,6 @@
   visibility: hidden;
 }
 
-.health-priority-skeleton__pill {
-  inline-size: 12rem;
-  block-size: var(--target-base);
-  border-radius: var(--radius-full);
-}
-
 .health-priority-skeleton__card {
   border-radius: var(--radius-lg);
 }

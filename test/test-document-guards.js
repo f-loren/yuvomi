@@ -1190,7 +1190,6 @@ describe('Sonde 2 - jeder sichtbare Text haelt WCAG AA auf seinem KOMPONIERTEN U
 const SHAPE_EXEMPT = new Map([
   // 1. Zustandsschalter
   ['item-check', 'Zustandsschalter: Checkbox der Einkaufsliste'],
-  ['group-toggle__btn', 'Zustandsschalter: Segment der Aufgaben-Gruppierung'],
   // `.cal-toolbar__view-btn` stand hier, bis das Kalender-Segment in R22 (D8)
   // ganz auf `.segmented__item` lief - seine eigene Regel ist entfallen.
   ['ydp__trigger', 'Griff: Feld-Oeffner des Datepickers, traegt Feldkante'],

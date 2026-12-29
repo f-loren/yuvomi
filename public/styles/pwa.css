@@ -41,14 +41,6 @@ body {
  * Keine globale min-size-Regel hier, da sie mit dem bestehenden
  * Touch-Target-System kollidiert (::before-Expansion auf kleinen Elementen). */
 
-/* ── Smooth Momentum-Scrolling in scrollbaren Containern ── */
-.scroll-container,
-.nav-bottom__scroll {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-}
-
 /* ── Kein Text-Selection in UI-Elementen (nur in Content-Bereichen) ── */
 /* Geteilte Kopf-Klassen statt einer Vier-Modul-Namensliste: sonst haben nur
  * vier der dreizehn Modul-Köpfe kein Text-Select (Issue #577). */

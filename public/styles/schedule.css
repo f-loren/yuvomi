@@ -97,41 +97,6 @@
   margin-bottom: var(--space-2);
 }
 
-.schedule-create {
-  align-self: start;
-}
-
-.schedule-create > .schedule-form {
-  border-top: 3px solid var(--module-schedule);
-}
-
-.schedule-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.schedule-form > .form-field,
-.schedule-form .form-input,
-.schedule-actions > .btn {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.schedule-form > h2,
-.schedule-form > button,
-.schedule-form > .schedule-actions,
-.schedule-form > .form-switch {
-  grid-column: 1 / -1;
-}
-
-/* Eigene Regel: ein `:has()` in einer Selektorliste verwirft ohne
- * `:has()`-Unterstuetzung die ganze Liste (F4.2). */
-.schedule-form > .form-field:has(input[name="name"]) {
-  grid-column: 1 / -1;
-}
-
 /* Bare <fieldset> carries a browser-default border/padding/min-width this
    form never wants - it's used purely to disable a field group in one line
    (disabled excludes it from FormData and native validation together). */
@@ -173,12 +138,6 @@
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
-}
-
-.schedule-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 /* A cycle day can carry several classes (a timetable), not just one - a small
@@ -439,40 +398,8 @@
     --scrollport-pad: var(--space-6);
   }
 
-  .schedule-create > .schedule-form {
-    padding: var(--space-3);
-  }
-
-  .schedule-form {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  .schedule-form > label {
-    min-width: 0;
-  }
-
-  .schedule-form input,
-  .schedule-form select {
-    min-height: 2.75rem;
-  }
-
-  .schedule-form > button,
-  .schedule-actions .btn {
-    min-height: 2.75rem;
-  }
-
   .schedule-days {
     padding: var(--space-2);
-  }
-
-  .schedule-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .schedule-actions .btn {
-    justify-content: center;
   }
 
   .schedule-type-row,
@@ -586,14 +513,6 @@
 
 .schedule-stat-empty,
 .schedule-stat-loading {
-  color: var(--color-text-secondary);
-}
-
-/* Nur-Lese-Hinweis auf einer fremden Schichttyp-Karte: derselbe gedaempfte Ton
-   wie die Leer- und Ladezustaende darueber, damit die Karte nicht so wirkt, als
-   sei etwas schiefgegangen - es ist bloss nicht die eigene. */
-.schedule-readonly {
-  margin: 0;
   color: var(--color-text-secondary);
 }
 

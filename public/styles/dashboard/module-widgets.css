@@ -275,10 +275,6 @@
   color: var(--color-text-tertiary);
 }
 
-.schedule-widget-empty {
-  padding: var(--space-2);
-}
-
 /* --------------------------------------------------------
  * Waste-Widget (naechste Abholung je Typ)
  * Dieselbe Zeilen-Grammatik wie Schedule (Marke - Name - rechtsbuendiger

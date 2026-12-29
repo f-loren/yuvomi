@@ -193,11 +193,6 @@ yuvomi-datepicker {
   color: var(--color-text-primary);
 }
 
-.ydp-cal__nav {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
 .ydp-navbtn {
   display: inline-flex;
   align-items: center;

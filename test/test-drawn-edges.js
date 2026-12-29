@@ -140,7 +140,7 @@ test('der Segmentdaumen ist heller als seine Bahn, traegt eine 3:1-Kante, und di
   /** @type {Set<string>} */
   const wrong = new Set();
   let thumbs = 0;
-  const pages = everywhere('.segmented__item.is-active, .group-toggle__btn--active, .segmented > .seg-indicator, .group-toggle > .seg-indicator', ({ m, css, el, env, theme, calm }) => {
+  const pages = everywhere('.segmented__item.is-active, .segmented > .seg-indicator', ({ m, css, el, env, theme, calm }) => {
     const read = (/** @type {string} */ prop) => css.value(/** @type {any} */ (el), prop, { env, state: calm });
     const shadow = /^inset 0 0 0 1px (#[0-9a-f]{6})\b/i.exec(read('box-shadow') ?? '');
     const say = (/** @type {string} */ what) => wrong.add(`${theme} ${m.page} ${nameOf(el)} ${what}`);

@@ -300,7 +300,6 @@
     transition: none;
   }
 
-  .fab,
   .page-fab { animation: none; }
 
   .swipe-row--hint > :first-child { animation: none; }

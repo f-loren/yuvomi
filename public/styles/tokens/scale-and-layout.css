@@ -13,11 +13,7 @@
   --color-backdrop-glass: rgba(0, 0, 0, 0.16);  /* Subtiler FAB-Backdrop hinter Glass */
 
   /* Glass-Overlays (fuer Elemente auf farbigen Hintergruenden) */
-  --color-glass:       rgba(255, 255, 255, 0.18);
   --color-glass-hover: rgba(255, 255, 255, 0.3);
-  --color-glass-border: rgba(255, 255, 255, 0.15);
-  --color-danger-translucent:  rgba(255, 59, 48, 0.35);
-  --color-warning-translucent: rgba(255, 159, 10, 0.28);
   --color-soon: var(--color-warning);
 
   /* --------------------------------------------------------
@@ -45,7 +41,6 @@
    *    iOS-artig: kühl, diffus, zurückhaltend. 3 Hauptstufen:
    *    subtle (Karten), medium (Dropdowns, Hover), elevated (Modals, FAB).
    * -------------------------------------------------------- */
-  --shadow-drop-icon: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14));
   --_shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.04);
   --shadow-sm:  var(--_shadow-sm);
   --_shadow-md: 0 2px 10px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -88,7 +83,7 @@
    *
    *    Innerhalb eines Trägers gilt die Konzentrik-Formel:
    *    calc(var(--radius-*) - Npx) mit N = Innenabstand des Trägers
-   *    (.group-toggle__btn, .cal-toolbar__view-btn — beide 2px).
+   *    (.cal-toolbar__view-btn — 2px).
    *
    *    Geprüft auf Ebene 3 (Signatur, statisch: `one button shape
    *    app-wide` in test-frontend-audit.js) und Ebene 4 (Dokument,
@@ -630,10 +625,6 @@
    * -------------------------------------------------------- */
   --_sidebar-bg:           var(--_neutral-100);
   --sidebar-bg:            var(--_sidebar-bg);
-  --_sidebar-shadow-light: rgba(255, 255, 255, 0.6);
-  --sidebar-shadow-light:  var(--_sidebar-shadow-light);
-  --_sidebar-shadow-dark:  rgba(0, 0, 0, 0.08);
-  --sidebar-shadow-dark:   var(--_sidebar-shadow-dark);
   --safe-area-inset-top:    env(safe-area-inset-top, 0px);
   --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-inset-left:   env(safe-area-inset-left, 0px);
@@ -710,7 +701,6 @@
   --z-dropdown: 50;
   --z-nav:     100;
   --z-modal:   200;
-  --z-drag:    250;   /* Drag-Ghost (z.B. Kanban) — über Modal, unter Toast */
   --z-toast:   300;
   --z-skip-link: 400; /* Skip-Link im Keyboard-Fokus — bewusst über allem */
   /* Steht fuer die Top Layer, wo es sie nicht gibt: ein offenes Popover unter
