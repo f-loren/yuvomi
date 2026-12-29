@@ -11,6 +11,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [x] unione in `vista-semplice` (PR 21) e installazione
   - [ ] prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
   - [ ] ramo `claude/project-thread-v62fje` (riquadri bianchi, risposta della barra, Calendario): unione con il sì del proprietario, poi prova sul telefono Android
+  - [ ] ramo `claude/project-thread-gxalca` (animazioni), nato dal ramo precedente: unione dopo quello, con il sì del proprietario, poi prova sui telefoni
   - [ ] PR 18 («Luce», Finanze), aperta: chi entra per seconda riunisce
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
@@ -40,8 +41,14 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Finanze riparte da ciò che ha mostrato l'ultima visita, solo in memoria e per lo stesso utente; saldo, spese fisse ed elenco restano `inert` finché il server non risponde, così nessun pagamento parte da un saldo vecchio.
 - Limite: la prima apertura di ogni pagina dopo l'avvio aspetta ancora la rete.
 - 29/12: nella nuova interfaccia il cambio di sezione non passa più da una View Transition (`render-page.ts`, `!vistaNuova()`). In un video di Chrome su Android le immagini di barra, indicatore e pulsante apparivano bianche nel primo fotogramma; nel browser simulato non si riproduce, quindi la conferma è solo sul telefono. Restano con la transizione i passaggi fra i livelli delle Impostazioni (`content-swap.ts`): se lì torna il bianco, la causa è la stessa.
-- La barra segna la sezione al fotogramma dopo il tocco, senza aspettare la pagina. Senza transizione le prime righe e gli stati vuoti non hanno più un'entrata propria (`stagger.ts`, `empty-state.ts`), altrimenti l'elenco sparirebbe e tornerebbe in dissolvenza.
+- La barra segna la sezione al fotogramma dopo il tocco, senza aspettare la pagina. Le prime righe entrano con la pagina; da sole soltanto se a fine entrata c'erano ancora i segnaposto (`data-attesa`, `stagger.ts`), mai sopra una vista già piena. Gli stati vuoti non hanno un'entrata propria (`empty-state.ts`).
 - Il Calendario, in Mese e Agenda, riparte dalla vista lasciata (`public/coppia/calendario.ts`), solo in memoria e `inert` fino ai dati; non dopo Indietro, con un indirizzo che apre una voce, o con il mese chiuso su una settimana. Giorno e Settimana si aprono sull'ora e ne restano fuori. I segnaposto aspettano 200 ms.
+
+### Movimento (29/12/2026)
+- `public/coppia/movimento.ts`: la pagina nuova entra dal lato in cui sta, 8% della larghezza fra le sezioni della barra e 24% entrando in una pagina o tornando indietro, come nelle Impostazioni; 250 ms, da 0,4 di opacità, leggibile e toccabile dal primo fotogramma. Solo `element.animate` su opacità e spostamento: mai una View Transition né un `view-transition-name` (riquadri bianchi, sopra). La pagina di prima sparisce di netto.
+- Da 1024 px, e con «riduci movimento», solo la dissolvenza. Nessuna entrata all'avvio, fra le schede della cucina, o se il gesto Indietro del sistema ha già mosso la pagina (`hasUAVisualTransition`).
+- L'indicatore della barra scorre dal tocco (`nav-update.ts`): lo muove il compositore, quindi non si ferma mentre la pagina si costruisce.
+- In Finanze la voce appena registrata entra e le altre le fanno posto (`redrawList`); non al ritorno nell'app né con «Mostra altre».
 
 ### Finanze
 - `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze.

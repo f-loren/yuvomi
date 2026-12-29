@@ -11,6 +11,7 @@ import { dateText } from '/utils/date-format.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
+import { redrawList } from '/utils/list-motion.ts';
 import { isLargeTextOn } from '/utils/large-text.ts';
 import { formatMoney } from '/utils/money.ts';
 import { showToast } from '/utils/toast-show.ts';
@@ -104,6 +105,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   let fisseAperte: boolean | null = null;
   let mostrati: string | null = null;
   let altreAggiunte = false;
+  let registrato = false; // the list shows what this phone has just changed
   const mostraAltre = () => {
     if (altreAggiunte) return;
     altreAggiunte = true;
@@ -123,7 +125,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
 
   function mostra(dati: Dati): void {
     mostrati = JSON.stringify(dati);
-    const contesto: Contesto = { dati, opzioni, io, ricarica: () => ricarica() };
+    const contesto: Contesto = { dati, opzioni, io, ricarica: () => { registrato = true; return ricarica(); } };
     const { gruppi, gruppo, membri } = dati;
     const debiti = debitiMiei(dati.saldi, io.id);
     const legge = isNavModuleReadOnly('budget');
@@ -147,12 +149,15 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
     draw(fisse, fisseMarkup(contesto, fisseAperte, (aperta) => { fisseAperte = aperta; }));
     const voci = cronologia(dati.spese, dati.rimborsi, dati.altre, giornoDi);
     const due = membri.length === 2 ? [...membri].sort((x, y) => x.user_id - y.user_id) : [];
-    draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
+    const ridisegna = () => draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
       ${voci.length ? html`<div class="card coppia-libro" ?data-due=${due.length === 2} ?data-largo=${due.length === 2 && (isLargeTextOn() || voci.some(lungo))}>
         ${due.length ? html`<div class="coppia-libro__testa" aria-hidden="true"><span></span>${due.map((m) => html`<span class="coppia-nome" data-tinta=${tinta(membri, m.user_id)}>${m.display_name}</span>`)}</div>` : nothing}
         <ul>${voci.map((v) => voceMarkup(v, contesto))}</ul></div>
         ${dati.altre ? html`<button type="button" class="btn coppia-mostra" data-fuoco="mostra" @click=${() => { quante = dati.spese.length + 1; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`
         : html`<div class="card"><div class="empty"><p class="empty-t">${dire('nessunaSpesa')}</p></div></div>`}</section>`);
+    if (registrato) redrawList(elenco, ridisegna, { selector: '.coppia-mov', keyAttr: 'data-fuoco' });
+    else ridisegna();
+    registrato = false;
     mostraAltre();
     if (!fuoco) return;
     const nuova = fuoco === 'mostra' ? elenco.querySelectorAll<HTMLElement>('.coppia-mov')[righe] : null;

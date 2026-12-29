@@ -141,6 +141,19 @@ test('new interface: a change of page takes no pictures of the bar, and the bar 
   assert.ok(risposta > 0 && risposta < sorgente.indexOf('const swap = () =>'), 'the bar first');
 });
 
+test('new interface: a page comes in from the side it stands on', async () => {
+  const { lato } = await import('../public/coppia/movimento.ts');
+  const oggi = { path: '/', module: 'dashboard' }, casa = { path: '/casa', module: 'casa' }, note = { path: '/notes', module: 'notes' };
+  const attivita = { path: '/tasks', module: 'tasks' }, finanze = { path: '/finanze', module: 'budget' }, conti = { path: '/budget', module: 'budget' };
+  assert.ok(lato(oggi, casa) > 0, 'to the right in the bar');
+  assert.equal(lato(casa, oggi), -lato(oggi, casa));
+  assert.ok(lato(casa, note) > lato(oggi, casa), 'one level in comes from further away');
+  assert.equal(lato(note, casa), -lato(casa, note), 'the way back from the other side');
+  assert.equal(lato(finanze, conti), lato(casa, note));
+  assert.equal(lato(note, attivita), 0, 'side by side: no side');
+  assert.equal(lato(note, finanze), lato(oggi, casa), 'another section counts by the bar');
+});
+
 test('new interface: every module of the author has its section', () => {
   const dove = Object.fromEntries(navCatalog().map((x) => [x.module, sezioni.sezioneDi(x.module)]));
   assert.deepEqual(dove, {
