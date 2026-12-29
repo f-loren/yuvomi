@@ -7,12 +7,13 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Checklist:
   - [x] 2.102.0 unita con la PR 12 e pubblicata; prove nell'archivio, prima consegna
   - [x] 2.102.0 installata il 26/12, schema 300, migrazioni senza errori
-  - [~] backup cifrato: resta da verificare il primo caricamento, poi un ripristino vero su un'installazione di prova (thread «Aggiungere il backup cifrato su cloud»)
+  - [x] backup cifrato: copie automatiche su Google Drive verificate il 26 e il 27/12; il 28/12 la copia del 27/12 si è ripristinata con la sola chiave di recupero su un'installazione separata, database integro, schema 300
+  - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [x] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`): nessun cambiamento visibile, i pezzi nuovi (miniature, ricerca con le parole, riepilogo) sono nel foglio ma nessuna pagina li usa
   - [ ] PindotUI 2026.12.10 (`1ef4979`), solo correzioni: il fork usa il CSS e non lo script, quindi qui cambierebbe una riga di un pezzo non usato; si può saltare fino alla prossima versione
   - [~] prova sui telefoni veri, Android e iPhone: tastiera aperta, gesto Indietro, margine in basso su iPhone, scorrimento delle Note, foto di uno scontrino, tema scuro
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (serve un file di esempio), risparmi; poi Oggi, Calendario e Profilo
-- Già verificato (non rifare): catena intera del 26/12 sulla 2.102.0, 773 passi, uno rosso corretto e rifatto; aggiornamento 297 → 300 su un database cifrato finto; ripristino di una copia `.age` della 2.101.1; PindotUI 2026.12.9 a confronto con la 2026.12.7 su undici schermate, telefono chiaro e scuro e computer, stesse misure e stessi stili per ogni elemento.
+- Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera del 26/12 sulla 2.102.0, 773 passi, uno rosso corretto e rifatto; aggiornamento 297 → 300 su un database cifrato finto; ripristino di una copia `.age` della 2.101.1; PindotUI 2026.12.9 a confronto con la 2026.12.7 su undici schermate, telefono chiaro e scuro e computer, stesse misure e stessi stili per ogni elemento.
 - Decisioni nuove: nessuna
 - Proposte aperte: nessuna
 - Prossimo passo: prove sui telefoni veri.
@@ -38,6 +39,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 ### Backup cifrato
 - `server/services/backup-recovery.js` cifra e apre (age, ML-KEM-768 + X25519; sul server resta solo la chiave pubblica, la chiave del database viaggia nel file); `backup-google-drive.js` carica, confronta l'MD5 e tiene 30 copie; indirizzi in `server/routes/backup-cloud.ts`; schermata in `public/coppia/backup-cloud.ts`. Con una chiave di recupero anche le copie WebDAV partono cifrate. Prova: `npm run test:backup-cloud`.
 - Aprire una copia senza Yuvomi: `age -d -i chiave.txt FILE.db.age | tail -n +2 > yuvomi.db` (age 1.3 o più recente); la prima riga del file aperto porta la chiave del database (`databaseKey`).
+- Credenziali Google: progetto in modalità Personal (`console.cloud.google.com/auth/overview/personal`), client «Web application», Drive API attiva; niente scadenza dopo 7 giorni, si collega solo l'account che ha creato il progetto. Un indirizzo `ts.net` è accettato.
 - Per accenderlo: `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REDIRECT_URI` sul server, senza `BACKUP_ENABLED=false`.
 - Limiti: oltre `BACKUP_UPLOAD_LIMIT` (100 MB se non impostato) una copia si carica ma per ripristinarla va alzato quel limite; il ripristino parte da un file scaricato da Drive; `server/check-backup.js` e il ripristino da riga di comando non leggono i `.age`; una copia precedente alla sostituzione della chiave vuole la chiave precedente.
 - ATTENZIONE: una copia ripristinata su un'installazione di prova porta con sé l'accesso a Drive e il caricamento acceso; se lì ci sono le credenziali Google, spegnerlo subito o carica nella stessa cartella.
