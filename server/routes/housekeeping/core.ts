@@ -209,8 +209,7 @@ export function loadWorker() {
   return loadWorkers()[0] ?? null;
 }
 
-export function loadWorkers() {
-  return db.get().prepare(`
+const WORKER_SELECT = `
     SELECT hw.*,
            u.username,
            u.display_name,
@@ -224,8 +223,10 @@ export function loadWorkers() {
     JOIN users u ON u.id = hw.user_id
     LEFT JOIN contacts c ON c.family_user_id = u.id
     LEFT JOIN birthdays b ON b.family_user_id = u.id
-    ORDER BY u.display_name COLLATE NOCASE ASC
-  `).all();
+`;
+
+export function loadWorkers() {
+  return db.get().prepare(`${WORKER_SELECT} ORDER BY u.display_name COLLATE NOCASE ASC`).all();
 }
 
 export function reconcilePaymentTasks(database: ReturnType<typeof db.get> = db.get()) {
@@ -243,22 +244,7 @@ export function reconcilePaymentTasks(database: ReturnType<typeof db.get> = db.g
 }
 
 export function loadWorkerById(workerId: number | null) {
-  return db.get().prepare(`
-    SELECT hw.*,
-           u.username,
-           u.display_name,
-           u.avatar_color,
-           u.avatar_data,
-           c.phone,
-           c.email,
-           b.birth_date,
-           b.year_unknown AS birth_year_unknown
-    FROM housekeeping_workers hw
-    JOIN users u ON u.id = hw.user_id
-    LEFT JOIN contacts c ON c.family_user_id = u.id
-    LEFT JOIN birthdays b ON b.family_user_id = u.id
-    WHERE hw.id = ?
-  `).get(workerId);
+  return db.get().prepare(`${WORKER_SELECT} WHERE hw.id = ?`).get(workerId);
 }
 
 // `viewer` ist das Urteil aus `receiptAccess(req)`. Ohne `amounts` bleibt die

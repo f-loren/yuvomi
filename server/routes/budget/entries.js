@@ -29,8 +29,8 @@ import {
   generateRecurringInstances, RECURRENCE_INTERVAL_KEYS, MAX_INTERVAL_COUNT,
   normalizeIntervalCount, effectiveMonthly, occurrencesPerYear,
   validCategoryKeys, defaultCategory, validateSubcategory, validateAccountRef, transferCurrenciesMatch, isArchivedBudgetAccount, transferAmountFitsCurrency,
-  entryWithLoanMeta, refreshLoanStatus, loanEntryRate, bookingFor,
-  RESPONSIBLE_USERS_SQL, replaceResponsibles, withResponsibles, responsibleNonMembers,
+  entryWithLoanMeta, entrySelect, refreshLoanStatus, loanEntryRate, bookingFor,
+  replaceResponsibles, withResponsibles, responsibleNonMembers,
   replaceSeriesResponsibles, seedSeriesResponsibles, materializeSeriesStart, freezeSeriesPast,
   refusal, refusals, refuse,
 } from './helpers.js';
@@ -333,22 +333,10 @@ router.get('/', validateRequest(), (req, res) => {
   }
 
   const seriesStart = seriesStartColumn(req);
-  let sql      = `
-    SELECT b.*, u.display_name AS creator_name,
-           (SELECT account_id FROM budget_entries WHERE id = b.transfer_entry_id) AS transfer_account_id,
-           ${RESPONSIBLE_USERS_SQL},
-           p.id AS loan_payment_id,
-           p.loan_id AS loan_id,
-           p.installment_number AS loan_installment_number,
-           l.title AS loan_title,
-           l.borrower AS loan_borrower,
-           s.end_date AS series_end_date, ${seriesStart.sql}
-    FROM budget_entries b
-    LEFT JOIN users u ON u.id = b.created_by
-    LEFT JOIN budget_loan_payments p ON p.budget_entry_id = b.id
-    LEFT JOIN budget_loans l ON l.id = p.loan_id
-    LEFT JOIN budget_series s ON s.anchor_id = COALESCE(b.recurrence_parent_id, b.id)
-  `;
+  let sql = entrySelect(
+    '(SELECT account_id FROM budget_entries WHERE id = b.transfer_entry_id) AS transfer_account_id,',
+    `, ${seriesStart.sql}`,
+  );
   const params = [...seriesStart.params];
 
   if (loanId) {
@@ -443,22 +431,7 @@ function searchEntries(req, res) {
   }
   const needle = foldSearchText(raw);
   const seriesStart = seriesStartColumn(req);
-  let sql = `
-    SELECT b.*, u.display_name AS creator_name,
-           ${RESPONSIBLE_USERS_SQL},
-           p.id AS loan_payment_id,
-           p.loan_id AS loan_id,
-           p.installment_number AS loan_installment_number,
-           l.title AS loan_title,
-           l.borrower AS loan_borrower,
-           s.end_date AS series_end_date, ${seriesStart.sql}
-    FROM budget_entries b
-    LEFT JOIN users u ON u.id = b.created_by
-    LEFT JOIN budget_loan_payments p ON p.budget_entry_id = b.id
-    LEFT JOIN budget_loans l ON l.id = p.loan_id
-    LEFT JOIN budget_series s ON s.anchor_id = COALESCE(b.recurrence_parent_id, b.id)
-    WHERE 1 = 1
-  `;
+  let sql = `${entrySelect('', `, ${seriesStart.sql}`)} WHERE 1 = 1`;
   const params = [...seriesStart.params];
   if (req.query.account_id) {
     const accountId = parseInt(req.query.account_id, 10);

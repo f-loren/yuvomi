@@ -71,6 +71,44 @@ export function accountExists(conn, accountId) {
   return conn.prepare('SELECT 1 FROM caldav_accounts WHERE id = ?').get(accountId) !== undefined;
 }
 
+/**
+ * Replaces the stored calendar selection of an account with what the server
+ * reports, and returns the stored entries. A known calendar keeps its state, a
+ * new one comes unselected (opt-in, not opt-out, #732): a refresh or a new
+ * password must not bring a deselected calendar back into the sync.
+ * @param {Connection} conn
+ * @param {number | bigint} accountId
+ * @param {any[]} calendars
+ */
+function storeSelection(conn, accountId, calendars) {
+  const previous = new Map(
+    conn.prepare('SELECT calendar_url, enabled FROM caldav_calendar_selection WHERE account_id = ?')
+      .all(accountId).map((row) => [row.calendar_url, row.enabled === 1])
+  );
+  conn.prepare('DELETE FROM caldav_calendar_selection WHERE account_id = ?').run(accountId);
+
+  const stored = [];
+  for (const cal of eventCalendars(calendars)) {
+    const calColor = normalizeCalColor(cal.calendarColor) || '#4A90E2';
+    const calName = calendarDisplayName(cal.displayName, 'Unnamed Calendar');
+    const enabled = previous.get(cal.url) ?? false;
+
+    conn.prepare(`
+      INSERT INTO caldav_calendar_selection (account_id, calendar_url, calendar_name, calendar_color, enabled, writable)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(accountId, cal.url, calName, calColor, enabled ? 1 : 0, writableColumn(cal));
+
+    stored.push({
+      calendarUrl: cal.url,
+      calendarName: calName,
+      calendarColor: calColor,
+      enabled,
+      writable: writableFromColumn(writableColumn(cal)),
+    });
+  }
+  return stored;
+}
+
 // --------------------------------------------------------
 // Connection Testing
 // --------------------------------------------------------
@@ -177,24 +215,10 @@ export async function addAccount(conn, name, caldavUrl, username, password, { cr
     `).run(name, caldavUrl, username, password);
     const accountId = result.lastInsertRowid;
 
-    // OPT-IN, NICHT OPT-OUT (#732): Ein neues Konto bringt seine Kalender
-    // abgewaehlt mit. Vorher lief nach dem Verbinden sofort jeder gefundene
-    // Kalender in den Haushalt - bei einem Konto mit Arbeits-, Geburtstags- und
-    // Feiertagskalendern also drei Kalender, die niemand bestellt hat, und deren
-    // Termine man einzeln wieder loswerden musste. Wer verbindet, waehlt danach
-    // aus; das ist ein Klick mehr und eine Ueberraschung weniger.
-    const calendarData = [];
-    for (const cal of eventCalendars(calendars)) {
-      const calColor = normalizeCalColor(cal.calendarColor) || '#4A90E2';
-      const calName = calendarDisplayName(cal.displayName, 'Unnamed Calendar');
-
-      conn.prepare(`
-        INSERT INTO caldav_calendar_selection (account_id, calendar_url, calendar_name, calendar_color, enabled, writable)
-        VALUES (?, ?, ?, ?, 0, ?)
-      `).run(accountId, cal.url, calName, calColor, writableColumn(cal));
-
-      calendarData.push({ url: cal.url, name: calName, color: calColor, enabled: false, writable: writableFromColumn(writableColumn(cal)) });
-    }
+    const calendarData = storeSelection(conn, accountId, calendars).map(
+      ({ calendarUrl: url, calendarName: name, calendarColor: color, enabled, writable }) =>
+        ({ url, name, color, enabled, writable }),
+    );
 
     // Hat das neue Konto nichts zu heilen, laeuft die Heilung dort nie (#1270).
     // NACH der neuen Auswahl entschieden: eine hochgeladene Altzeile zaehlt nur
@@ -333,30 +357,8 @@ export async function updateAccount(conn, accountId, { name, caldavUrl, username
     // would refuse the UPDATE below, and the route could only answer 500 (#3531).
     if (conn.prepare('SELECT 1 FROM caldav_accounts WHERE caldav_url = ? AND username = ? AND id <> ?')
       .get(caldavUrl || account.caldav_url, username || account.username, accountId)) throw accountExistsError();
-    // If credentials changed, refresh calendar list
-    if (calendars) {
-      // Wie in getCalendars({ refresh: true }): neue Zugangsdaten heißen neue
-      // Kalenderliste, nicht neue Auswahl. Ein geändertes Passwort darf einen
-      // abgewählten Kalender nicht wieder in den Sync holen (#732).
-      const previous = new Map(
-        conn.prepare('SELECT calendar_url, enabled FROM caldav_calendar_selection WHERE account_id = ?')
-          .all(accountId).map((row) => [row.calendar_url, row.enabled === 1])
-      );
-
-      // Delete old selections
-      conn.prepare('DELETE FROM caldav_calendar_selection WHERE account_id = ?').run(accountId);
-
-      // Insert new selections
-      for (const cal of eventCalendars(calendars)) {
-        const calColor = normalizeCalColor(cal.calendarColor) || '#4A90E2';
-        const calName = calendarDisplayName(cal.displayName, 'Unnamed Calendar');
-
-        conn.prepare(`
-          INSERT INTO caldav_calendar_selection (account_id, calendar_url, calendar_name, calendar_color, enabled, writable)
-          VALUES (?, ?, ?, ?, ?, ?)
-        `).run(accountId, cal.url, calName, calColor, (previous.get(cal.url) ?? false) ? 1 : 0, writableColumn(cal));
-      }
-    }
+    // New credentials mean a new calendar list, not a new selection.
+    if (calendars) storeSelection(conn, accountId, calendars);
 
     conn.prepare(`
       UPDATE caldav_accounts SET ${updates.join(', ')} WHERE id = ?
@@ -506,41 +508,7 @@ export async function getCalendars(conn, accountId, { refresh = false, createCli
       return null;
     }
 
-    // DIE ABWAHL ÜBERLEBT DIE AKTUALISIERUNG: „Kalender aktualisieren" holt die
-    // Liste vom Server, es ist keine Zurücksetzung. Vorher lief hier ein DELETE
-    // mit anschließendem INSERT auf enabled=1, und jeder bewusst abgewählte
-    // Kalender kam ungefragt zurück in den Sync - beim nächsten Lauf mitsamt
-    // seinen Terminen (#732). Deshalb den Stand je calendar_url vorher sichern
-    // und nur für NEUE Kalender die Vorgabe „an" setzen.
-    const previous = new Map(
-      conn.prepare('SELECT calendar_url, enabled FROM caldav_calendar_selection WHERE account_id = ?')
-        .all(accountId).map((row) => [row.calendar_url, row.enabled === 1])
-    );
-
-    conn.prepare('DELETE FROM caldav_calendar_selection WHERE account_id = ?').run(accountId);
-
-    const stored = [];
-    for (const cal of eventCalendars(calendars)) {
-      const calColor = normalizeCalColor(cal.calendarColor) || '#4A90E2';
-      const calName = calendarDisplayName(cal.displayName, 'Unnamed Calendar');
-      // Bekannter Kalender behaelt seinen Stand, ein neu gemeldeter kommt
-      // abgewaehlt - dieselbe Opt-in-Regel wie beim Anlegen des Kontos (#732).
-      const enabled = previous.get(cal.url) ?? false;
-
-      conn.prepare(`
-        INSERT INTO caldav_calendar_selection (account_id, calendar_url, calendar_name, calendar_color, enabled, writable)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `).run(accountId, cal.url, calName, calColor, enabled ? 1 : 0, writableColumn(cal));
-
-      stored.push({
-        calendarUrl: cal.url,
-        calendarName: calName,
-        calendarColor: calColor,
-        enabled,
-        writable: writableFromColumn(writableColumn(cal)),
-      });
-    }
-    return stored;
+    return storeSelection(conn, accountId, calendars);
   });
   if (!result) return storedCalendars(conn, accountId);
 

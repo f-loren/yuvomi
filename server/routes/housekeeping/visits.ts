@@ -279,6 +279,20 @@ function payment403(res: any) {
 /** So lange nach dem Auschecken nimmt "Rueckgaengig" es zurueck (Minuten). */
 const REOPEN_WINDOW_MINUTES = 10;
 
+const VISIT_SELECT = `
+  SELECT hws.*,
+         hw.payment_schedule,
+         u.display_name AS worker_name,
+         u.avatar_color AS worker_avatar_color,
+         ${personAvatarUrlSql('u')} AS worker_avatar_data,
+         t.status AS payment_task_status,
+         t.title AS payment_task_title
+  FROM housekeeping_work_sessions hws
+  LEFT JOIN housekeeping_workers hw ON hw.id = hws.worker_id
+  LEFT JOIN users u ON u.id = hw.user_id
+  LEFT JOIN tasks t ON t.id = hws.payment_task_id
+`;
+
 export function registerVisitRoutes(router: any) {
   registerVisitListRoutes(router);
   registerVisitDetailRoutes(router);
@@ -321,18 +335,7 @@ function registerVisitListRoutes(router: any) {
       : { value: null, error: null };
     if (vWorkerId.error) return res.status(400).json({ error: vWorkerId.error, code: 400 });
     const { start, end, keep, order } = monthVisits(monthValue);
-    const rows = db.get().prepare(`
-      SELECT hws.*,
-             hw.payment_schedule,
-             u.display_name AS worker_name,
-             u.avatar_color AS worker_avatar_color,
-             ${personAvatarUrlSql('u')} AS worker_avatar_data,
-             t.status AS payment_task_status,
-             t.title AS payment_task_title
-      FROM housekeeping_work_sessions hws
-      LEFT JOIN housekeeping_workers hw ON hw.id = hws.worker_id
-      LEFT JOIN users u ON u.id = hw.user_id
-      LEFT JOIN tasks t ON t.id = hws.payment_task_id
+    const rows = db.get().prepare(`${VISIT_SELECT}
       WHERE hws.check_in >= ? AND hws.check_in < ?
         AND (? IS NULL OR hws.worker_id = ?)
     `).all(start, end, vWorkerId.value, vWorkerId.value).filter(keep).sort(order);
@@ -421,18 +424,7 @@ function registerVisitDetailRoutes(router: any) {
   router.get('/visits/:id', validateRequest(), (req: any, res: any) => {
     const vId = validateId(req.params.id, 'id');
     if (vId.error) return res.status(400).json({ error: vId.error, code: 400 });
-    const row = db.get().prepare(`
-      SELECT hws.*,
-             hw.payment_schedule,
-             u.display_name AS worker_name,
-             u.avatar_color AS worker_avatar_color,
-             ${personAvatarUrlSql('u')} AS worker_avatar_data,
-             t.status  AS payment_task_status,
-             t.title   AS payment_task_title
-      FROM housekeeping_work_sessions hws
-      LEFT JOIN housekeeping_workers hw ON hw.id = hws.worker_id
-      LEFT JOIN users u ON u.id = hw.user_id
-      LEFT JOIN tasks t ON t.id = hws.payment_task_id
+    const row = db.get().prepare(`${VISIT_SELECT}
       WHERE hws.id = ?
     `).get(vId.value);
     if (!row) return res.status(404).json({ error: 'Visit not found.', code: 404, reason: 'housekeeping_visit_not_found' });

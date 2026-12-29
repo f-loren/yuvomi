@@ -643,6 +643,59 @@ function requirePantryWrite(req, res, next) {
   return next();
 }
 
+/**
+ * Overwrites the stored quantities with the ones the browser scaled. Answers 400
+ * or 409 itself and returns false.
+ * @param {any} req
+ * @param {any} res
+ * @param {number} id
+ * @param {{ id: number, quantity: string | null }[]} ingredients
+ * @param {{ quantities?: (string | null)[], ingredientIds?: number[] }} body
+ */
+function applyScaledQuantities(req, res, id, ingredients, { quantities, ingredientIds }) {
+  // UMGERECHNETE MENGEN (R24, E12). Wer das Rezept fuer mehr oder weniger
+  // Portionen ansieht, uebernimmt auch diese Mengen. Gerechnet wird im
+  // Browser (scaleQuantityText, utils/scale-quantity.ts - dieselbe Rechnung
+  // wie im Mahlzeit-Dialog); hierher kommt nur der Text je Zutat. Namen und
+  // Kategorien bleiben die des Rezepts: die Liste ersetzt die Menge, sie
+  // legt keine Zutat an.
+  //
+  // JE MENGE DIE ZEILE, ZU DER SIE GEHOERT (Codex an #2364). Die Mengen
+  // lagen positionsweise auf den Zutaten DIESER Abfrage; aenderte jemand das
+  // Rezept zwischen Laden und Uebernahme (oder ein Abgleich mit der
+  // Rezeptquelle die Reihenfolge), landeten sie still bei falschen Zutaten.
+  // `ingredientIds` nennt deshalb die Zeilen-ID je Menge, und sie ist Pflicht:
+  // Speichern und Abgleich legen alle Zutaten neu an, eine geaenderte Zeile
+  // hat also immer eine neue ID - auch eine geaenderte Grundmenge, auf der
+  // die umgerechnete aufbaut. Weicht der Stand ab, 409 mit dem Rezept, wie es
+  // jetzt ist, statt still falsch zuzuordnen.
+  //
+  // Die Form sagt das Schema (#2810): `quantities` eine Liste aus Text oder
+  // null, `ingredientIds` eine Liste ganzer Zahlen ab 1. Hier bleibt, was es
+  // nicht sagen kann: die Laenge in UTF-16 (das Schema zaehlt Codepunkte), die
+  // Pflicht von `ingredientIds` neben `quantities`, gleiche Laenge, sichere
+  // ganze Zahlen (1e20 ist fuer das Schema eine ganze Zahl).
+  if (quantities === undefined) return true;
+  if (quantities.some((/** @type {string | null} */ q) => q !== null && q.length > MAX_SHORT)) {
+    res.status(400).json({ error: 'Quantities must be one text per ingredient.', code: 400 });
+    return false;
+  }
+  if (!Array.isArray(ingredientIds) || ingredientIds.length !== quantities.length
+    || ingredientIds.some((v) => !Number.isSafeInteger(v) || v < 1)) {
+    res.status(400).json({ error: 'Quantities need the ingredientIds they belong to, one per quantity.', code: 400 });
+    return false;
+  }
+  if (ingredientIds.length !== ingredients.length || ingredients.some((ing, i) => ing.id !== ingredientIds[i])) {
+    res.status(409).json({
+      error: 'The recipe ingredients changed since they were loaded.', code: 409,
+      reason: 'recipes_ingredients_changed', recipe: loadRecipeWithIngredients(req, id),
+    });
+    return false;
+  }
+  quantities.forEach((q, i) => { ingredients[i].quantity = q?.trim() || null; });
+  return true;
+}
+
 // --------------------------------------------------------
 // Integration: Rezeptzutaten → Einkaufsliste
 // --------------------------------------------------------
@@ -675,7 +728,7 @@ router.post('/:id/to-shopping-list', requireShoppingWrite, validateRequest(), (r
   if (!recipe) return res.status(404).json({ error: 'Recipe not found.', code: 404, reason: 'recipes_recipe_not_found' });
 
   // `listId` ist laut Schema Pflicht und eine ganze Zahl (#2810).
-  const { listId, quantities, ingredientIds } = req.body;
+  const { listId } = req.body;
   const list = db.get().prepare('SELECT id FROM shopping_lists WHERE id = ?').get(listId);
   // Derselbe Grund wie im Einkauf: die Liste wurde inzwischen geloescht.
   if (!list) return res.status(404).json({ error: 'Shopping list not found.', code: 404, reason: 'shopping_list_not_found' });
@@ -684,44 +737,7 @@ router.post('/:id/to-shopping-list', requireShoppingWrite, validateRequest(), (r
     'SELECT id, name, quantity, category FROM recipe_ingredients WHERE recipe_id = ? ORDER BY id ASC',
   ).all(id);
 
-  // UMGERECHNETE MENGEN (R24, E12). Wer das Rezept fuer mehr oder weniger
-  // Portionen ansieht, uebernimmt auch diese Mengen. Gerechnet wird im
-  // Browser (scaleQuantityText, utils/scale-quantity.ts - dieselbe Rechnung
-  // wie im Mahlzeit-Dialog); hierher kommt nur der Text je Zutat. Namen und
-  // Kategorien bleiben die des Rezepts: die Liste ersetzt die Menge, sie
-  // legt keine Zutat an.
-  //
-  // JE MENGE DIE ZEILE, ZU DER SIE GEHOERT (Codex an #2364). Die Mengen
-  // lagen positionsweise auf den Zutaten DIESER Abfrage; aenderte jemand das
-  // Rezept zwischen Laden und Uebernahme (oder ein Abgleich mit der
-  // Rezeptquelle die Reihenfolge), landeten sie still bei falschen Zutaten.
-  // `ingredientIds` nennt deshalb die Zeilen-ID je Menge, und sie ist Pflicht:
-  // Speichern und Abgleich legen alle Zutaten neu an, eine geaenderte Zeile
-  // hat also immer eine neue ID - auch eine geaenderte Grundmenge, auf der
-  // die umgerechnete aufbaut. Weicht der Stand ab, 409 mit dem Rezept, wie es
-  // jetzt ist, statt still falsch zuzuordnen.
-  //
-  // Die Form sagt das Schema (#2810): `quantities` eine Liste aus Text oder
-  // null, `ingredientIds` eine Liste ganzer Zahlen ab 1. Hier bleibt, was es
-  // nicht sagen kann: die Laenge in UTF-16 (das Schema zaehlt Codepunkte), die
-  // Pflicht von `ingredientIds` neben `quantities`, gleiche Laenge, sichere
-  // ganze Zahlen (1e20 ist fuer das Schema eine ganze Zahl).
-  if (quantities !== undefined) {
-    if (quantities.some((/** @type {string | null} */ q) => q !== null && q.length > MAX_SHORT)) {
-      return res.status(400).json({ error: 'Quantities must be one text per ingredient.', code: 400 });
-    }
-    if (!Array.isArray(ingredientIds) || ingredientIds.length !== quantities.length
-      || ingredientIds.some((v) => !Number.isSafeInteger(v) || v < 1)) {
-      return res.status(400).json({ error: 'Quantities need the ingredientIds they belong to, one per quantity.', code: 400 });
-    }
-    if (ingredientIds.length !== ingredients.length || ingredients.some((ing, i) => ing.id !== ingredientIds[i])) {
-      return res.status(409).json({
-        error: 'The recipe ingredients changed since they were loaded.', code: 409,
-        reason: 'recipes_ingredients_changed', recipe: loadRecipeWithIngredients(req, id),
-      });
-    }
-    quantities.forEach((q, i) => { ingredients[i].quantity = q?.trim() || null; });
-  }
+  if (!applyScaledQuantities(req, res, id, ingredients, req.body)) return;
   if (!ingredients.length) return res.json({ data: { transferred: 0, skipped: 0, added_ids: [] } });
   const usualBefore = usualIngredientKeys(db.get());
   const wantedBefore = ingredients.filter((/** @type {any} */ ing) => !usualBefore.has(ingredientMatchKey(ing.name)));
@@ -786,25 +802,7 @@ router.post('/:id/take-from-pantry', requirePantryWrite, validateRequest(), (/**
       'SELECT id, recipe_id, name, quantity FROM recipe_ingredients WHERE recipe_id = ? ORDER BY id ASC',
     ).all(id))));
 
-  // Dieselben Pruefungen wie bei /:id/to-shopping-list (Begruendung dort).
-  /** @type {{ quantities?: (string | null)[], ingredientIds?: number[] }} */
-  const { quantities, ingredientIds } = req.body ?? {};
-  if (quantities !== undefined) {
-    if (quantities.some((q) => q !== null && q.length > MAX_SHORT)) {
-      return res.status(400).json({ error: 'Quantities must be one text per ingredient.', code: 400 });
-    }
-    if (!Array.isArray(ingredientIds) || ingredientIds.length !== quantities.length
-      || ingredientIds.some((v) => !Number.isSafeInteger(v) || v < 1)) {
-      return res.status(400).json({ error: 'Quantities need the ingredientIds they belong to, one per quantity.', code: 400 });
-    }
-    if (ingredientIds.length !== ingredients.length || ingredients.some((ing, i) => ing.id !== ingredientIds[i])) {
-      return res.status(409).json({
-        error: 'The recipe ingredients changed since they were loaded.', code: 409,
-        reason: 'recipes_ingredients_changed', recipe: loadRecipeWithIngredients(req, id),
-      });
-    }
-    quantities.forEach((q, i) => { ingredients[i].quantity = q?.trim() || null; });
-  }
+  if (!applyScaledQuantities(req, res, id, ingredients, req.body ?? {})) return;
 
   // Das Rueckgaengig muss in eine Anfrage passen: sonst absagen, bevor etwas
   // geschrieben wird (in derselben Transaktion gezaehlt wie abgebucht).

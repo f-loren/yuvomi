@@ -415,34 +415,7 @@ function registerEventCreateRoute(router: any) {
         return result.lastInsertRowid;
       });
 
-      const event = db.get().prepare(`
-      SELECT e.*,
-             u_assigned.display_name AS assigned_name,
-             u_assigned.avatar_color AS assigned_color,
-             u_created.display_name  AS creator_name,
-             -- Derselbe Name und dieselbe geerbte Farbe wie im Lesepfad, damit
-             -- jede Antwort dieses Moduls dasselbe Event-Objekt liefert:
-             -- CalDAV/Google ueber calendar_ref_id, ICS-Abos ueber
-             -- subscription_id (#891). Der Name fehlte hier ganz (#1064): die
-             -- Zusage dieser Zeilen galt nur der Farbe, und ein frisch
-             -- angelegter oder geaenderter Termin kam ohne ihn zurueck.
-             COALESCE(ec.name, isub.name)   AS cal_name,
-             COALESCE(ec.color, isub.color) AS cal_color,
-             isub.shared AS subscription_shared,
-             lc.id AS local_calendar_id,
-             lc.name  AS local_calendar_name,
-             ${localCalendarColorSql()} AS local_calendar_color,
-             ${SOURCE_CALENDAR_COLUMNS},
-             ${ASSIGNED_USERS_SQL}
-      FROM calendar_events e
-      LEFT JOIN users u_assigned ON u_assigned.id = e.assigned_to
-      LEFT JOIN users u_created  ON u_created.id  = e.created_by
-      LEFT JOIN external_calendars ec ON ec.id = e.calendar_ref_id
-      LEFT JOIN local_calendars lc ON lc.id = ${localCalendarIdSql()}
-      ${SOURCE_CALENDAR_JOIN}
-      LEFT JOIN ics_subscriptions isub ON isub.id = e.subscription_id
-      WHERE e.id = ?
-    `).get(eventId);
+      const event = loadUpdatedEvent(eventId as number);
 
       res.status(201).json({ data: serializeEvent(event, {
         viewer: documentViewer(req),

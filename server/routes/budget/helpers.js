@@ -1225,7 +1225,7 @@ export function refreshLoanStatus(loanId) {
  * Der Baustein erwartet die Buchung als `b` - alle drei Lesepfade dieses Moduls
  * benennen sie so.
  */
-export const RESPONSIBLE_USERS_SQL = `(
+const RESPONSIBLE_USERS_SQL = `(
   SELECT json_group_array(json_object(
     'id', ru.id, 'display_name', ru.display_name, 'color', ru.avatar_color
   ))
@@ -1333,23 +1333,22 @@ export function withResponsibles(row) {
   return { ...rest, responsible_users: parsed };
 }
 
-export function entryWithLoanMeta(id) {
-  return withResponsibles(db.get().prepare(`
-    SELECT b.*, u.display_name AS creator_name,
+/** The one entry shape of list, search and single reads; the arguments add the list's columns. */
+export const entrySelect = (transfer = '', seriesStart = '') => `
+    SELECT b.*, u.display_name AS creator_name, ${transfer}
            ${RESPONSIBLE_USERS_SQL},
-           p.id AS loan_payment_id,
-           p.loan_id AS loan_id,
-           p.installment_number AS loan_installment_number,
-           l.title AS loan_title,
-           l.borrower AS loan_borrower,
-           s.end_date AS series_end_date
+           p.id AS loan_payment_id, p.loan_id AS loan_id, p.installment_number AS loan_installment_number,
+           l.title AS loan_title, l.borrower AS loan_borrower,
+           s.end_date AS series_end_date${seriesStart}
     FROM budget_entries b
     LEFT JOIN users u ON u.id = b.created_by
     LEFT JOIN budget_loan_payments p ON p.budget_entry_id = b.id
     LEFT JOIN budget_loans l ON l.id = p.loan_id
     LEFT JOIN budget_series s ON s.anchor_id = COALESCE(b.recurrence_parent_id, b.id)
-    WHERE b.id = ?
-  `).get(id));
+`;
+
+export function entryWithLoanMeta(id) {
+  return withResponsibles(db.get().prepare(`${entrySelect()} WHERE b.id = ?`).get(id));
 }
 
 // --------------------------------------------------------

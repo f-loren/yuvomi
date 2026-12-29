@@ -265,7 +265,7 @@ export function validateRange(from, to) {
   if (!isDateKey(to)) errors.push('to must be a valid YYYY-MM-DD date.');
   if (errors.length) return errors;
   if (to < from) errors.push('to must not be before from.');
-  else if (daysBetweenDateKeys(from, to) + 1 > OCCURRENCE_RANGE_MAX_DAYS) {
+  else if (Number(daysBetweenDateKeys(from, to)) + 1 > OCCURRENCE_RANGE_MAX_DAYS) {
     errors.push(`Range must not exceed ${OCCURRENCE_RANGE_MAX_DAYS} days.`);
   }
   return errors;
@@ -340,7 +340,7 @@ function catchUpToFloor(schedule, anchor, floor) {
 
   if (schedule.recurrence_kind === 'weekly') {
     const period = 7 * schedule.interval;
-    const steps = Math.floor(daysBetweenDateKeys(anchor, floor) / period);
+    const steps = Math.floor(Number(daysBetweenDateKeys(anchor, floor)) / period);
     return steps > 0 ? shiftDateKey(anchor, steps * period) : anchor;
   }
 
