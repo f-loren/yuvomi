@@ -14,6 +14,7 @@ import {
   movedSettingsUrl,
   searchSettings,
   settingsLeafLabel,
+  settingsSheetSections,
   settingsSheetsForDomain,
   type SettingsLeaf,
   type SettingsSection,
@@ -143,11 +144,11 @@ export const VOCI: readonly VoceAlbero[] = Object.freeze([
   { id: 'archivio', ramo: 'documenti', titolo: 'archivio', sottotitolo: 'archivioS', icona: 'hard-drive', percorso: '/settings/modules/documents', sezioni: ['documents-storage'] },
   { id: 'gestione-documentale', ramo: 'documenti', titolo: 'gestioneDocumentale', sottotitolo: 'gestioneDocumentaleS', icona: 'file-text', percorso: '/settings/modules/documents', sezioni: ['documents-dms'] },
   // Casa > Cucina, Pulizie, Rifiuti, Inventario, Contatti
-  { id: 'cucina', ramo: 'cucina', titolo: 'cucina', icona: MODULE_ICON.kitchen, percorso: '/settings/modules/kitchen', sezioni: ['modules-kitchen'] },
+  { id: 'cucina', ramo: 'cucina', titolo: 'cucina', icona: MODULE_ICON.kitchen, percorso: '/settings/modules/kitchen', sezioni: ['modules-kitchen', 'feed-meals'] },
   { id: 'pulizie', ramo: 'pulizie', titolo: 'pulizie', icona: MODULE_ICON.housekeeping, percorso: '/settings/modules/housekeeping', sezioni: ['options-housekeeping'] },
   { id: 'rifiuti', ramo: 'rifiuti', titolo: 'rifiuti', icona: MODULE_ICON.waste, percorso: '/settings/modules/waste', sezioni: ['feed-waste'] },
   { id: 'inventario', ramo: 'inventario', titolo: 'inventario', icona: MODULE_ICON.inventory, percorso: '/settings/modules/inventory', sezioni: ['feed-inventory'] },
-  { id: 'contatti', ramo: 'contatti', titolo: 'contatti', icona: MODULE_ICON.contacts, percorso: '/settings/modules/contacts', sezioni: ['sync-contacts'] },
+  { id: 'contatti', ramo: 'contatti', titolo: 'contatti', icona: MODULE_ICON.contacts, percorso: '/settings/modules/contacts', sezioni: ['options-contacts', 'sync-contacts'] },
   // Casa > Salute
   { id: 'viste-salute', ramo: 'salute', titolo: 'visteVisibilita', sottotitolo: 'visteVisibilitaS', icona: 'eye', percorso: '/settings/modules/health', sezioni: ['personal-health'] },
   { id: 'esportazione-salute', ramo: 'salute', titolo: 'esportazione', sottotitolo: 'esportazioneSaluteS', icona: 'share-2', percorso: '/settings/modules/health', sezioni: ['feed-cycle'] },
@@ -168,6 +169,7 @@ const OPZIONI_DIVISE: Readonly<Record<string, string>> = Object.freeze({
   'personal-account:settings.otherSessionsTitle': 'altri-dispositivi',
   'personal-account:settings.oidcLinkTitle': 'password-accesso',
   'personal-appearance:settings.sectionDesign': 'tema',
+  'personal-appearance:settings.largeTextLabel': 'tema',
   'personal-appearance:settings.localeLabel': 'lingua',
   'personal-appearance:settings.dataLanguageLabel': 'regione',
   'personal-appearance:settings.regionLabel': 'regione',
@@ -200,14 +202,13 @@ export const trovaVoce = (id: string | null | undefined): VoceAlbero | null => (
 
 export function sezioniDiVoce(voce: VoceAlbero, user: SettingsUser | null | undefined): SettingsSection[] {
   if (voce.adminOnly && !isAdmin(user)) return [];
-  const admin = isAdmin(user);
   const out: SettingsSection[] = [];
   for (const id of voce.sezioni) {
     const section = SEZIONI_BY_ID.get(id);
     if (!section) continue;
-    if (section.adminOnly && !admin) continue;
     const sheet = FOGLI_BY_ID.get(section.sheetId);
-    if (!sheet || !findSettingsLeaf(sheet.path, user)) continue;
+    // The registry also asks for the role and the module right of the section.
+    if (!sheet || !findSettingsLeaf(sheet.path, user) || !settingsSheetSections(sheet, user).includes(section)) continue;
     out.push(section);
   }
   return out;

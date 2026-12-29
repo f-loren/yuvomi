@@ -7,7 +7,7 @@
 import { html, nothing } from 'lit-html';
 import { api } from '/api.js';
 import { getNumberFormat } from '/i18n.js';
-import { closeModal, confirmModal, openModal } from '/components/modal.js';
+import { closeModal, confirmModal, openModal } from '/components/modal/index.ts';
 import { MODULE_ICON, moduleIconEl } from '/nav-icons.ts';
 import { goTo } from '/settings/shell/common.ts';
 import { isModuleDisabled } from '/shell/router/nav-items.ts';

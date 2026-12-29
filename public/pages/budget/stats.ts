@@ -19,6 +19,8 @@ import { draw, foreign, foreignSvg } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
 import { optionalAttr } from './attrs.ts';
 import { trendTemplate, monthOfDay } from './format.ts';
+import { conversionText, previousConversionText } from '/utils/budget-conversion.ts';
+import type { BudgetConversion } from '/utils/budget-conversion.ts';
 
 interface ChartGeo {
   readonly W: number;
@@ -54,6 +56,7 @@ interface StatsData {
   series: StatsSeriesPoint[];
   byCategory: StatsCategory[];
   comparison?: StatsComparison | null;
+  conversion?: BudgetConversion;
   plans?: Record<string, number | string> | null;
 }
 
@@ -230,7 +233,7 @@ function renderBodyContent(body: HTMLElement): void {
     return;
   }
   const d = view.data;
-  if (!d || (d.totals.income === 0 && d.totals.expenses === 0 && !d.series.some((s) => s.income || s.expenses))) {
+  if (!d || (!d.conversion && d.totals.income === 0 && d.totals.expenses === 0 && !d.series.some((s) => s.income || s.expenses))) {
     body.replaceChildren();
     // EIN LEERZUSTAND MIT HANDLUNG (Critique R17): „Keine Daten im Zeitraum"
     // endete in einer Sackgasse - der Reiter hat keinen Anlege-Knopf im Kopf.
@@ -266,6 +269,8 @@ function renderBodyContent(body: HTMLElement): void {
    * Kategorievergleich auf dem Lesemass, rechts die Ausgaben-Anteile als
    * Seitenleiste. Der Verlauf bleibt links, weil sein SVG mit der Breite auch
    * in der Hoehe und in der Schrift waechst. */
+  const previousConversion = view.prev
+    ? previousConversionText(view.prev.conversion, previousPeriodLabel(view.prev), d.conversion) : '';
   draw(body, html`
     ${/* DER RING IST DER KOPF DER KATEGORIELISTE (R16 Schritt 2b). Er stand im
         * Markup HINTER den Balken: mobil 874px von ihnen entfernt, am Desktop in
@@ -274,6 +279,8 @@ function renderBodyContent(body: HTMLElement): void {
         * rechts), die Balken nehmen darunter die ganze Bahn; einspaltig steht
         * der Ring zwischen Verlauf und Balken. Keine leere Leiste, kein
         * Anheften. */ nothing}
+    ${d.conversion ? html`<p class="budget-conversion-note">${conversionText(d.conversion)}</p>` : nothing}
+    ${previousConversion ? html`<p class="budget-conversion-note">${previousConversion}</p>` : nothing}
     <div class="budget-stats__grid">
       <div id="budget-stats-trend" class="budget-stats__main"></div>
       <div id="budget-stats-donut" class="budget-stats__aside"></div>
@@ -319,7 +326,7 @@ function previousPeriodLabel(prev: StatsData | null | undefined): string {
   if (view.range === 'month') {
     const month = monthOfDay(prev.from);
     const [y, m] = month.split('-').map(Number);
-    const name = new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+    const name = new Intl.DateTimeFormat(getLocale(), { calendar: 'gregory', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
     return withBudgetRange(name, month, state.budgetMonthStart);
   }
   return dateRangeText(prev.from, prev.to);
@@ -374,7 +381,7 @@ function renderCatBars(): void {
     const titleId = `budget-stats-${kind}-title`;
     const body = rows.map((r) => {
       // Der Anteil ist der Anteil: kein Boden (Critique 2026-08-13, Guard in
-      // test:frontend-audit) - der Mindeststummel steht als Laenge im CSS.
+      // test:budget-cascade) - der Mindeststummel steht als Laenge im CSS.
       const scale = Math.abs(r.amount) / max;
       const target = targetOf(r);
       // Die Marke ist nur noch Bild: was sie sagt, steht als Text unter dem
@@ -853,7 +860,7 @@ function axisLabels(periods: string[]): string[] {
     : (sameYear ? { month: 'short' } : { month: 'short', year: '2-digit' });
   // Mittags statt Mitternacht: der Schluessel ist ein Kalendertag, kein
   // Zeitpunkt - so kippt er in keiner Zone auf den Nachbartag.
-  const fmt = new Intl.DateTimeFormat(getLocale(), options);
+  const fmt = new Intl.DateTimeFormat(getLocale(), { ...options, calendar: 'gregory' });
   // DER TAG ALLEIN TRAEGT DEN PUNKT SEINER SPRACHE. Intl schreibt den Tag ohne
   // Monat als nackte Zahl ("1"), auch wo die Sprache ihn als Ordnungszahl
   // setzt ("1." in de, fi, hu). Ob sie das tut, steht im Tag-Monat-Muster:
@@ -861,7 +868,7 @@ function axisLabels(periods: string[]): string[] {
   // Zeichen ("1日", "1일") bringen es schon mit und bleiben unberuehrt.
   let suffix = '';
   if (daily && options.month === undefined) {
-    const parts = new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'numeric' }).formatToParts(new Date(2026, 0, 2, 12));
+    const parts = new Intl.DateTimeFormat(getLocale(), { calendar: 'gregory', day: 'numeric', month: 'numeric' }).formatToParts(new Date(2026, 0, 2, 12));
     const at = parts.findIndex((part) => part.type === 'day');
     if (parts[at + 1]?.type === 'literal' && parts[at + 1].value.startsWith('.')) suffix = '.';
   }
@@ -876,7 +883,7 @@ function axisLabels(periods: string[]): string[] {
 function periodLabel(period: string): string {
   if (/^\d{4}-\d{2}$/.test(period)) {
     const [y, m] = period.split('-').map(Number);
-    const name = new Intl.DateTimeFormat(getLocale(), { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
+    const name = new Intl.DateTimeFormat(getLocale(), { calendar: 'gregory', month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
     return withBudgetRange(name, period, state.budgetMonthStart);
   }
   return dateText(period);
