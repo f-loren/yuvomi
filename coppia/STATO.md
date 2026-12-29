@@ -3,18 +3,23 @@
 Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 
 ## Consegna 2026-12-29 (thread «Velocizzare e ripulire il codice di Yuvomi»)
-- Stato: versione 2.104.0 dell'autore sul ramo `claude/project-thread-dlltw3`, database allo schema 334 (una versione più vecchia non lo riapre: per tornare indietro serve una copia dei dati di prima). In `vista-semplice` entra con il sì del proprietario.
+- Stato: versione 2.104.0 dell'autore, database allo schema 334 (una versione più vecchia non lo riapre: per tornare indietro serve una copia dei dati di prima).
 - Checklist:
   - [x] 2.104.0 unita (9 conflitti) e interfaccia adattata: sezioni nuove nelle Impostazioni (feed del piano pasti, ordine dei nomi dei contatti, testo più grande, riepilogo del giorno), testo più grande anche nelle pagine del fork, entrata di budget collegata a un rimborso, numeri e indirizzi multipli nell'importazione
   - [x] aggiornamento 300 → 334 su un database cifrato finto: dati invariati, la versione vecchia rifiuta di aprirlo
   - [x] revisione in contesto pulito (Opus): solo punti minori, corretti
-  - [ ] unione in `vista-semplice`, installazione, prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
-  - [ ] PR 18 («Luce», Finanze), aperta: chi entra per seconda riunisce
+  - [x] unione in `vista-semplice` (PR 21) e installazione
+  - [ ] prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
+  - [x] riquadri bianchi al cambio di sezione, risposta della barra, Calendario (PR 22, 29/12)
+  - [ ] prova sul telefono Android di PR 22 e PR 18: niente riquadri bianchi, scorrimento fluido in Finanze
+  - [x] Finanze con l'aspetto «Luce» (scelta del proprietario, 29/12), PR 18, riallineata alla 2.104.0: una macchia azzurra e una viola dietro le schede, grandi quanto il versato; barre trasparenti; comandi in riga; voci della barra larghe quanto la scritta. Testo di Finanze alle misure delle altre sezioni (richiesta del proprietario, 29/12). Catena intera nel cloud 827 su 828 (rossa `test:system-diagnostics`, nome corto della macchina); WebKit e Chrome sul Mac mini prima del riallineamento. Unita con il sì del proprietario (29/12), dopo la PR 22
+  - [x] animazioni (PR 23), unite con il sì del proprietario (29/12)
+  - [ ] prova delle animazioni sui telefoni; WebKit non provato
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
-- Prossimo passo: unione con il sì del proprietario.
+- Prossimo passo: una sola installazione (PR 18, 20, 22 e 23) e la prova sui telefoni.
 
 ## Come è fatto e limiti noti
 
@@ -30,18 +35,29 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Tinte: verde fatto, arancio attenzione, rosa mancante, mai per una persona o una categoria; per quelle azzurro, giallo, viola, acqua. Le persone sono azzurro e viola (`--coppia-a`, `--coppia-b` in `nuova.css`).
 - La sezione che si apre cresce in altezza solo dove c'è `interpolate-size`; altrove il contenuto entra in dissolvenza.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
+- La barra laterale (da 1024 px) è quella dell'autore con righe da 40 px, testo da 16, icone da 20 e voce scelta piatta, in `nuova.css`; con più contrasto richiesto resta il bordo dell'autore. PindotUI non ha una barra laterale.
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
 
 ### Attese (28/12/2026)
 - Il router dell'autore chiedeva al server il foglio della pagina a ogni cambio di sezione e fino alla risposta teneva ferma la pagina di prima. `public/coppia/fogli.ts` tiene nel documento, spenti con `sheet.disabled`, i fogli già caricati. Chi cerca un foglio nel documento deve saltare quelli spenti: due agganci, in `component-style.ts` e `pages/tasks/index.ts`; riallineando, cercare usi nuovi di `styleSheets` e `link.sheet`.
 - Finanze riparte da ciò che ha mostrato l'ultima visita, solo in memoria e per lo stesso utente; saldo, spese fisse ed elenco restano `inert` finché il server non risponde, così nessun pagamento parte da un saldo vecchio.
 - Limite: la prima apertura di ogni pagina dopo l'avvio aspetta ancora la rete.
+- 29/12: nella nuova interfaccia il cambio di sezione non passa più da una View Transition (`render-page.ts`, `!vistaNuova()`). In un video di Chrome su Android le immagini di barra, indicatore e pulsante apparivano bianche nel primo fotogramma; nel browser simulato non si riproduce, quindi la conferma è solo sul telefono. Restano con la transizione i passaggi fra i livelli delle Impostazioni (`content-swap.ts`): se lì torna il bianco, la causa è la stessa.
+- La barra segna la sezione al fotogramma dopo il tocco, senza aspettare la pagina. Le prime righe entrano con la pagina; da sole soltanto se a fine entrata c'erano ancora i segnaposto (`data-attesa`, `stagger.ts`), mai sopra una vista già piena. Gli stati vuoti non hanno un'entrata propria (`empty-state.ts`).
+- Il Calendario, in Mese e Agenda, riparte dalla vista lasciata (`public/coppia/calendario.ts`), solo in memoria e `inert` fino ai dati; non dopo Indietro, con un indirizzo che apre una voce, o con il mese chiuso su una settimana. Giorno e Settimana si aprono sull'ora e ne restano fuori. I segnaposto aspettano 200 ms.
+
+### Movimento (29/12/2026)
+- `public/coppia/movimento.ts`: la pagina nuova entra dal lato in cui sta, 8% della larghezza fra le sezioni della barra e 24% entrando in una pagina o tornando indietro, come nelle Impostazioni; 250 ms, da 0,4 di opacità, leggibile e toccabile dal primo fotogramma. Solo `element.animate` su opacità e spostamento: mai una View Transition né un `view-transition-name` (riquadri bianchi, sopra). La pagina di prima sparisce di netto.
+- Da 1024 px, e con «riduci movimento», solo la dissolvenza. Nessuna entrata all'avvio, fra le schede della cucina, o se il gesto Indietro del sistema ha già mosso la pagina (`hasUAVisualTransition`).
+- L'indicatore della barra scorre dal tocco (`nav-update.ts`): lo muove il compositore, quindi non si ferma mentre la pagina si costruisce.
+- In Finanze la voce appena registrata entra e le altre le fanno posto (`redrawList`); non al ritorno nell'app né con «Mostra altre».
 
 ### Finanze
 - `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze.
 - Uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore.
 - Una spesa fissa che scade oggi si registra al giro orario del server; due telefoni che sospendono nello stesso istante possono annullarsi a vicenda.
 
+- Luce: le macchie sono lo sfondo di `.app-content` (`[data-luce]`, `--luce-a`, `--luce-b` da `accendi` in `pages/finanze/index.ts`), solo con due persone. L'autore vieta ogni sfocatura dentro la pagina che scorre (`glass.css`, schermo bianco su telefoni): eccezione unica, la barra in alto, con `data-vetro`. Se una pagina resta bianca scorrendo, togliere prima quella. Con meno trasparenza, più contrasto o senza `backdrop-filter` tutto torna pieno.
 ### Importazione
 - `public/coppia/importa/`: `zip.ts` legge lo zip nel browser, `trova.ts` riconosce i file dal contenuto e propone la sezione, `salva.ts` manda un elemento alla volta con una chiave per richiesta e annulla, `foto.ts` mostra le foto nelle note, `pagina.ts` è la schermata. Nessuna aggiunta al server.
 - Le foto di una nota stanno in Documenti, cartella «Note»; la nota finisce con un collegamento per foto (`/documents?open=ID`), che `foto.ts` toglie dal testo e mostra come miniatura. Nel modulo di modifica i collegamenti si vedono.

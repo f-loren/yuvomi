@@ -3,6 +3,7 @@
  * into sight.
  */
 
+import { vistaNuova } from '../coppia/vista.ts'; // coppia
 import { durationToken, easingToken } from './motion-tokens.ts';
 
 type DrawIconsOptions = { rowSelector: string; rowsNow?: number; chunk?: number };
@@ -104,6 +105,8 @@ export function stagger(elements: Iterable<Element> | ArrayLike<Element> | null 
   // waehrend die Seite noch blendete. Der Merker oben ist verbraucht, ein
   // spaeteres Neuzeichnen holt es nicht nach.
   if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('page-swapping')) return;
+  // coppia: the first rows come in with their page; on their own only where placeholders stood.
+  if (vistaNuova() && !root?.closest?.('[data-attesa]')) return;
   // WEB ANIMATIONS STATT TIMER-KETTE (Critique R19). Vorher setzte stagger
   // `opacity`/`transform`/`transition` inline und raeumte sie mit zwei
   // setTimeout je Zeile wieder ab - unter Last (4x CPU) kamen die Timer zu

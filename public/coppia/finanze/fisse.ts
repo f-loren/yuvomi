@@ -21,7 +21,7 @@ import { dire } from '../parole.ts';
 import { comeSpesa, corpoFissa, FREQUENZE, sceltaDi, tinta } from './conto.ts';
 import type { Fissa, Frequenza, Membro } from './conto.ts';
 import { cambiaFissa, creaFissa, leggiFisse, sospendi, togliFissa } from './dati.ts';
-import { apriModulo, campiVoce, categoriaDi, conferma, leggiVoce, parolaDivisione, pillole } from './finestre.ts';
+import { apriModulo, campiVoce, categoriaDi, conferma, leggiVoce, parolaDivisione, pillole, scheda } from './finestre.ts';
 import type { Contesto } from './finestre.ts';
 
 /** Why the series does not book, in words; empty when it does. */
@@ -190,9 +190,8 @@ function apriVoceFissa(contesto: Contesto, fissa: Fissa): void {
     title: fissa.title,
     size: 'sm',
     sections: [
+      { node: scheda(tinta(dati.membri, fissa.payer_id), formatMoney(fissa.amount, fissa.currency), `${dire('da')}: ${fissa.payer_name ?? '?'}`) },
       { icon: 'alert-triangle', label: dire('daVerificare'), value: guasto(fissa) },
-      { icon: 'banknote', label: dire('importo'), value: formatMoney(fissa.amount, fissa.currency) },
-      { icon: 'user', label: dire('da'), value: fissa.payer_name ?? '' },
       { icon: 'repeat', label: dire('frequenza'), value: dire(fissa.frequency) },
       { icon: 'calendar', label: dire('scadenza'), value: quando(fissa) },
       { icon: 'split', label: dire('ripartizione'), value: `${parolaDivisione(comeSpesa(fissa), dati.membri)}\n${valori(fissa, dati.membri)}`.trim(), multiline: true },
@@ -200,12 +199,12 @@ function apriVoceFissa(contesto: Contesto, fissa: Fissa): void {
       { icon: 'sticky-note', label: dire('nota'), value: fissa.description ?? '', multiline: true },
     ],
     actions: puo ? [
+      { id: 'coppia-modifica', label: dire('modifica'), icon: 'pencil', variant: 'secondary', onClick: dopo(() => apriFissa(contesto, fissa)) },
+      { id: 'coppia-stato', label: dire(fissa.paused_at ? 'riprendi' : 'sospendi'), icon: fissa.paused_at ? 'play' : 'pause', variant: 'secondary', onClick: ({ button }) => sospendiRiprendi(contesto, fissa, button) },
       { id: 'coppia-elimina', label: dire('elimina'), icon: 'trash-2', variant: 'danger-outline', onClick: dopo(() => conferma({
         domanda: dire('eliminaF', { nome: fissa.title }), detail: dire('eliminaFS'), bottone: dire('elimina'), danger: true,
         invia: () => togliFissa(fissa.id), giaFatto: (e) => e.status === 404, fatto: dire('eliminaFOk'), ricarica,
       })) },
-      { id: 'coppia-stato', label: dire(fissa.paused_at ? 'riprendi' : 'sospendi'), icon: fissa.paused_at ? 'play' : 'pause', variant: 'secondary', onClick: ({ button }) => sospendiRiprendi(contesto, fissa, button) },
-      { id: 'coppia-modifica', label: dire('modifica'), variant: 'primary', onClick: dopo(() => apriFissa(contesto, fissa)) },
     ] : [],
   });
 }

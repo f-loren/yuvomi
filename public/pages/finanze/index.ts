@@ -11,6 +11,7 @@ import { dateText } from '/utils/date-format.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
+import { redrawList } from '/utils/list-motion.ts';
 import { isLargeTextOn } from '/utils/large-text.ts';
 import { formatMoney } from '/utils/money.ts';
 import { showToast } from '/utils/toast-show.ts';
@@ -38,10 +39,13 @@ function frase(d: Debito, io: number): Markup {
   return html`<p class="coppia-saldo__voce coppia-saldo__voce--altri"><span>${dire('altri', { da: d.from_name, a: d.to_name })}</span>${importo}</p>`;
 }
 
-function barra({ saldi, membri, gruppo }: Dati): Markup | typeof nothing {
+// The first colour stands at the start on both phones, whoever reads.
+const righeDue = ({ saldi, membri, gruppo }: Dati) => righeSaldo(saldi, [...membri].sort((x, y) => x.user_id - y.user_id), gruppo.default_currency);
+
+function barra(dati: Dati): Markup | typeof nothing {
+  const { saldi, membri, gruppo } = dati;
   const valuta = gruppo.default_currency;
-  // The first colour stands at the start on both phones, whoever reads.
-  const righe = righeSaldo(saldi, [...membri].sort((x, y) => x.user_id - y.user_id), valuta);
+  const righe = righeDue(dati);
   const b = bilancia(righe);
   if (!b) return nothing;
   const nome = (id: number) => membri.find((m) => m.user_id === id)!.display_name;
@@ -53,6 +57,9 @@ function barra({ saldi, membri, gruppo }: Dati): Markup | typeof nothing {
       <dl><dt class="coppia-nome">${nome(r.user_id)}</dt><dd>${dire('versato')} <b>${euro(r.netto + r.quota)}</b></dd><dd>${dire('quota')} ${euro(r.quota)}</dd></dl></div>`)}</figcaption>
   </figure>`;
 }
+
+const comando = (fuoco: string, icona: string, testo: string, tocca: () => void): Markup => html`<button type="button" class="coppia-comando" data-fuoco=${fuoco} @click=${tocca}>
+  <i data-lucide="${icona}" class="icon-md" aria-hidden="true"></i>${testo}</button>`;
 
 /** Wider than its column: "12.345,67 €" still fits. */
 const lungo = (v: Voce) => { const x = v.tipo === 'spesa' ? v.spesa : v.rimborso; return formatMoney(x.amount, x.currency).length > 11; };
@@ -101,9 +108,18 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   let scelto = Number(new URLSearchParams(location.search).get('group')) || Number(localStorage.getItem(GRUPPO_KEY));
   let quante = 1;
   let giro = 0;
+  let registrato = false; // the list shows what this phone has just changed
   let fisseAperte: boolean | null = null;
   let mostrati: string | null = null;
   let altreAggiunte = false;
+  /** The light behind the cards (nuova.css): one patch per person, as large as the part each one paid. */
+  const accendi = (dati: Dati | null) => {
+    const b = dati && bilancia(righeDue(dati));
+    corpo.closest('.app-page')!.toggleAttribute('data-luce', Boolean(b));
+    corpo.previousElementSibling!.toggleAttribute('data-vetro', Boolean(b)); // the bar on top, see glass.css
+    const fondo = corpo.closest<HTMLElement>('.app-content');
+    b?.versato.forEach((parte, i) => fondo?.style.setProperty(i ? '--luce-b' : '--luce-a', parte.toFixed(3)));
+  };
   const mostraAltre = () => {
     if (altreAggiunte) return;
     altreAggiunte = true;
@@ -123,10 +139,12 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
 
   function mostra(dati: Dati): void {
     mostrati = JSON.stringify(dati);
-    const contesto: Contesto = { dati, opzioni, io, ricarica: () => ricarica() };
+    const contesto: Contesto = { dati, opzioni, io, ricarica: () => { registrato = true; return ricarica(); } };
     const { gruppi, gruppo, membri } = dati;
     const debiti = debitiMiei(dati.saldi, io.id);
     const legge = isNavModuleReadOnly('budget');
+    const salda = debiti.length > 0 && !legge;
+    const dettaglio = dati.spese.length > 0 || dati.rimborsi.length > 0;
     // The drawing replaces every node: the focus goes to the same control, or to the first row that is new.
     const fuoco = corpo.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.fuoco : undefined;
     const righe = elenco.querySelectorAll('.coppia-mov').length;
@@ -137,21 +155,24 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       <section class="card pieno coppia-saldo" aria-label="${dire('saldo')}">
         ${debiti.length ? debiti.map((d) => frase(d, io.id)) : html`<p class="coppia-saldo__voce coppia-saldo__voce--pari"><strong class="cifra">${dire('pari')}</strong></p>`}
         ${barra(dati)}
+        ${salda || dettaglio ? html`<div class="coppia-comandi">
+          ${salda ? comando('salda', 'arrow-left-right', dire('salda'), () => apriSalda(contesto)) : nothing}
+          ${dettaglio ? comando('dettaglio', 'file-text', dire('dettaglio'), () => apriDettaglio(contesto)) : nothing}</div>` : nothing}
       </section>
-      <div class="coppia-azioni">
-        ${legge ? html`<p class="coppia-nota">${dire('letturaS')}</p>` : html`<button type="button" class="btn pri ampio" data-fuoco="registra" @click=${() => apriSpesa(contesto)}><i data-lucide="plus" class="icon-md" aria-hidden="true"></i>${dire('registra')}</button>`}
-        ${debiti.length && !legge ? html`<button type="button" class="btn" data-fuoco="salda" @click=${() => apriSalda(contesto)}>${dire('salda')}</button>` : nothing}
-        ${dati.spese.length || dati.rimborsi.length ? html`<button type="button" class="btn" data-fuoco="dettaglio" @click=${() => apriDettaglio(contesto)}>${dire('dettaglio')}</button>` : nothing}
-      </div>`);
+      ${legge ? html`<p class="coppia-nota">${dire('letturaS')}</p>` : html`<button type="button" class="btn pri ampio" data-fuoco="registra" @click=${() => apriSpesa(contesto)}><i data-lucide="plus" class="icon-md" aria-hidden="true"></i>${dire('registra')}</button>`}`);
+    accendi(dati);
     draw(fisse, fisseMarkup(contesto, fisseAperte, (aperta) => { fisseAperte = aperta; }));
     const voci = cronologia(dati.spese, dati.rimborsi, dati.altre, giornoDi);
     const due = membri.length === 2 ? [...membri].sort((x, y) => x.user_id - y.user_id) : [];
-    draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
+    const ridisegna = () => draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
       ${voci.length ? html`<div class="card coppia-libro" ?data-due=${due.length === 2} ?data-largo=${due.length === 2 && (isLargeTextOn() || voci.some(lungo))}>
         ${due.length ? html`<div class="coppia-libro__testa" aria-hidden="true"><span></span>${due.map((m) => html`<span class="coppia-nome" data-tinta=${tinta(membri, m.user_id)}>${m.display_name}</span>`)}</div>` : nothing}
         <ul>${voci.map((v) => voceMarkup(v, contesto))}</ul></div>
         ${dati.altre ? html`<button type="button" class="btn coppia-mostra" data-fuoco="mostra" @click=${() => { quante = dati.spese.length + 1; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`
         : html`<div class="card"><div class="empty"><p class="empty-t">${dire('nessunaSpesa')}</p></div></div>`}</section>`);
+    if (registrato) redrawList(elenco, ridisegna, { selector: '.coppia-mov', keyAttr: 'data-fuoco' });
+    else ridisegna();
+    registrato = false;
     mostraAltre();
     if (!fuoco) return;
     const nuova = fuoco === 'mostra' ? elenco.querySelectorAll<HTMLElement>('.coppia-mov')[righe] : null;
@@ -175,6 +196,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         if (vale()) {
           ultimi = null;
           mostrati = null;
+          accendi(null);
           draw(fisse, nothing);
           draw(elenco, nothing);
           draw(saldo, html`<div class="card"><div class="empty"><p class="empty-t">${dire('nessunGruppo')}</p><p class="empty-s">${dire('nessunGruppoS')}</p>
@@ -197,6 +219,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       }
       mostrati = null;
       ultimi = null;
+      accendi(null);
       draw(fisse, nothing);
       draw(elenco, nothing);
       draw(saldo, html`<div class="card"><div class="empty" role="alert"><p class="empty-t">${dire('errore')}</p><p class="empty-s">${errorSentence(errore)}</p>
