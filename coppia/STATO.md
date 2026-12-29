@@ -22,7 +22,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Due righe nostre nelle sue prove: `test-health-fasting-nav.js` salta i fogli `/coppia/` di `index.html`; `test-large-text.js` esegue `theme-init.js` senza il blocco coppia, che ridipinge la barra di stato.
 - Prove nel browser rosse anche sull'app dell'autore senza modifiche (ambiente di prova): `budget-series-edit`, `metric-tile-fit`, `schedule-field-row`, `shopping-ticked`, `page-fab-docked`, `kitchen-tabs-fit`, tre casi di `dashboard-surface`.
 - Rosse per l'interfaccia del fork, uguali prima della 2.104.0: `toast-dialog`, `dialog-a11y`, `budget-head-fit` e un caso di `dashboard-surface` (`/budget` porta a Finanze), `ko-layout`, `router-shell`, il secondo tocco di `document-guards`; in `paperless-folders` cambia l'indirizzo delle impostazioni (con `?voce=cartelle-dinamiche` passa).
-- Prove nuove della 2.104.0 che cercano voci assenti dalla barra a cinque sezioni: un caso di `router-shell` (foglio «Altro»), uno di `live-updates` (voce Note; navigando dal codice passa).
+- Prove nuove della 2.104.0 che cercano voci assenti dalla barra a cinque sezioni: due casi di `router-shell` (foglio «Altro»; 4d, i conteggi che le cinque sezioni non chiedono più), uno di `live-updates` (voce Note; navigando dal codice passa).
 
 ### PindotUI
 - `coppia/pindot/` è la copia di `strumenti/copia.sh`, mai modificata a mano; `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css` (pezzi solo dentro `.pz`) e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
