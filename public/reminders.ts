@@ -1,7 +1,7 @@
 /**
  * Modul: Erinnerungen (Reminders)
  * Zweck: Clientseitiges Polling für fällige Erinnerungen, Browser-Benachrichtigungen,
- *        In-App-Toasts und Bell-Badge-Aktualisierung.
+ *        In-App-Toasts.
  * Abhängigkeiten: /api.js, /i18n.js, /shell/navigation.ts
  */
 
@@ -159,31 +159,6 @@ function showBrowserNotification(title: string, body: string, targetUrl: string 
   } catch {
     // Notification-API kann in bestimmten Kontexten fehlschlagen
   }
-}
-
-// --------------------------------------------------------
-// Bell-Badge (Sidebar / Bottom-Nav)
-// --------------------------------------------------------
-
-/**
- * Aktualisiert den Badge-Zähler am Bell-Icon in der Navigation.
- */
-function updateBellBadge(count: number) {
-  const navLabel = count > 0
-    ? t(count === 1 ? 'reminders.pendingBadgeTitle' : 'reminders.pendingBadgeTitlePlural', { count })
-    : t('nav.reminders');
-  document.querySelectorAll('[data-route="/reminders"]').forEach((navItem) => {
-    navItem.setAttribute('aria-label', navLabel);
-  });
-  document.querySelectorAll<HTMLElement>('.reminder-bell-badge').forEach((badge) => {
-    if (count > 0) {
-      badge.setAttribute('aria-hidden', 'true');
-      badge.textContent = count > 9 ? '9+' : String(count);
-      badge.hidden = false;
-    } else {
-      badge.hidden = true;
-    }
-  });
 }
 
 // --------------------------------------------------------
@@ -533,7 +508,6 @@ async function poll({ fresh = false } = {}) {
     // passend.
     if (!wall && wallShowsOn()) return;
     const reminders = data.data ?? [];
-    updateBellBadge(reminders.length);
     processReminders(reminders);
   } catch {
     // Polling-Fehler ignorieren (kann Offline-Zustand sein)
@@ -566,7 +540,6 @@ function stop() {
   forgetPendingReminders();
   _shown.clear();
   _deferredRetries = 0;
-  updateBellBadge(0);
 }
 
 /**

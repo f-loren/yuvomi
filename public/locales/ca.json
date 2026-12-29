@@ -4133,8 +4133,6 @@
         "notificationEnabled": "Notificacions actives",
         "notificationDenied": "Notificacions bloquejades",
         "notificationHint": "Rep notificacions mentre l'aplicació està oberta.",
-        "pendingBadgeTitle": "{{count}} recordatori pendent",
-        "pendingBadgeTitlePlural": "{{count}} recordatoris pendents",
         "offset2days": "2 dies abans",
         "offset1week": "1 setmana abans",
         "offset2weeks": "2 setmanes abans",

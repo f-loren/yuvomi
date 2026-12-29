@@ -4133,8 +4133,6 @@
         "notificationEnabled": "Thông báo đang hoạt động",
         "notificationDenied": "Thông báo bị chặn",
         "notificationHint": "Nhận thông báo khi ứng dụng đang mở.",
-        "pendingBadgeTitle": "{{count}} lời nhắc đến hạn",
-        "pendingBadgeTitlePlural": "{{count}} lời nhắc đến hạn",
         "offset2days": "2 ngày trước",
         "offset1week": "1 tuần trước",
         "offset2weeks": "2 tuần trước",

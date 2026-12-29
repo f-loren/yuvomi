@@ -4152,8 +4152,6 @@
         "notificationEnabled": "Benachrichtigungen aktiv",
         "notificationDenied": "Benachrichtigungen blockiert",
         "notificationHint": "Erhalte Benachrichtigungen auch wenn die App geöffnet ist.",
-        "pendingBadgeTitle": "{{count}} fällige Erinnerung",
-        "pendingBadgeTitlePlural": "{{count}} fällige Erinnerungen",
         "offset2days": "2 Tage vorher",
         "offset1week": "1 Woche vorher",
         "offset2weeks": "2 Wochen vorher",

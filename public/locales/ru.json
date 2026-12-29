@@ -4626,8 +4626,6 @@
         "timeLabel": "Время",
         "toastTitle": "Напоминание",
         "dismiss": "Отклонить",
-        "pendingBadgeTitle": "{{count}} ожидающее напоминание",
-        "pendingBadgeTitlePlural": "{{count}} ожидающих напоминания",
         "notificationPermission": "Уведомления браузера",
         "notificationEnable": "Включить уведомления",
         "notificationEnabled": "Уведомления активны",

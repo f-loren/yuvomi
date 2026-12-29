@@ -4133,8 +4133,6 @@
         "notificationEnabled": "Értesítések aktívak",
         "notificationDenied": "Értesítések letiltva",
         "notificationHint": "Értesítések fogadása az alkalmazás megnyitása közben.",
-        "pendingBadgeTitle": "{{count}} emlékeztető esedékes",
-        "pendingBadgeTitlePlural": "{{count}} emlékeztető esedékes",
         "offset2days": "2 nappal előtte",
         "offset1week": "1 héttel előtte",
         "offset2weeks": "2 héttel előtte",

@@ -4371,8 +4371,6 @@
         "notificationEnabled": "Сповіщення активні",
         "notificationDenied": "Сповіщення заблоковано",
         "notificationHint": "Отримуйте сповіщення, поки додаток відкрито.",
-        "pendingBadgeTitle": "{{count}} нагадування",
-        "pendingBadgeTitlePlural": "{{count}} нагадувань",
         "offset2days": "за 2 дні до",
         "offset1week": "за 1 тиждень до",
         "offset2weeks": "за 2 тижні до",

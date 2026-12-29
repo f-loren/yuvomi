@@ -4152,8 +4152,6 @@
         "notificationEnabled": "Notifikasi aktif",
         "notificationDenied": "Notifikasi diblokir",
         "notificationHint": "Terima notifikasi bahkan saat aplikasi terbuka.",
-        "pendingBadgeTitle": "{{count}} pengingat jatuh tempo",
-        "pendingBadgeTitlePlural": "{{count}} pengingat jatuh tempo",
         "offset2days": "2 hari sebelumnya",
         "offset1week": "1 minggu sebelumnya",
         "offset2weeks": "2 minggu sebelumnya",

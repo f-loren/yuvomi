@@ -4376,8 +4376,6 @@
         "timeLabel": "Saat",
         "toastTitle": "Hatırlatıcı",
         "dismiss": "Kapat",
-        "pendingBadgeTitle": "{{count}} bekleyen hatırlatıcı",
-        "pendingBadgeTitlePlural": "{{count}} bekleyen hatırlatıcı",
         "notificationPermission": "Tarayıcı bildirimleri",
         "notificationEnable": "Bildirimleri etkinleştir",
         "notificationEnabled": "Bildirimler etkin",

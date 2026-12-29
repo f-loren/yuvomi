@@ -4133,8 +4133,6 @@
         "notificationEnabled": "Varslinger aktivert",
         "notificationDenied": "Varslinger blokkert",
         "notificationHint": "Motta varslinger mens appen er åpen.",
-        "pendingBadgeTitle": "{{count}} påminnelser er utløpt",
-        "pendingBadgeTitlePlural": "{{count}} påminnelser påfaller",
         "offset2days": "2 dager før",
         "offset1week": "1 uke før",
         "offset2weeks": "2 uker før",

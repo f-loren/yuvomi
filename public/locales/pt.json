@@ -4376,8 +4376,6 @@
         "timeLabel": "Hora",
         "toastTitle": "Lembrete",
         "dismiss": "Ignorar",
-        "pendingBadgeTitle": "{{count}} lembrete pendente",
-        "pendingBadgeTitlePlural": "{{count}} lembretes pendentes",
         "notificationPermission": "Notificações do browser",
         "notificationEnable": "Ativar notificações",
         "notificationEnabled": "Notificações ativas",

@@ -4376,8 +4376,6 @@
         "timeLabel": "Tid",
         "toastTitle": "Påminnelse",
         "dismiss": "Avfärda",
-        "pendingBadgeTitle": "{{count}} väntande påminnelse",
-        "pendingBadgeTitlePlural": "{{count}} väntande påminnelser",
         "notificationPermission": "Webbläsarnotiser",
         "notificationEnable": "Aktivera notiser",
         "notificationEnabled": "Notiser aktiva",

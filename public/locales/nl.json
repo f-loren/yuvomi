@@ -4133,8 +4133,6 @@
         "notificationEnabled": "Meldingen actief",
         "notificationDenied": "Meldingen geblokkeerd",
         "notificationHint": "Ontvang meldingen terwijl de app open is.",
-        "pendingBadgeTitle": "{{count}} herinnering vervallen",
-        "pendingBadgeTitlePlural": "{{count}} herinneringen vervallen",
         "offset2days": "2 dagen van tevoren",
         "offset1week": "1 week van tevoren",
         "offset2weeks": "2 weken van tevoren",

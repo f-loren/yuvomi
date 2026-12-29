@@ -318,8 +318,6 @@ const PLURAL_EXCEPTIONS = {
   'dashboard.urgentTasksChipPlural': 'PAIR_LEGACY',
   'dashboard.overdueTasksChip': 'PAIR_LEGACY',
   'dashboard.overdueTasksChipPlural': 'PAIR_LEGACY',
-  'reminders.pendingBadgeTitle': 'PAIR_LEGACY',
-  'reminders.pendingBadgeTitlePlural': 'PAIR_LEGACY',
 
   // --- `count` ist kein Zaehler ------------------------------------------
   // fmtNum() (health.js:1256) liefert einen fertig formatierten String bzw. '–'.

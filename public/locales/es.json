@@ -4376,8 +4376,6 @@
         "timeLabel": "Hora",
         "toastTitle": "Recordatorio",
         "dismiss": "Descartar",
-        "pendingBadgeTitle": "{{count}} recordatorio pendiente",
-        "pendingBadgeTitlePlural": "{{count}} recordatorios pendientes",
         "notificationPermission": "Notificaciones del navegador",
         "notificationEnable": "Activar notificaciones",
         "notificationEnabled": "Notificaciones activas",

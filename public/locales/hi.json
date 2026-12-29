@@ -4376,8 +4376,6 @@
         "timeLabel": "समय",
         "toastTitle": "अनुस्मारक",
         "dismiss": "खारिज करें",
-        "pendingBadgeTitle": "{{count}} लंबित अनुस्मारक",
-        "pendingBadgeTitlePlural": "{{count}} लंबित अनुस्मारक",
         "notificationPermission": "ब्राउज़र सूचनाएं",
         "notificationEnable": "सूचनाएं सक्षम करें",
         "notificationEnabled": "सूचनाएं सक्रिय",

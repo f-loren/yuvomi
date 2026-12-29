@@ -4376,8 +4376,6 @@
         "timeLabel": "Ώρα",
         "toastTitle": "Υπενθύμιση",
         "dismiss": "Απόρριψη",
-        "pendingBadgeTitle": "{{count}} εκκρεμής υπενθύμιση",
-        "pendingBadgeTitlePlural": "{{count}} εκκρεμείς υπενθυμίσεις",
         "notificationPermission": "Ειδοποιήσεις προγράμματος περιήγησης",
         "notificationEnable": "Ενεργοποίηση ειδοποιήσεων",
         "notificationEnabled": "Ειδοποιήσεις ενεργές",

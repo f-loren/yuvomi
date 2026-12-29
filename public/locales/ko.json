@@ -4152,8 +4152,6 @@
         "notificationEnabled": "알림 활성",
         "notificationDenied": "알림 차단됨",
         "notificationHint": "앱이 열려 있을 때도 알림을 받으세요.",
-        "pendingBadgeTitle": "예정된 알림 {{count}}개",
-        "pendingBadgeTitlePlural": "예정된 알림 {{count}}개",
         "offset2days": "2일 전",
         "offset1week": "1주 전",
         "offset2weeks": "2주 전",

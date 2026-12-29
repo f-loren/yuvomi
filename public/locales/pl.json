@@ -4390,8 +4390,6 @@
         "notificationEnabled": "Powiadomienia aktywne",
         "notificationDenied": "Powiadomienia zablokowane",
         "notificationHint": "Otrzymuj powiadomienia, gdy aplikacja jest otwarta.",
-        "pendingBadgeTitle": "{{count}} oczekujące przypomnienie",
-        "pendingBadgeTitlePlural": "{{count}} oczekujące przypomnienia",
         "offset2days": "2 dni wcześniej",
         "offset1week": "1 tydzień wcześniej",
         "offset2weeks": "2 tygodnie wcześniej",

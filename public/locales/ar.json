@@ -4752,8 +4752,6 @@
         "timeLabel": "الوقت",
         "toastTitle": "تذكير",
         "dismiss": "تجاهل",
-        "pendingBadgeTitle": "{{count}} تذكير معلق",
-        "pendingBadgeTitlePlural": "{{count}} تذكيرات معلقة",
         "notificationPermission": "إشعارات المتصفح",
         "notificationEnable": "تفعيل الإشعارات",
         "notificationEnabled": "الإشعارات نشطة",

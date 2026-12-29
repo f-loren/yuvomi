@@ -4376,8 +4376,6 @@
         "timeLabel": "時刻",
         "toastTitle": "リマインダー",
         "dismiss": "解除",
-        "pendingBadgeTitle": "{{count}}件の未処理リマインダー",
-        "pendingBadgeTitlePlural": "{{count}}件の未処理リマインダー",
         "notificationPermission": "ブラウザ通知",
         "notificationEnable": "通知を有効にする",
         "notificationEnabled": "通知が有効",

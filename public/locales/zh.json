@@ -4376,8 +4376,6 @@
         "timeLabel": "时间",
         "toastTitle": "提醒",
         "dismiss": "关闭",
-        "pendingBadgeTitle": "{{count}}个待处理提醒",
-        "pendingBadgeTitlePlural": "{{count}}个待处理提醒",
         "notificationPermission": "浏览器通知",
         "notificationEnable": "启用通知",
         "notificationEnabled": "通知已启用",

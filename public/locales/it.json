@@ -4376,8 +4376,6 @@
         "timeLabel": "Ora",
         "toastTitle": "Promemoria",
         "dismiss": "Ignora",
-        "pendingBadgeTitle": "{{count}} promemoria in attesa",
-        "pendingBadgeTitlePlural": "{{count}} promemoria in attesa",
         "notificationPermission": "Notifiche del browser",
         "notificationEnable": "Attiva notifiche",
         "notificationEnabled": "Notifiche attive",

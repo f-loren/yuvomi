@@ -4376,8 +4376,6 @@
         "timeLabel": "Heure",
         "toastTitle": "Rappel",
         "dismiss": "Ignorer",
-        "pendingBadgeTitle": "{{count}} rappel en attente",
-        "pendingBadgeTitlePlural": "{{count}} rappels en attente",
         "notificationPermission": "Notifications du navigateur",
         "notificationEnable": "Activer les notifications",
         "notificationEnabled": "Notifications actives",

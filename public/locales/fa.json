@@ -4152,8 +4152,6 @@
         "notificationEnabled": "اعلان‌ها فعال است",
         "notificationDenied": "اعلان‌ها مسدود شده",
         "notificationHint": "حتی وقتی برنامه باز است اعلان دریافت کنید.",
-        "pendingBadgeTitle": "{{count}} یادآور سررسیده",
-        "pendingBadgeTitlePlural": "{{count}} یادآور سررسیده",
         "offset2days": "۲ روز قبل",
         "offset1week": "۱ هفته قبل",
         "offset2weeks": "۲ هفته قبل",

@@ -4152,8 +4152,6 @@
         "notificationEnabled": "Aktibo ang mga abiso",
         "notificationDenied": "Naka-block ang mga abiso",
         "notificationHint": "Tumanggap ng abiso habang bukas ang app.",
-        "pendingBadgeTitle": "{{count}} paalala ang nakatakda",
-        "pendingBadgeTitlePlural": "{{count}} paalala ang nakatakda",
         "offset2days": "2 araw bago",
         "offset1week": "1 linggo bago",
         "offset2weeks": "2 linggo bago",

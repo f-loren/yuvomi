@@ -5041,8 +5041,6 @@
         "notificationEnabled": "Oznámení aktivní",
         "notificationDenied": "Oznámení zablokována",
         "notificationHint": "Dostávejte oznámení i když je aplikace otevřená.",
-        "pendingBadgeTitle": "{{count}} splatná připomínka",
-        "pendingBadgeTitlePlural": "{{count}} splatných připomínek",
         "offset2days": "2 dny předem",
         "offset1week": "1 týden předem",
         "offset2weeks": "2 týdny předem",
