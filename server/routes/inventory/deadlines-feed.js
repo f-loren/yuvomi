@@ -18,6 +18,7 @@ import * as db from '../../db.js';
 import { refuseScopedCredential } from '../../middleware/require-admin.js';
 import * as deadlinesIcs from '../../services/inventory-deadlines-ics.js';
 import { validateRequest } from '../../api/validate-request.ts';
+import { feedUrl } from '../../utils/feed-url.js';
 
 const router = express.Router();
 // The address reads without the token that asked for it.
@@ -28,7 +29,7 @@ router.use(refuseScopedCredential);
 // mit Methode und Routenmuster und antwortet 500 mit dem festen Satz.
 
 // Gleiche Auflösung wie server/routes/calendar/helpers.js#getUserId; hier lokal
-// gehalten statt quer aus dem Kalender-Modul importiert, wie schon feedUrl.
+// gehalten statt quer aus dem Kalender-Modul importiert.
 // requireAuth (server/index.js) hängt vor /api/v1, eine Session ist also sicher.
 function getUserId(req) {
   const candidates = [req.authUserId, req.user?.id, req.session?.userId];
@@ -39,23 +40,17 @@ function getUserId(req) {
   return null;
 }
 
-function feedUrl(req, token) {
-  const base = process.env.BASE_URL?.replace(/\/+$/, '')
-    || `${req.protocol}://${req.get('host')}`;
-  return `${base}/feed/inventory-deadlines/${token}.ics`;
-}
-
 // GET /api/v1/inventory/deadlines-feed → eigener Feed-Status
 router.get('/', validateRequest(), (req, res) => {
   const token = deadlinesIcs.getFeedToken(db.get(), getUserId(req));
   if (!token) return res.json({ data: null });
-  res.json({ data: { token, url: feedUrl(req, token) } });
+  res.json({ data: { token, url: feedUrl(req, 'inventory-deadlines', token) } });
 });
 
 // POST /api/v1/inventory/deadlines-feed/regenerate → eigenen Token neu erzeugen
 router.post('/regenerate', validateRequest(), (req, res) => {
   const token = deadlinesIcs.regenerateFeedToken(db.get(), getUserId(req));
-  res.json({ data: { token, url: feedUrl(req, token) } });
+  res.json({ data: { token, url: feedUrl(req, 'inventory-deadlines', token) } });
 });
 
 // DELETE /api/v1/inventory/deadlines-feed → eigenen Feed deaktivieren

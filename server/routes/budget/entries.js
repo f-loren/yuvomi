@@ -4,7 +4,7 @@
  */
 
 import express from 'express';
-import { validateRequest } from '../../api/validate-request.ts';
+import { pathId, validateRequest } from '../../api/validate-request.ts';
 import { SAVINGS_CHART_CATEGORY } from '../../../public/shared/budget-chart-category.ts';
 import { transferPair, mirrorTransfer, deleteTransfer } from '../../services/budget-transfers.js';
 import * as db from '../../db.js';
@@ -42,18 +42,6 @@ import {
 } from '../../services/subscription-budget-projection.js';
 
 const router = express.Router();
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `0`, `-0`
- * and `-1` find no entry (404), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
 
 /**
  * "Alle N" (#636): ganze Zahl in [1, MAX_INTERVAL_COUNT].

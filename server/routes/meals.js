@@ -25,7 +25,7 @@ import {
   usualIngredientKeys,
 } from '../services/kitchen-handover.js';
 import { MEAL_COOK_COLUMNS_SQL, MEAL_COOK_JOIN_SQL, cookField, cookForNewOccurrence, cookRefusal } from '../services/meal-cook.js';
-import { validateRequest } from '../api/validate-request.ts';
+import { pathId, validateRequest } from '../api/validate-request.ts';
 import { sqlInList } from '../utils/sql-in-list.ts';
 
 // Ein unerwarteter Fehler geht an den zentralen Fehlerhandler
@@ -40,20 +40,6 @@ const WEEK_START_DAY = { monday: 1, sunday: 0, saturday: 6 };
 // --------------------------------------------------------
 // Hilfsfunktionen
 // --------------------------------------------------------
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `parseInt`
- * read `7abc` as 7 until the schema stood in front; it lets nothing but digits
- * through now, so `Number` reads the same value. `0`, `-0` and `-1` find no
- * row (404), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
 
 /**
  * Die Rezept-id einer Mahlzeit als Zahl, `null` fuer keine. Das Schema laesst

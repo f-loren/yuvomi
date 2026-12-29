@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { CALENDAR_NAME_MAX } from './calendar-fields.js';
+import { feedUrl } from '../utils/feed-url.js';
 
 const DEFAULT_CALENDAR_NAME = 'Yuvomi';
 const DEFAULT_CALENDAR_COLOR = '#007AFF';
@@ -8,10 +9,9 @@ const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 /**
  * @param {any} req
  * @param {any} row
- * @param {any} feedUrl
  * @param {{ includeFeedToken?: boolean, assignees?: number[] }} [options]
  */
-function serializeCalendar(req, row, feedUrl, { includeFeedToken = false, assignees = [] } = {}) {
+function serializeCalendar(req, row, { includeFeedToken = false, assignees = [] } = {}) {
   if (!row) return null;
   const token = includeFeedToken ? (row.feed_token ?? null) : null;
   return {
@@ -21,7 +21,7 @@ function serializeCalendar(req, row, feedUrl, { includeFeedToken = false, assign
     is_default: !!row.is_default,
     sort_order: row.sort_order ?? 0,
     feed_token: token,
-    feed_url: token ? feedUrl(req, token) : null,
+    feed_url: token ? feedUrl(req, 'calendar', token) : null,
     default_assignee_user_ids: assignees,
     default_visibility: row.default_visibility,
   };

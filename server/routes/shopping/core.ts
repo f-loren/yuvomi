@@ -8,27 +8,13 @@ import { createLogger } from '../../logger.js';
 import * as db from '../../db.js';
 import { loadItemTagsFor } from '../../utils/task-tags.js';
 import { flushOutbound } from '../../services/caldav-todo-outbound.js';
+export { pathId } from '../../api/validate-request.ts';
 
 export const log = createLogger('Shopping');
 
 // --------------------------------------------------------
 // Hilfsfunktionen
 // --------------------------------------------------------
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). The routes
- * read `listId`, `itemId` and `catId` as the text Express gave them until
- * then, and the shops through `parseInt`; with nothing but digits let through,
- * `Number` finds the same row. `0`, `-0` and `-1` find none (the shops keep
- * their 400 for `0` and `-0`), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-export function pathId(req: any, name: string = 'id'): number {
-  return Number(req.params[name]);
-}
 
 /**
  * Aus einer CalDAV-Liste gespiegelte Artikel einer Auswahl - vor dem Löschen zu

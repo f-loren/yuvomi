@@ -4,7 +4,7 @@
 
 import { createLogger } from '../../logger.js';
 import express from 'express';
-import { validateRequest } from '../../api/validate-request.ts';
+import { pathId, validateRequest } from '../../api/validate-request.ts';
 import * as db from '../../db.js';
 import { assertGatesNow, RefusedNowError } from '../../middleware/gate-now.js';
 import * as icsSubscription from '../../services/ics-subscription.js';
@@ -21,15 +21,6 @@ const log = createLogger('Calendar');
 const router = express.Router();
 
 const NAME_INVALID = { reason: 'calendar_subscription_name_invalid' };
-
-/**
- * Die Kennung im Pfad: das Schema laesst nur Dezimalziffern durch (#2810).
- * @param {any} req
- * @param {string} [name]
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
 
 /**
  * Der Fall eines gescheiterten Feed-Abrufs (#1909), den die Seite in ihrer

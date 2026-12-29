@@ -20,21 +20,16 @@ import { refuseScopedCredential } from '../../middleware/require-admin.js';
 import * as wasteIcs from '../../services/waste-ics.js';
 import * as store from '../../services/waste-store.js';
 import { currentUserId } from './helpers.js';
+import { feedUrl } from '../../utils/feed-url.js';
 
 const router = express.Router();
 // The address reads without the token that asked for it.
 router.use(refuseScopedCredential);
 
-function feedUrl(req, token) {
-  const base = process.env.BASE_URL?.replace(/\/+$/, '')
-    || `${req.protocol}://${req.get('host')}`;
-  return `${base}/feed/waste/${token}.ics`;
-}
-
 function feedStatus(req, userId) {
   const token = wasteIcs.getFeedToken(db.get(), userId);
   if (!token) return null;
-  return { token, url: feedUrl(req, token), type_ids: wasteIcs.getFeedTypeIds(db.get(), userId) };
+  return { token, url: feedUrl(req, 'waste', token), type_ids: wasteIcs.getFeedTypeIds(db.get(), userId) };
 }
 
 // GET /api/v1/waste/feed -> own feed status (null if never enabled)

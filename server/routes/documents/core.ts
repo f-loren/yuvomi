@@ -13,6 +13,7 @@ import { getAdapter as defaultGetDmsAdapter } from '../../services/dms/index.js'
 import { STORAGE_CONFIG_CHANGED_MESSAGE, StorageError, stageDocumentUpload } from '../../services/document-storage.js';
 import { MAX_UPLOAD_BYTES } from '../../utils/upload-limit.js';
 import { remoteFailure } from '../../utils/http.js';
+export { pathId } from '../../api/validate-request.ts';
 
 export let dmsAdapterFactory = defaultGetDmsAdapter;
 export function _setDmsAdapterFactory(fn?: any) { dmsAdapterFactory = fn || defaultGetDmsAdapter; }
@@ -40,19 +41,6 @@ export function deletionInProgress(res: any) {
 }
 
 export const MAX_FILE_BYTES = MAX_UPLOAD_BYTES;
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `0`, `-0`
- * and `-1` find no document (404); the folder routes keep their own 400 for
- * them. A leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-export function pathId(req: any, name: string = 'id'): number {
-  return Number(req.params[name]);
-}
 
 export function userId(req: any) {
   return req.authUserId || req.session.userId;

@@ -671,9 +671,3 @@ export function sendStorageError(res, error, fallbackMessage) {
   return true;
 }
 
-// feedUrl: aus dem Feed-Cluster hierher gezogen (mehrfach nutzbar).
-export function feedUrl(req, token) {
-  const base = process.env.BASE_URL?.replace(/\/+$/, '')
-    || `${req.protocol}://${req.get('host')}`;
-  return `${base}/feed/calendar/${token}.ics`;
-}

@@ -1,6 +1,6 @@
 /** Transfer dialog endpoints; generic entry writes also protect the pair. */
 import express from 'express';
-import { validateRequest } from '../../api/validate-request.ts';
+import { pathId, validateRequest } from '../../api/validate-request.ts';
 import * as db from '../../db.js';
 import { withTx } from '../../db/tx.ts';
 import { str, num, date as validateDate, MAX_TITLE } from '../../api/formats.ts';
@@ -13,17 +13,6 @@ import { gridStartAfterConfirmed, moveSeriesGrid, confirmationTime, keepDueDay, 
 
 const router = express.Router();
 
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `0`, `-0`
- * and `-1` find no transfer (404), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
 const load = (id) => db.get().prepare('SELECT * FROM budget_entries WHERE id = ?').get(id);
 function outgoing(entry) {
   const partner = transferPair(db.get(), entry);

@@ -550,6 +550,14 @@ export function createRequestValidator(spec: OpenApiDocument): () => Middleware 
 }
 
 /**
+ * A path id as the number the schema checked: plain decimal digits (`idParam()`,
+ * #2810). What `0`, `-0` and `-1` answer is up to the route.
+ */
+export function pathId(req: any, name = 'id'): number {
+  return Number(req.params[name]);
+}
+
+/**
  * validateRequest() against the app's own document, built on the first
  * request that reaches a validated route.
  */

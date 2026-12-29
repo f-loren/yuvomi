@@ -9,7 +9,8 @@ import { refuseScopedCredential } from '../../middleware/require-admin.js';
 import { withTx } from '../../db/tx.ts';
 import * as icsExport from '../../services/ics-export.js';
 import * as holidays from '../../services/holidays.js';
-import { getUserId, feedUrl } from './helpers.js';
+import { getUserId } from './helpers.js';
+import { feedUrl } from '../../utils/feed-url.js';
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ router.get('/feed', refuseScopedCredential, validateRequest(), (req, res) => {
   if (!token) return res.json({ data: null });
   const showAssignees = icsExport.getFeedShowAssignees(db.get(), getUserId(req));
   const includeBirthdays = icsExport.getFeedIncludeBirthdays(db.get(), getUserId(req));
-  res.json({ data: { token, url: feedUrl(req, token), showAssignees, includeBirthdays } });
+  res.json({ data: { token, url: feedUrl(req, 'calendar', token), showAssignees, includeBirthdays } });
 });
 
 // PUT /api/v1/calendar/feed → personal feed options (#482, D#1965)
@@ -41,7 +42,7 @@ router.put('/feed', refuseScopedCredential, validateRequest(), (req, res) => {
 // POST /api/v1/calendar/feed/regenerate → neuen Token erzeugen
 router.post('/feed/regenerate', refuseScopedCredential, validateRequest(), (req, res) => {
   const token = icsExport.regenerateFeedToken(db.get(), getUserId(req));
-  res.json({ data: { token, url: feedUrl(req, token) } });
+  res.json({ data: { token, url: feedUrl(req, 'calendar', token) } });
 });
 
 // DELETE /api/v1/calendar/feed → Feed deaktivieren

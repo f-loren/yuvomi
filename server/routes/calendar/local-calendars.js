@@ -1,5 +1,5 @@
 import express from 'express';
-import { validateRequest } from '../../api/validate-request.ts';
+import { pathId, validateRequest } from '../../api/validate-request.ts';
 import * as db from '../../db.js';
 import { withTx } from '../../db/tx.ts';
 import { isAdminRequest, mayAdminister, requireAdmin } from '../../middleware/require-admin.js';
@@ -27,7 +27,8 @@ import { calendarSources } from '../../services/calendar-selection.js';
 import { queueEventDeletion, flushOutbound } from '../../services/calendar-outbound.js';
 import { createLogger } from '../../logger.js';
 import { sqlInList } from '../../utils/sql-in-list.ts';
-import { feedUrl, getUserId } from './helpers.js';
+import { getUserId } from './helpers.js';
+import { feedUrl } from '../../utils/feed-url.js';
 import { loadVisibleEvent, mayEditEventNow } from './crud/core.ts';
 
 const router = express.Router();
@@ -59,15 +60,6 @@ function requireCalendarWrite(req, res, next) {
   return next();
 }
 
-/**
- * Die Kennung im Pfad: das Schema laesst nur Dezimalziffern durch (#2810).
- * @param {any} req
- * @param {string} [name]
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
-
 // Der erste Fehler einer Pruefung mit Grund gibt der Antwort ihren Fall.
 function sendValidationErrors(res, results) {
   const failed = results.filter((result) => result?.error);
@@ -87,7 +79,7 @@ function sendValidationErrors(res, results) {
  * @param {{ includeFeedToken?: boolean }} [options]
  */
 function calendarAnswer(req, database, id, { includeFeedToken = false } = {}) {
-  return serializeCalendar(req, localCalendarById(database, id), feedUrl, {
+  return serializeCalendar(req, localCalendarById(database, id), {
     includeFeedToken,
     assignees: readDefaultAssignees(database, 'localCalendar', id),
   });
@@ -137,7 +129,7 @@ router.get('/calendars', validateRequest(), (req, res) => {
   // Die Feed-Adresse liest auch ohne das Token weiter, das sie erfragt hat: nie an ein eingeschraenktes.
   res.json({
     data: rows.map((row) => ({
-      ...serializeCalendar(req, row, feedUrl, { includeFeedToken: mayAdminister(req), assignees: assignees.get(Number(row.id)) }),
+      ...serializeCalendar(req, row, { includeFeedToken: mayAdminister(req), assignees: assignees.get(Number(row.id)) }),
       event_count: row.event_count ?? 0,
       uploads_to_icloud: icloudUpload && !!row.is_default,
     })),
@@ -359,7 +351,7 @@ router.post('/calendars/:id/feed/regenerate', requireAdmin, validateRequest(), (
   const row = localCalendarById(database, id);
   if (!row) return sendCalendarGone(res);
   const token = regenerateCalendarFeedToken(database, id);
-  res.json({ data: { token, url: feedUrl(req, token) } });
+  res.json({ data: { token, url: feedUrl(req, 'calendar', token) } });
 });
 
 router.delete('/calendars/:id/feed', requireAdmin, validateRequest(), (req, res) => {

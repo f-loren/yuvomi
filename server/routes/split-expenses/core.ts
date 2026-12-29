@@ -24,17 +24,7 @@ import { EMAIL_IN_USE_MESSAGE, emailsTakenByOtherAccounts } from '../../services
 import { todayKey } from '../../utils/timezone.js';
 import { sqlInList } from '../../utils/sql-in-list.ts';
 import { MAX_EXCHANGE_SNAPSHOT, SPLIT_METHODS } from '../../services/split-expense-fields.js';
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). 0 and below
- * pass the schema and find no row: 404 like an unknown id.
- * @param {any} req
- * @param {string} [name]
- */
-export function pathId(req: any, name = 'id') {
-  return Number(req.params[name]);
-}
+export { pathId } from '../../api/validate-request.ts';
 
 const avatarColors = ['#007AFF', '#34C759', '#FF9500', '#FF3B30', '#AF52DE', '#FF2D55'];
 export const randomAvatarColor = () => avatarColors[Math.floor(Math.random() * avatarColors.length)];

@@ -40,15 +40,9 @@ import {
   createAttachmentDocument,
   sendStorageError,
 } from '../helpers.js';
+export { pathId } from '../../../api/validate-request.ts';
 
 export const log = createLogger('Calendar');
-
-/**
- * Die Kennung im Pfad: das Schema laesst nur Dezimalziffern durch (#2810).
- */
-export function pathId(req: any, name = 'id') {
-  return Number(req.params[name]);
-}
 
 // #1909: die Faelle, die ein Nutzer beim Speichern, Zuruecksetzen oder Loeschen
 // eines Termins erreicht, tragen einen `reason`; die App sagt dazu ihren Satz

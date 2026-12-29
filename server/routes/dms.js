@@ -8,7 +8,7 @@ import * as db from '../db.js';
 import { createLogger } from '../logger.js';
 import { str, MAX_TITLE } from '../api/formats.ts';
 import { requireAdmin } from '../middleware/require-admin.js';
-import { validateRequest } from '../api/validate-request.ts';
+import { pathId, validateRequest } from '../api/validate-request.ts';
 import { getAdapter as defaultGetAdapter } from '../services/dms/index.js';
 import { visibleWhere } from '../authorize/index.ts';
 import { StorageError, readDocumentContent } from '../services/document-storage.js';
@@ -53,18 +53,6 @@ function mimeFromFilename(filename) {
     odp: 'application/vnd.oasis.opendocument.presentation',
   };
   return map[ext] || 'application/octet-stream';
-}
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `0`, `-0`
- * and `-1` find no account (404), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
 }
 
 function userId(req) { return req.authUserId || req.session?.userId; }

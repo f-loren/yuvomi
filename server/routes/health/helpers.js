@@ -25,6 +25,7 @@ import * as db from '../../db.js';
 import { householdTimeZone, utcToWall } from '../../utils/timezone.js';
 import { canWriteFor } from '../../authorize/index.ts';
 import { MAX_UNIT } from '../../services/health-fields.js';
+export { pathId } from '../../api/validate-request.ts';
 
 export const log = createLogger('Health');
 
@@ -63,20 +64,6 @@ export function wallClockNow() {
 
 export function viewerId(req) {
   return req.authUserId || req.session.userId;
-}
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `parseInt`
- * read `7abc` as 7 until the schema stood in front; it lets nothing but digits
- * through now, so `Number` reads the same value. `0` and `-0` stay falsy, and
- * the routes keep answering them with their `Invalid id.`; `-1` finds no row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-export function pathId(req, name = 'id') {
-  return Number(req.params[name]);
 }
 
 /**

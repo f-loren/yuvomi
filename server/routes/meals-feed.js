@@ -14,6 +14,7 @@ import { validateRequest } from '../api/validate-request.ts';
 import * as db from '../db.js';
 import { refuseScopedCredential } from '../middleware/require-admin.js';
 import * as mealsIcs from '../services/meals-ics.js';
+import { feedUrl } from '../utils/feed-url.js';
 
 const router = express.Router();
 // The address reads without the token that asked for it.
@@ -24,9 +25,7 @@ const currentUserId = (/** @type {any} */ req) => req.authUserId || req.session.
 function feedStatus(/** @type {any} */ req) {
   const token = mealsIcs.getFeedToken(db.get(), currentUserId(req));
   if (!token) return null;
-  const base = process.env.BASE_URL?.replace(/\/+$/, '')
-    || `${req.protocol}://${req.get('host')}`;
-  return { token, url: `${base}/feed/meals/${token}.ics` };
+  return { token, url: feedUrl(req, 'meals', token) };
 }
 
 // GET /api/v1/meals/feed -> own feed status (null if never enabled)

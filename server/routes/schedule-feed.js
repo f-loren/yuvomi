@@ -18,6 +18,7 @@ import { validateRequest } from '../api/validate-request.ts';
 import * as db from '../db.js';
 import { refuseScopedCredential } from '../middleware/require-admin.js';
 import * as scheduleIcs from '../services/schedule-ics.js';
+import { feedUrl } from '../utils/feed-url.js';
 
 const router = express.Router();
 // The address reads without the token that asked for it.
@@ -32,23 +33,17 @@ function getUserId(req) {
   return null;
 }
 
-function feedUrl(req, token) {
-  const base = process.env.BASE_URL?.replace(/\/+$/, '')
-    || `${req.protocol}://${req.get('host')}`;
-  return `${base}/feed/schedule/${token}.ics`;
-}
-
 // GET /api/v1/schedule/feed → eigener Feed-Status
 router.get('/', validateRequest(), (req, res) => {
   const token = scheduleIcs.getFeedToken(db.get(), getUserId(req));
   if (!token) return res.json({ data: null });
-  res.json({ data: { token, url: feedUrl(req, token) } });
+  res.json({ data: { token, url: feedUrl(req, 'schedule', token) } });
 });
 
 // POST /api/v1/schedule/feed/regenerate → eigenen Token neu erzeugen
 router.post('/regenerate', validateRequest(), (req, res) => {
   const token = scheduleIcs.regenerateFeedToken(db.get(), getUserId(req));
-  res.json({ data: { token, url: feedUrl(req, token) } });
+  res.json({ data: { token, url: feedUrl(req, 'schedule', token) } });
 });
 
 // DELETE /api/v1/schedule/feed → eigenen Feed deaktivieren

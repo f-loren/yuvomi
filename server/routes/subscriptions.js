@@ -1,5 +1,5 @@
 import express from 'express';
-import { validateRequest } from '../api/validate-request.ts';
+import { pathId, validateRequest } from '../api/validate-request.ts';
 import * as db from '../db.js';
 import { withTx } from '../db/tx.ts';
 import { createLogger } from '../logger.js';
@@ -42,17 +42,6 @@ import { remindAtCompareKey, remindAtUtcSql } from '../utils/reminder-schedule.j
 const log = createLogger('Subscriptions');
 const router = express.Router();
 
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `0`, `-0`
- * and `-1` find no subscription, category or payment method (404), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
 const URL_RE = /^https?:\/\/[^\s]+$/i;
 
 // Die Kurse fuer die Buchung des Abos, austauschbar fuer test:subscriptions-errors:

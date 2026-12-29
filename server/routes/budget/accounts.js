@@ -4,7 +4,7 @@
  */
 
 import express from 'express';
-import { validateRequest } from '../../api/validate-request.ts';
+import { pathId, validateRequest } from '../../api/validate-request.ts';
 import * as db from '../../db.js';
 import { withTx } from '../../db/tx.ts';
 import { str, oneOf, num, color as validateColor, MAX_SHORT } from '../../api/formats.ts';
@@ -15,18 +15,6 @@ import {
 } from './helpers.js';
 
 const router = express.Router();
-
-/**
- * A path id as the number the schema checked: plain decimal digits with an
- * optional minus, at most MAX_PATH_ID (validateRequest(), #2810). `0`, `-0`
- * and `-1` find no account (404), a leading zero reaches the row.
- * @param {any} req
- * @param {string} [name]
- * @returns {number}
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
-}
 
 /**
  * GET /api/v1/budget/accounts

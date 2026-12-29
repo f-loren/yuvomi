@@ -5,7 +5,7 @@
 import { createLogger } from '../../logger.js';
 import { integrationDetailsVisible } from '../../scopes.js';
 import express from 'express';
-import { validateRequest } from '../../api/validate-request.ts';
+import { pathId, validateRequest } from '../../api/validate-request.ts';
 import * as caldavSync from '../../services/caldav-sync.js';
 import * as caldavReminders from '../../services/caldav-reminders-sync.js';
 import { requireAdmin } from '../../auth.js';
@@ -37,16 +37,6 @@ function sendCaldavFailure(res, err, logLine) {
   if (!failure) throw err;
   log.error(logLine, err);
   return res.status(502).json({ error: 'The CalDAV server refused the request or could not be reached.', code: 502, ...failure });
-}
-
-/**
- * The account id in the path: the schema lets plain decimal digits through only
- * (`idParam()`, #2810).
- * @param {any} req
- * @param {string} [name]
- */
-function pathId(req, name = 'id') {
-  return Number(req.params[name]);
 }
 
 /**

@@ -23,6 +23,7 @@ import {
 } from '../../services/task-scope.js';
 import { taskIdsFromLists } from '../../services/task-synced-list.ts';
 import { normalizeTags, tagKey } from '../../utils/task-tags.js';
+export { pathId } from '../../api/validate-request.ts';
 
 export const log = createLogger('Tasks');
 
@@ -34,18 +35,6 @@ export const log = createLogger('Tasks');
  */
 export function pushToCalDAV(what: string) {
   flushOutbound().catch((err) => log.warn(`${what} vorgemerkt, Sofortversuch fehlgeschlagen:`, err.message));
-}
-
-/**
- * Die Kennung im Pfad (`id` der Aufgabe, `commentId` des Kommentars): das
- * Schema laesst nur Dezimalziffern durch, mit Vorzeichen und ohne Untergrenze
- * (`idParam()`, #2810). `0`, `-1` und `-0` erreichen deshalb den Handler und
- * finden keine Zeile (404), eine fuehrende Null liest sich als dieselbe Zahl.
- * @param {any} req
- * @param {string} [name]
- */
-export function pathId(req: any, name: string = 'id') {
-  return Number(req.params[name]);
 }
 
 /** Zeitstempel im Format der übrigen Spalten (UTC, sekundengenau). */
