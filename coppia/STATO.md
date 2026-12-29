@@ -3,22 +3,22 @@
 Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 
 ## Consegna 2026-12-29 (thread «Velocizzare e ripulire il codice di Yuvomi»)
-- Stato: versione 2.104.0 dell'autore sul ramo `claude/project-thread-dlltw3`, database allo schema 334 (una versione più vecchia non lo riapre: per tornare indietro serve una copia dei dati di prima). In `vista-semplice` entra con il sì del proprietario.
+- Stato: versione 2.104.0 dell'autore, database allo schema 334 (una versione più vecchia non lo riapre: per tornare indietro serve una copia dei dati di prima).
 - Checklist:
   - [x] 2.104.0 unita (9 conflitti) e interfaccia adattata: sezioni nuove nelle Impostazioni (feed del piano pasti, ordine dei nomi dei contatti, testo più grande, riepilogo del giorno), testo più grande anche nelle pagine del fork, entrata di budget collegata a un rimborso, numeri e indirizzi multipli nell'importazione
   - [x] aggiornamento 300 → 334 su un database cifrato finto: dati invariati, la versione vecchia rifiuta di aprirlo
   - [x] revisione in contesto pulito (Opus): solo punti minori, corretti
   - [x] unione in `vista-semplice` (PR 21) e installazione
   - [ ] prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
-  - [x] riquadri bianchi, risposta della barra, Calendario (PR 22), unita
-  - [ ] prova della PR 22 sul telefono Android
-  - [ ] ramo `claude/project-thread-gxalca` (animazioni), nato dal ramo precedente: PR 23, unione con il sì del proprietario, poi prova sui telefoni
-  - [ ] PR 18 («Luce», Finanze), aperta: chi entra per seconda riunisce
+  - [x] riquadri bianchi al cambio di sezione, risposta della barra, Calendario (PR 22, 29/12)
+  - [ ] prova sul telefono Android di PR 22 e PR 18: niente riquadri bianchi, scorrimento fluido in Finanze
+  - [x] Finanze con l'aspetto «Luce» (scelta del proprietario, 29/12), PR 18, riallineata alla 2.104.0: una macchia azzurra e una viola dietro le schede, grandi quanto il versato; barre trasparenti; comandi in riga; voci della barra larghe quanto la scritta. Testo di Finanze alle misure delle altre sezioni (richiesta del proprietario, 29/12). Catena intera nel cloud 827 su 828 (rossa `test:system-diagnostics`, nome corto della macchina); WebKit e Chrome sul Mac mini prima del riallineamento. Unita con il sì del proprietario (29/12), dopo la PR 22
+  - [ ] animazioni (`claude/project-thread-gxalca`, PR 23): unione con il sì del proprietario, poi prova sui telefoni
   - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
-- Prossimo passo: PR 23, poi PR 18 e 20.
+- Prossimo passo: PR 23 e PR 20, poi una sola installazione e la prova sul telefono Android.
 
 ## Come è fatto e limiti noti
 
@@ -56,6 +56,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Uno scontrino tolto, o caricato e poi abbandonato, resta in Documenti; per allegare serve il permesso Documenti; un documento già presente si collega solo dalla pagina dell'autore.
 - Una spesa fissa che scade oggi si registra al giro orario del server; due telefoni che sospendono nello stesso istante possono annullarsi a vicenda.
 
+- Luce: le macchie sono lo sfondo di `.app-content` (`[data-luce]`, `--luce-a`, `--luce-b` da `accendi` in `pages/finanze/index.ts`), solo con due persone. L'autore vieta ogni sfocatura dentro la pagina che scorre (`glass.css`, schermo bianco su telefoni): eccezione unica, la barra in alto, con `data-vetro`. Se una pagina resta bianca scorrendo, togliere prima quella. Con meno trasparenza, più contrasto o senza `backdrop-filter` tutto torna pieno.
 ### Importazione
 - `public/coppia/importa/`: `zip.ts` legge lo zip nel browser, `trova.ts` riconosce i file dal contenuto e propone la sezione, `salva.ts` manda un elemento alla volta con una chiave per richiesta e annulla, `foto.ts` mostra le foto nelle note, `pagina.ts` è la schermata. Nessuna aggiunta al server.
 - Le foto di una nota stanno in Documenti, cartella «Note»; la nota finisce con un collegamento per foto (`/documents?open=ID`), che `foto.ts` toglie dal testo e mostra come miniatura. Nel modulo di modifica i collegamenti si vedono.
