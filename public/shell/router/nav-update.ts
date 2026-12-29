@@ -2,6 +2,7 @@ import { navMinimizer } from './viewport.ts';
 import { topLevelSection, updateBranding } from './branding.ts';
 import { currentKitchenDestination, secondaryMobileItems } from './nav-items.ts';
 import { segnaSezione } from '/coppia/sezioni.ts'; // coppia
+import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import { isKitchenRoute } from '/utils/kitchen-tabs.ts';
 import { t } from '/i18n.js';
 import { kitchenNavAriaLabel, setMoreButtonState, sidebarNavItems, moreNavButtonEl, buildBottomNavItems } from './nav-elements.ts';
@@ -96,8 +97,8 @@ export function updateNav(rawPath: string | null, opts?: { instant?: boolean }) 
   // Ein rAF liefe erst in diesem Frame und die Pille glitte danach noch; sie
   // gehoert aber an ihr Ziel, wenn der Inhalt da ist - nicht vorher, nicht danach.
   if (opts?.instant) {
-    positionSidebarIndicator(true);
-    positionTabIndicator(true);
+    positionSidebarIndicator(!vistaNuova()); // coppia: the bar answers before the page, so it may glide
+    positionTabIndicator(!vistaNuova());
     return;
   }
   requestAnimationFrame(() => {
