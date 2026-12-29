@@ -26,13 +26,13 @@ export const sezioneDi = (modulo: string): Sezione => SEZIONI[modulo] ?? 'casa';
 /** The pages of the fork, added to the author's table. */
 export function rotteNuove() {
   if (!vistaNuova()) return [];
-  const rotta = (path: Sezione, module: string) => ({
+  const rotta = (path: Sezione | 'importazione', module: string) => ({
     path: `/${path}`, page: `/pages/${path}/index.ts`, requiresAuth: true, module, style: '/coppia/nuova.css',
     // The table takes a key of the locale files; ours are words, and t() returns an unknown key as it is.
     titleKey: dire(path),
   });
   // Finanze carries the module of the author: switched off, no right and read only apply to it too.
-  return [rotta('casa', 'casa'), rotta('finanze', 'budget')];
+  return [rotta('casa', 'casa'), rotta('finanze', 'budget'), rotta('importazione', 'settings')];
 }
 
 /** Guests and wall displays have a fixed list without settings: they keep the author's navigation. */
@@ -69,7 +69,8 @@ export function funzioni(items: NavItem[], sezione: Sezione): NavItem[] {
 /** After updateNav() has marked the entries by address: a page inside a section marks the section. */
 export function segnaSezione(path: string): void {
   if (!vistaNuova()) return;
-  const voce = navCatalog().find((item) => item.path === path);
+  // Importazione has no entry of its own: it is a page of the settings.
+  const voce = navCatalog().find((item) => item.path === (path === '/importazione' ? '/settings' : path));
   if (!voce) return;
   document.querySelectorAll(`[data-nav-id="${sezioneDi(voce.module)}"]`).forEach((el) => el.setAttribute('aria-current', 'page'));
 }

@@ -452,6 +452,8 @@ export function cercaImpostazioni(
     add(dire(voce.titolo), indirizzoVoce(voce), contestoVoce(voce, user));
   }
 
+  add(dire('importazione'), '/importazione', dire('impostazioni'));
+
   for (const extLeaf of settingsSheetsForDomain('modules', user)) {
     if (!extLeaf.id.startsWith('extension-') || !extLeaf.extensionModule) continue;
     add(settingsLeafLabel(extLeaf, t), `${extLeaf.path}?voce=${encodeURIComponent(extLeaf.id)}`, dire('funzioni'));
