@@ -8,6 +8,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [x] 2.102.0 unita con la PR 12 e pubblicata; prove nell'archivio, prima consegna
   - [x] 2.102.0 installata il 26/12, schema 300, migrazioni senza errori
   - [x] backup cifrato: copie automatiche su Google Drive verificate il 26 e il 27/12; il 28/12 la copia del 27/12 si è ripristinata con la sola chiave di recupero su un'installazione separata, database integro, schema 300
+  - [~] attese nel cambio di sezione e in Finanze tolte (28/12): PR nel fork, da unire con il sì del proprietario; catena intera 773 su 773 e motore di Safari sul Mac mini, 29/12
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [x] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`): nessun cambiamento visibile, i pezzi nuovi (miniature, ricerca con le parole, riepilogo) sono nel foglio ma nessuna pagina li usa
   - [ ] PindotUI 2026.12.10 (`1ef4979`), solo correzioni: il fork usa il CSS e non lo script, quindi qui cambierebbe una riga di un pezzo non usato; si può saltare fino alla prossima versione
