@@ -15,6 +15,7 @@ import { moduleSectionOf } from './branding.ts';
 import { endModuleFeedback } from '/utils/toast-show.ts';
 import { vistaNuova } from '/coppia/vista.ts'; // coppia
 import { afterNextPaint } from '/utils/row-fill.ts'; // coppia
+import { entra } from '/coppia/movimento.ts'; // coppia
 import { accountDocument } from './account-document.ts';
 import { PAGE_LEFT, navigationIdle, settleClosingOverlays } from './scroll-ports.ts';
 import { bindModalsToPage } from '/components/modal/lifecycle.ts';
@@ -143,7 +144,7 @@ export async function renderPage(route: ShellRoute, previousPath: string | null 
     // Transition, wo der Browser sie kann - alter Inhalt blendet in den neuen,
     // Navigation, Kopf und Kuechen-Leiste stehen (utils/view-transition.ts).
     // Beim Kaltstart gibt es nichts zu ueberblenden.
-    // coppia: no View Transition. The change is a cut anyway, and Chrome on Android painted the
+    // coppia: no View Transition (the page comes in on its own, coppia/movimento.ts): Chrome on Android painted the
     // pictures of the bar, its indicator and the page button white in the first frame.
     const shouldAnimate = Boolean(previousPath) && !vistaNuova();
 
@@ -281,6 +282,7 @@ export async function renderPage(route: ShellRoute, previousPath: string | null 
       const fabNow = adoptPageFab();
       if (vistaNuova() && fabNow) window.lucide?.createIcons({ el: fabNow }); // coppia: the button is seen before the data
       wirePageToolbars();
+      if (vistaNuova()) entra(pageWrapper, route.requiresAuth ? route : null); // coppia
 
       // DAS NEUE BILD WARTET AUF DEN INHALT (Critique R21, D1): swapPage haelt
       // das alte Bild, bis dieser Render steht - hoechstens FIRST_RENDER_WAIT_MS
