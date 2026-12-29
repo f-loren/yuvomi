@@ -47,21 +47,25 @@ export function recurrenceRuleOf(item) {
   return item.recurrence.find((line) => /^RRULE[:;]/i.test(line)) || null;
 }
 
-/** Die EXDATE-Daten (YYYY-MM-DD) aus Googles `recurrence`-Liste. */
+/**
+ * Die EXDATE-Werte aus Googles `recurrence`-Liste, roh fuer
+ * storeImportedExceptions(): ein Wert mit Uhrzeit nennt das Vorkommen erst mit
+ * seiner Zone, sein Datum allein kann das Nachbarvorkommen treffen (#2000).
+ */
 export function exdatesOf(item) {
   if (!Array.isArray(item.recurrence)) return [];
-  const dates = [];
+  const raws = [];
   for (const line of item.recurrence) {
     if (!/^EXDATE[:;]/i.test(line)) continue;
-    const values = line.slice(line.indexOf(':') + 1).split(',');
-    for (const value of values) {
-      const digits = value.trim().replace(/[^0-9]/g, '');
-      if (digits.length >= 8) {
-        dates.push(`${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`);
-      }
+    const colon = line.indexOf(':');
+    const tzid = /;TZID=([^;:]+)/i.exec(line.slice(0, colon))?.[1] ?? null;
+    for (const part of line.slice(colon + 1).split(',')) {
+      const value = part.trim();
+      const m = /^(\d{4})(\d{2})(\d{2})/.exec(value);
+      if (m) raws.push({ value, tzid, legacy: `${m[1]}-${m[2]}-${m[3]}` });
     }
   }
-  return dates;
+  return raws;
 }
 
 /**

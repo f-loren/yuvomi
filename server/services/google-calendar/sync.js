@@ -17,6 +17,7 @@ import { recordSyncOutcome, withSyncOutcome } from '../sync-outcome.js';
 import { runSerializedDb } from '../../utils/sync-lock.js';
 import { shiftDateKey } from '../../utils/timezone.js';
 import { followInboundStartChange } from '../calendar-occurrence-overrides.js';
+import { storeImportedExceptions } from '../imported-occurrence-key.js';
 import { recurrenceRuleOf, exdatesOf, originalStartDate, inboundFields } from './fields.js';
 import {
   GOOGLE_COLOR, cfgSet, isReadonly, GoogleReauthRequiredError, needsReauth,
@@ -489,7 +490,7 @@ function* upsertSteps(conn, items, calRefId, calColor, colorMap, { fullResync = 
     // EXDATEs, die Google an der Serie selbst führt, als Ausnahmen ablegen.
     if (rrule) {
       const row = findLocal.get(item.id);
-      if (row) for (const date of exdatesOf(item)) insException.run(row.id, date);
+      if (row) storeImportedExceptions(conn, row.id, { exdateRaws: exdatesOf(item) });
     }
   });
 

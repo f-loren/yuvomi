@@ -40,7 +40,8 @@ const { __test, disconnect, sync, flushOutbound } = await import('../server/serv
 const { default: calendarRouter } = await import('../server/routes/calendar.js');
 const { createCalendarApp } = await import('./calendar-app.js');
 const { writeDefaultAssignees } = await import('../server/services/default-assignees.js');
-const { shiftDateKey, todayKey } = await import('../server/utils/timezone.js');
+const { localToUTC, shiftDateKey, todayKey } = await import('../server/utils/timezone.js');
+const { expandRecurringEvents, loadEventExceptions } = await import('../server/services/calendar-events.js');
 
 db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('admin','Admin','x','admin')").run();
 
@@ -950,7 +951,8 @@ test('die Wiederholungsregel wird gezielt gegriffen, auch wenn ein EXDATE davor 
 
   const [row] = googleRows();
   assert.equal(row.recurrence_rule, 'RRULE:FREQ=WEEKLY', 'sonst stünde ein EXDATE als Regel in der DB');
-  assert.deepEqual(exceptionDates(row.id), ['2035-03-10'], 'das EXDATE wird zur Ausnahme');
+  // The key of the occurrence at 19:00 Berlin (#2034), as ICS and CalDAV store it.
+  assert.deepEqual(exceptionDates(row.id), ['2035-03-10T18:00:00Z'], 'das EXDATE wird zur Ausnahme');
 });
 
 test('ein verschobenes Vorkommen wird eigener Termin, sein alter Slot fällt weg', () => {
@@ -3610,6 +3612,76 @@ test('#3761: a deleted occurrence is left out when a series is first uploaded to
 
   const { recurrence, start } = calendar.inserts[0].requestBody;
   assert.deepEqual(recurrence, ['RRULE:FREQ=WEEKLY', `EXDATE;TZID=${start.timeZone}:20350317T090000`]);
+});
+
+/**
+ * A fake that keeps the uploaded series and hands it out again, with the start in the UTC of its calendar.
+ * @returns {any}
+ */
+function echoCalendar() {
+  const calendar = /** @type {any} */ (fakeSyncCalendar('UTC'));
+  /** @type {any[]} */
+  const patches = [];
+  /** @type {any} */
+  let stored;
+  const inUtc = (/** @type {any} */ time) => ({ dateTime: localToUTC(time.dateTime, time.timeZone), timeZone: time.timeZone });
+  Object.assign(calendar.events, {
+    insert: async (/** @type {any} */ params) => { calendar.inserts.push(params); stored = params.requestBody; return { data: { id: 'created-1' } }; },
+    get:    async () => ({ data: stored }),
+    patch:  async (/** @type {any} */ params) => { patches.push(params); stored = { ...stored, ...params.requestBody }; return {}; },
+    list:   async () => ({ data: { nextSyncToken: 'token-1', items: stored ? [{
+      id: 'created-1', status: 'confirmed', summary: stored.summary, recurrence: stored.recurrence,
+      start: inUtc(stored.start), end: inUtc(stored.end),
+    }] : [] } }),
+  });
+  return Object.assign(calendar, { patches });
+}
+
+/** A daily series at 20:00 whose 17 March was deleted here, stored as the delete route stores it. */
+function insertSeriesWithDeletedDay() {
+  __test.setCalendarEnabled(db, 'family', true, { name: 'Family' });
+  const id = insertLocalEventFor('family');
+  db.prepare(`UPDATE calendar_events SET start_datetime = '2035-03-10T20:00', end_datetime = '2035-03-10T21:00',
+    recurrence_rule = 'FREQ=DAILY' WHERE id = ?`).run(id);
+  db.prepare("INSERT INTO calendar_event_exceptions (event_id, exception_date) VALUES (?, '2035-03-17T20:00:00')").run(id);
+  return id;
+}
+
+test('#3761: a later edit of the uploaded series keeps the deleted day left out in Google', async () => {
+  reset();
+  await withHouseholdZone('America/New_York', async () => {
+    const id = insertSeriesWithDeletedDay();
+    const calendar = echoCalendar();
+    await flushOutbound({ createCalendar: () => calendar });
+    const { recurrence } = calendar.inserts[0].requestBody;
+    assert.equal(recurrence.length, 2);
+
+    db.prepare("UPDATE calendar_events SET title = 'Neu', outbound_dirty = 1 WHERE id = ?").run(id);
+    await flushOutbound({ createCalendar: () => calendar });
+    assert.deepEqual(calendar.patches[0].requestBody.recurrence, recurrence);
+
+    // An all-day series cannot carry an EXDATE with a time: Google would refuse the whole edit.
+    db.prepare(`UPDATE calendar_events SET all_day = 1, start_datetime = '2035-03-10', end_datetime = '2035-03-10',
+      outbound_dirty = 1 WHERE id = ?`).run(id);
+    await flushOutbound({ createCalendar: () => calendar });
+    assert.deepEqual(calendar.patches[1].requestBody.recurrence, ['RRULE:FREQ=DAILY']);
+  });
+});
+
+test('#3761: the uploaded EXDATE comes back as the same evening, also from a calendar in another zone', async () => {
+  reset();
+  await withHouseholdZone('America/New_York', async () => {
+    const id = insertSeriesWithDeletedDay();
+    const calendar = echoCalendar();
+    await flushOutbound({ createCalendar: () => calendar });
+    await sync({ createCalendar: () => calendar });
+
+    const starts = expandRecurringEvents([reload(id)], '2035-03-15', '2035-03-19',
+      /** @type {any} */ (loadEventExceptions(db, [Number(id)])), { householdZone: 'America/New_York' })
+      .map((/** @type {any} */ e) => e.start_datetime);
+    assert.ok(starts.includes('2035-03-17T00:00:00Z'), `the evening of 16 March is gone: ${starts}`);
+    assert.ok(!starts.includes('2035-03-18T00:00:00Z'), `the deleted evening of 17 March is back: ${starts}`);
+  });
 });
 
 test('#2565: im Nur-Lesen-Modus legt auch der Sofortversuch keinen Termin an', async () => {

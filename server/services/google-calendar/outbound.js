@@ -290,6 +290,14 @@ export async function processPendingUpdates(conn, calendar, colorMap = {}, metaC
 
     try {
       const { body: gEvent, snapshot } = buildGoogleRequest(conn, fresh, colorMap, outboundTimeZone(conn, activeMeta?.timeZone));
+      const { recurrence } = /** @type {{ recurrence?: string[] }} */ (gEvent);
+      if (recurrence && conn.prepare('SELECT 1 FROM calendar_event_exceptions WHERE event_id = ?').get(fresh.id)) {
+        // A patch replaces the whole array: keep the days Google already leaves out (#3761).
+        // Only values of the same type as the start, Google refuses the others.
+        const { data } = await calendar.events.get({ calendarId, eventId });
+        recurrence.push(...(data?.recurrence ?? []).filter((line) =>
+          !/^RRULE[:;]/i.test(line) && line.includes('T', line.indexOf(':')) !== !!fresh.all_day));
+      }
       await calendar.events.patch({ calendarId, eventId, requestBody: gEvent });
       // Während des Patches Eingetroffenes bleibt vorgemerkt. Der Schnappschuss
       // (#1956) geht im selben Schreibvorgang.
