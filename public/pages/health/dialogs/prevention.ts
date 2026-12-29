@@ -37,13 +37,13 @@ interface PreventionBody {
   given_on: string;
   visibility: string;
   name?: string;
-  dose_number?: number;
+  dose_number?: number | null;
   interval_months?: number | null;
   reminder_offset_days?: number;
   next_due_on?: string | null;
-  provider?: string;
-  batch?: string;
-  note?: string;
+  provider?: string | null;
+  batch?: string | null;
+  note?: string | null;
 }
 
 // --------------------------------------------------------
@@ -275,7 +275,7 @@ function collectPreventionBody(panel: HTMLElement) {
   if ([dose, interval, offset].some((n) => Number.isNaN(n))) return null;
   if (typeof interval === 'number' && (interval < 1 || interval > 600)) return null;
 
-  const strField = (sel: string) => panel.querySelector<HTMLInputElement>(sel)?.value.trim() || undefined;
+  const strField = (sel: string) => panel.querySelector<HTMLInputElement>(sel)?.value.trim() || null;
   const body: PreventionBody = {
     // Die Id als Zahl (#2810): der Wert des Selects ist Text, das Dokument
     // nimmt Ziffern-Text nur noch als Altform an.
@@ -284,7 +284,8 @@ function collectPreventionBody(panel: HTMLElement) {
     visibility: panel.querySelector<HTMLSelectElement>('#prevention-visibility')?.value || 'private',
   };
   if (!typeId) body.name = name;
-  if (dose !== undefined) body.dose_number = dose;
+  // Emptied fields go out as null: PATCH keeps a key it does not get.
+  body.dose_number = dose ?? null;
   if (interval !== undefined) body.interval_months = interval;
   if (offset !== undefined) body.reminder_offset_days = offset;
   // Der Input existiert nur, wenn die "Erweitert"-Sektion offen ist (siehe
@@ -297,12 +298,9 @@ function collectPreventionBody(panel: HTMLElement) {
   // gezeigt hat.
   const nextDueInput = panel.querySelector<HTMLInputElement>('#prevention-next-due');
   if (nextDueInput) body.next_due_on = nextDueInput.value || null;
-  const provider = strField('#prevention-provider');
-  if (provider) body.provider = provider;
-  const batch = strField('#prevention-batch');
-  if (batch) body.batch = batch;
-  const note = strField('#prevention-note');
-  if (note) body.note = note;
+  body.provider = strField('#prevention-provider');
+  body.batch = strField('#prevention-batch');
+  body.note = strField('#prevention-note');
   return body;
 }
 

@@ -595,6 +595,42 @@ test('Seite: der Import der Historie sagt die Grenze in der Sprache der App, nic
   }
 });
 
+// The dialog helper leaves every field it is not given empty: each one below was
+// cleared by hand. PATCH keeps a key it does not get, so empty has to be sent as null.
+test('editing a health entry and emptying an optional field clears the stored value', async () => {
+  const made = async (/** @type {string} */ path, /** @type {object} */ body) => {
+    const res = await call('POST', path, body);
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    return res.body.data;
+  };
+  const med = await made('/medications', { name: 'Iron', dosage_text: '1x', form: 'tablet', stock_unit: 'pc', note: 'n' });
+  const activity = await made('/activities', { type: 'walk', performed_at: '2026-01-05T08:00', duration_min: 30, distance_km: 2, calories: 100, intensity: 'high', note: 'n' });
+  const lab = await made('/labs', { report_date: '2026-01-05', lab_name: 'North', note: 'n' });
+  const shot = await made('/prevention/records', { name: 'Tetanus', given_on: '2026-01-05', dose_number: 2, provider: 'Dr', batch: 'B1', note: 'n' });
+
+  page.setViewStateForTest('prevention', { types: [], records: [] });
+  /** @type {Array<[() => unknown, Record<string, unknown>, string, string, string[]]>} */
+  const dialogs = [
+    [() => page.openMedModal(med), { '#med-name': { value: 'Iron' } }, '#med-form',
+      `/medications/${med.id}`, ['dosage_text', 'form', 'stock_unit', 'note']],
+    [() => page.openActivityModal(activity), { '#activity-type': { value: 'walk' }, '#activity-performed-at': { value: '2026-01-05T08:00' } }, '#activity-form',
+      `/activities/${activity.id}`, ['duration_min', 'distance_km', 'calories', 'intensity', 'note']],
+    [() => page.openLabModal(lab), { '#lab-date': { value: '2026-01-05' } }, '#lab-form',
+      `/labs/${lab.id}`, ['lab_name', 'note']],
+    [() => page.openPreventionModal(shot), { '#prevention-type': { value: '' }, '#prevention-name': { value: 'Tetanus' }, '#prevention-given-on': { value: '2026-01-05' }, '#prevention-next-due': null }, '#prevention-form',
+      `/prevention/records/${shot.id}`, ['dose_number', 'provider', 'batch', 'note']],
+  ];
+  for (const [open, values, form, path, cleared] of dialogs) {
+    const d = await dialog(open, values);
+    /** @type {any} */
+    let body = null;
+    await mit({ patch: async (/** @type {string} */ _path, /** @type {unknown} */ sent) => { body = sent; return { data: {} }; } }, () => d.absenden(form));
+    const saved = await call('PATCH', path, body);
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    assert.deepEqual(cleared.filter((key) => saved.body.data[key] !== null), [], `${form}: still stored`);
+  }
+});
+
 // Einstellungen: das Register der Vorsorgearten.
 // Einstellungen, die Vorsorgearten: der Satz zum Fall und das Schliessen nur des eigenen Dialogs
 // nach Anlegen, Aendern und Loeschen (#1909, #1997) - test:settings-module-sheets-browser.

@@ -131,7 +131,8 @@ export function openLabModal(report: LabReportRow | null) {
 function collectLabHead(panel: HTMLElement) {
   const reportDate = panel.querySelector<HTMLInputElement>('#lab-date')?.value;
   if (!reportDate) return null;
-  const str = (sel: string) => panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)?.value.trim() || undefined;
+  // null, not undefined: PATCH keeps a key it does not get, so an emptied field would stay.
+  const str = (sel: string) => panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)?.value.trim() || null;
   return {
     report_date: reportDate,
     lab_name: str('#lab-name'),

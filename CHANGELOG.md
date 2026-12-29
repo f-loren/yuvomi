@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Emptying an optional field in Health now clears it.** Deleting the note, dosage or another
+  optional value of a medication, activity, lab report or preventive-care record showed "saved" but
+  kept the old value.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

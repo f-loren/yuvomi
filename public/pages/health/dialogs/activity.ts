@@ -35,11 +35,11 @@ interface ActivityBody {
   type: string;
   performed_at: string;
   visibility: string;
-  duration_min?: number;
-  distance_km?: number;
-  calories?: number;
-  intensity?: string;
-  note?: string;
+  duration_min?: number | null;
+  distance_km?: number | null;
+  calories?: number | null;
+  intensity?: string | null;
+  note?: string | null;
 }
 
 /** Eine Zahlenfeld-Zeile des Dialogs: [id, i18n-Key, Bestand, Attribute]. */
@@ -202,7 +202,7 @@ function collectActivityBody(panel: HTMLElement) {
 
   const numField = (sel: string) => {
     const raw = panel.querySelector<HTMLInputElement>(sel)?.value.trim();
-    if (raw === '' || raw == null) return undefined;
+    if (raw === '' || raw == null) return null;
     const n = Number(raw);
     return Number.isFinite(n) ? n : NaN;
   };
@@ -211,19 +211,18 @@ function collectActivityBody(panel: HTMLElement) {
   const calories = numField('#activity-calories');
   if ([duration, distance, calories].some((n) => Number.isNaN(n))) return null;
 
-  const strField = (sel: string) => panel.querySelector<HTMLInputElement>(sel)?.value.trim() || undefined;
+  const strField = (sel: string) => panel.querySelector<HTMLInputElement>(sel)?.value.trim() || null;
+  // An emptied field goes out as null: PATCH keeps a key it does not get.
   const body: ActivityBody = {
     type,
     performed_at: performedAt,
     visibility: panel.querySelector<HTMLSelectElement>('#activity-visibility')?.value || 'private',
+    duration_min: duration,
+    distance_km: distance,
+    calories,
+    intensity: strField('#activity-intensity'),
+    note: strField('#activity-note'),
   };
-  if (duration !== undefined) body.duration_min = duration;
-  if (distance !== undefined) body.distance_km = distance;
-  if (calories !== undefined) body.calories = calories;
-  const intensity = strField('#activity-intensity');
-  if (intensity) body.intensity = intensity;
-  const note = strField('#activity-note');
-  if (note) body.note = note;
   return body;
 }
 

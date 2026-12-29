@@ -230,7 +230,8 @@ function collectMedBody(panel: HTMLElement) {
     const raw = panel.querySelector<HTMLInputElement>(sel)?.value;
     return raw !== '' && raw != null ? Number(raw) : null;
   };
-  const str = (sel: string) => panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)?.value?.trim() || undefined;
+  // null, not undefined: PATCH keeps a key it does not get, so an emptied field would stay.
+  const str = (sel: string) => panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)?.value?.trim() || null;
   const isPrn = Boolean(panel.querySelector<HTMLInputElement>('#med-prn')?.checked);
 
   return {
