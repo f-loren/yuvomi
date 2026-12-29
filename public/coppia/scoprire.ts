@@ -6,7 +6,7 @@
  * Dependencies: modal.js, preferences-cache.ts, router state.
  */
 import { html } from 'lit-html';
-import { closeModal, confirmModal, openModal } from '/components/modal.js';
+import { closeModal, confirmModal, openModal } from '/components/modal/index.ts';
 import { getPreferences, resetPreferencesCache, savePreferences } from '/settings/preferences-cache.ts';
 import { setDisabledModules, setHiddenModules } from '/shell/modules.ts';
 import { navigate } from '/shell/navigation.ts';

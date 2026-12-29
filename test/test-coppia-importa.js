@@ -123,6 +123,10 @@ test('single files: PDF, photo, calendar, address book, and why the others stay 
   assert.deepEqual(Object.fromEntries(esclusi.map((e) => [e.nome, e.motivo])), { 'x.json': 'illeggibile', 'rotto.zip': 'zipRotto', 'foglio.xlsx': 'formato', 'grande.pdf': 'peso', 'corsi.ics': 'peso', 'vuoto.ics': 'vuoto' });
   const largo = await leggiFile([file('corsi.ics', 'BEGIN:VEVENT\r\nBEGIN:VEVENT\r\n'), file('a.vcf', vcf('Ada Prova', '0123456789') + vcf('Bruno Prova', '222333444')), file('b.vcf', vcf('Ada Prova', '+39 0123456789'))], MAX);
   assert.deepEqual(largo.elementi.map((e) => [e.dove, e.n]), [['calendario', 2], ['contatti', 2]], 'the same person in two books comes once');
+  const due = await leggiFile([file('a.vcf', vcf('Ada Prova', '0123456789')), file('b.vcf', vcf('Ada Prova', '0123456789\r\nTEL:0987654321'))], MAX);
+  assert.deepEqual(due.elementi.map((e) => e.n), [1, 1], 'a second number is not dropped');
+  segnaPresenti(due.elementi, { contatti: [{ name: 'Ada Prova', phone: '0123456789' }] }, (e) => noteDi(e)[0], (x) => x);
+  assert.deepEqual(due.elementi.map((e) => e.presente), [true, false]);
 });
 
 test('a long text is cut at a line, loses nothing, and leaves room for its photos', () => {

@@ -8,6 +8,8 @@
  * Two dark blocks, not light-dark(): the oldest browsers of the app do not know it (test:coppia
  * keeps the two alike). The page background is also in ./tema.ts and /theme-init.js. */
 
+@layer extensions {
+
 /* Jost has low small letters: the author's pages, sized for a system face, get it a little larger.
  * The pieces of PindotUI keep it as it is, under its own name. */
 @font-face {
@@ -27,8 +29,6 @@
   src: url("/coppia/pindot/Jost-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-024F, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F, U+A720-A7FF;
 }
-
-@layer extensions {
 
 /* ---- Our own pages: the column of cards ---- */
 
@@ -137,6 +137,7 @@
 
   html[data-vista="nuova"] .nav-sidebar .nav-item__label {
     font-size: 1rem;
+    line-height: 1.5;
   }
 
   html[data-vista="nuova"] .nav-sidebar .nav-item__icon {
@@ -154,6 +155,39 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+}
+
+/* Larger text (2.104.0): the author keeps the tab names at their size and caps the large titles,
+ * and PindotUI sizes are in px, so both need their own rule. PindotUI brings a large scale. */
+html[data-vista="nuova"][data-large-text] {
+  --type-hero-mobile: var(--type-page-title-large);
+  --type-page-title-mobile: var(--type-page-title-large);
+  --corpo-didascalia: var(--grande-corpo-didascalia);
+  --interlinea-didascalia: var(--grande-interlinea-didascalia);
+  --corpo-secondario: var(--grande-corpo-secondario);
+  --interlinea-secondario: var(--grande-interlinea-secondario);
+  --corpo-testo: var(--grande-corpo-testo);
+  --interlinea-testo: var(--grande-interlinea-testo);
+  --corpo-titolo-3: var(--grande-corpo-titolo-3);
+  --interlinea-titolo-3: var(--grande-interlinea-titolo-3);
+  --corpo-titolo-2: var(--grande-corpo-titolo-2);
+  --interlinea-titolo-2: var(--grande-interlinea-titolo-2);
+  --corpo-titolo-1: var(--grande-corpo-titolo-1);
+  --interlinea-titolo-1: var(--grande-interlinea-titolo-1);
+  --corpo-cifra: var(--grande-corpo-cifra);
+  --interlinea-cifra: var(--grande-interlinea-cifra);
+}
+
+@media (max-width: 1023px) {
+  html[data-vista="nuova"][data-large-text] .nav-bottom .nav-item__label {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 399px) {
+  html[data-vista="nuova"][data-large-text] .nav-bottom .nav-item__label {
+    font-size: 0.55rem;
   }
 }
 
@@ -1285,7 +1319,7 @@ html[data-vista="nuova"] .settings-leaf[data-voce="colori"] #settings-section-pe
 }
 
 /* Split personal-notifications */
-html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:not(:has(#push-toggle)),
+html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:not(:has(#push-toggle), #daily-summary-section),
 html[data-vista="nuova"] .settings-leaf[data-voce="notifiche"] #settings-section-personal-notifications > .settings-section:has(#push-toggle) > .settings-section__title {
   display: none;
 }
