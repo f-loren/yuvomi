@@ -11,6 +11,7 @@ import { dateText } from '/utils/date-format.ts';
 import { errorSentence } from '/utils/friendly-error.ts';
 import { draw } from '/utils/lit-draw.ts';
 import type { Markup } from '/utils/lit-draw.ts';
+import { isLargeTextOn } from '/utils/large-text.ts';
 import { formatMoney } from '/utils/money.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { bilancia, cronologia, debitiMiei, parti, righeSaldo, tinta } from '/coppia/finanze/conto.ts';
@@ -163,7 +164,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
     const voci = cronologia(dati.spese, dati.rimborsi, dati.altre, giornoDi);
     const due = membri.length === 2 ? [...membri].sort((x, y) => x.user_id - y.user_id) : [];
     draw(elenco, html`<section aria-labelledby="coppia-elenco"><h2 class="coppia-gruppo__titolo" id="coppia-elenco">${dire('spese')}</h2>
-      ${voci.length ? html`<div class="card coppia-libro" ?data-due=${due.length === 2} ?data-largo=${due.length === 2 && voci.some(lungo)}>
+      ${voci.length ? html`<div class="card coppia-libro" ?data-due=${due.length === 2} ?data-largo=${due.length === 2 && (isLargeTextOn() || voci.some(lungo))}>
         ${due.length ? html`<div class="coppia-libro__testa" aria-hidden="true"><span></span>${due.map((m) => html`<span class="coppia-nome" data-tinta=${tinta(membri, m.user_id)}>${m.display_name}</span>`)}</div>` : nothing}
         <ul>${voci.map((v) => voceMarkup(v, contesto))}</ul></div>
         ${dati.altre ? html`<button type="button" class="btn coppia-mostra" data-fuoco="mostra" @click=${() => { quante = dati.spese.length + 1; void ricarica(); }}>${dire('mostra')}</button>` : nothing}`

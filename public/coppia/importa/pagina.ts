@@ -7,7 +7,7 @@
 import { html, nothing } from 'lit-html';
 import { api } from '/api.js';
 import { getNumberFormat } from '/i18n.js';
-import { closeModal, confirmModal, openModal } from '/components/modal.js';
+import { closeModal, confirmModal, openModal } from '/components/modal/index.ts';
 import { MODULE_ICON, moduleIconEl } from '/nav-icons.ts';
 import { goTo } from '/settings/shell/common.ts';
 import { isModuleDisabled } from '/shell/router/nav-items.ts';
@@ -26,7 +26,7 @@ import { telaio } from '../zona.ts';
 import { separaFoto } from './foto.ts';
 import { annulla, Interrotta, leggiRegistro, modificati, noteDi, sessione, staInAttivita } from './salva.ts';
 import type { Registro, Sessione } from './salva.ts';
-import { articoli, CONDIVISE, corpo, eFoto, leggiFile, MOBILI, segnaPresenti } from './trova.ts';
+import { articoli, chiaveContatto, CONDIVISE, corpo, eFoto, leggiFile, MOBILI, segnaPresenti } from './trova.ts';
 import type { Allegato, Dove, Elemento, Escluso, Esistenti, Motivo } from './trova.ts';
 
 const DOVE: Record<Dove, { nome: Voce; modulo: string; vai: string; scrive: () => boolean }> = {
@@ -237,12 +237,18 @@ async function esistenti(elementi: Elemento[]): Promise<Esistenti> {
     const uguali = (await lista<{ id: number; name: string }>('/shopping')).filter((l) => nomi.has(l.name.toLowerCase()));
     return Promise.all(uguali.map(async (l) => ({ name: l.name, items: (await lista<{ name: string }>(`/shopping/${l.id}/items`)).map((i) => i.name) })));
   };
+  // The list of contacts has only the first number and address: a card with more needs the whole one.
+  const rubrica = async () => {
+    const piu = new Set(elementi.flatMap((e) => e.contatti ?? []).filter((c) => c.phones.length > 1 || c.emails.length > 1).map((c) => chiaveContatto(c.name)));
+    const tutti = await lista<NonNullable<Esistenti['contatti']>[0] & { id: number }>('/contacts');
+    return Promise.all(tutti.map(async (x) => (piu.has(chiaveContatto(x.name)) ? ((await api.get(`/contacts/${x.id}`)) as { data: typeof x }).data : x)));
+  };
   const [note, attivita, liste, documenti, contatti] = await Promise.all([
     serve('note') ? lista<NonNullable<Esistenti['note']>[0]>('/notes') : [],
     serve('attivita') ? lista<NonNullable<Esistenti['attivita']>[0]>('/tasks?archived=1&include_future=1') : [],
     serve('spesa') ? spesa() : [],
     serve('documenti') ? Promise.all(['/documents', '/documents?status=archived'].map((p) => lista<NonNullable<Esistenti['documenti']>[0]>(p))).then((l) => l.flat()) : [],
-    serve('contatti') ? lista<NonNullable<Esistenti['contatti']>[0]>('/contacts') : [],
+    serve('contatti') ? rubrica() : [],
   ]);
   return { note, attivita, spesa: liste, documenti, contatti };
 }

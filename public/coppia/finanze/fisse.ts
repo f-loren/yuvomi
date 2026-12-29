@@ -26,7 +26,7 @@ import type { Contesto } from './finestre.ts';
 
 /** Why the series does not book, in words; empty when it does. */
 function guasto(f: Fissa): string {
-  if (f.blocked_reason) return dire(f.blocked_reason === 'not_a_member' ? 'fissaMembro' : 'fissaDivisione');
+  if (f.blocked_reason) return dire(f.blocked_reason === 'split_invalid' ? 'fissaDivisione' : 'fissaMembro');
   return f.failed_at && !f.paused_at ? dire('fissaFallita') : '';
 }
 

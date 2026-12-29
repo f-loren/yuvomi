@@ -133,15 +133,19 @@ function daTasks(o: Record<string, unknown>): Bozza[] {
   return out;
 }
 
-const chiaveContatto = (nome: unknown) => String(nome ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const chiaveContatto = (nome: unknown) => String(nome ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 const cifre = (x: unknown) => String(x ?? '').replace(/\D/g, '').slice(-9);
-type Recapiti = { name?: string | null; phone?: string | null; email?: string | null };
+type Recapiti = { name?: string | null; phone?: string | null; email?: string | null; phones?: { value: string }[]; emails?: { value: string }[] };
+
+/** All the numbers or addresses of a contact; one read from a list of Yuvomi carries only the first. */
+const valori = (tutti: { value: string }[] | undefined, primo: unknown, come: (x: unknown) => string): string[] => (tutti?.length ? tutti.map((v) => v.value) : [primo]).map(come).filter(Boolean);
 
 /** Whether `nuovo` says nothing that `noto` does not: a second number or address is never dropped. */
 function stessoContatto(noto: Recapiti, nuovo: Recapiti): boolean {
-  const [telefono, email] = [cifre(nuovo.phone), chiaveContatto(nuovo.email)];
+  const [telefoni, email] = [valori(noto.phones, noto.phone, cifre), valori(noto.emails, noto.email, chiaveContatto)];
   return chiaveContatto(noto.name) === chiaveContatto(nuovo.name)
-    && (!telefono || telefono === cifre(noto.phone)) && (!email || email === chiaveContatto(noto.email));
+    && valori(nuovo.phones, nuovo.phone, cifre).every((x) => telefoni.includes(x))
+    && valori(nuovo.emails, nuovo.email, chiaveContatto).every((x) => email.includes(x));
 }
 
 /** Reads the chosen files; `maxPeso` is the upload limit of the server. */

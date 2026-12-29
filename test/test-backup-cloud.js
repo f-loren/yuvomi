@@ -40,6 +40,7 @@ const scheduler = await import('../server/services/backup-scheduler.js');
 const { default: cloudRouter } = await import('../server/routes/backup-cloud.ts');
 const { default: backupRouter } = await import('../server/routes/backup.js');
 const { createErrorHandler } = await import('../server/middleware/error-handler.js');
+const { resolveRequestModuleAccess } = await import('../server/authorize/index.ts');
 
 const cfg = (/** @type {string} */ key) => /** @type {any} */ (dbmod.get().prepare('SELECT value FROM sync_config WHERE key = ?').get(key))?.value ?? null;
 const setCfg = (/** @type {string} */ key, /** @type {string} */ value) => dbmod.get().prepare('INSERT OR REPLACE INTO sync_config (key, value) VALUES (?, ?)').run(key, value);
@@ -74,7 +75,13 @@ const copies = () => [...google.files.values()].filter((f) => f.mimeType !== FOL
 
 let actor = { id: 1, role: 'admin' };
 const app = express();
-app.use((/** @type {any} */ req, /** @type {any} */ _res, /** @type {any} */ next) => { req.authUserId = actor.id; req.authRole = actor.role; req.session = { userId: actor.id, role: actor.role }; next(); });
+app.use((/** @type {any} */ req, /** @type {any} */ _res, /** @type {any} */ next) => {
+  req.authUserId = actor.id; req.authRole = actor.role; req.session = { userId: actor.id, role: actor.role };
+  // As requireAuth does: a browser session, unless the test asks as an API token.
+  req.authMethod = req.get('x-test-token') ? 'api_token' : 'session';
+  req.sessionModuleAccess = resolveRequestModuleAccess(/** @type {any} */ ({ prepare: () => ({ get: () => undefined }) }), req);
+  next();
+});
 app.use(express.json());
 app.use('/api/v1/backup/cloud', cloudRouter);
 app.use('/api/v1/backup', backupRouter);
@@ -83,11 +90,11 @@ const server = app.listen(0, '127.0.0.1');
 await new Promise((done) => server.on('listening', done));
 after(() => server.close());
 
-/** @param {string} method @param {string} route @param {{ body?: unknown, raw?: Buffer, key?: string }} [options] @returns {Promise<{ status: number, headers: Headers, body: any }>} */
-async function call(method, route, { body, raw, key } = {}) {
+/** @param {string} method @param {string} route @param {{ body?: unknown, raw?: Buffer, key?: string, token?: boolean }} [options] @returns {Promise<{ status: number, headers: Headers, body: any }>} */
+async function call(method, route, { body, raw, key, token } = {}) {
   const res = await fetch(`http://127.0.0.1:${server.address().port}/api/v1/backup${route}`, {
     method,
-    headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', ...(key && { 'X-Backup-Key': Buffer.from(key).toString('base64') }) },
+    headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', ...(key && { 'X-Backup-Key': Buffer.from(key).toString('base64') }), ...(token && { 'X-Test-Token': '1' }) },
     body: raw ? new Uint8Array(raw) : body ? JSON.stringify(body) : undefined,
   });
   return { status: res.status, headers: res.headers, body: await res.json() };
@@ -116,6 +123,13 @@ test('every cloud route is for administrators', async () => {
   for (const [method, route, body] of /** @type {[string, string, object?][]} */ ([['GET', '/cloud'], ['GET', '/cloud/recovery-key/new'], ['PUT', '/cloud/recovery-key', { key: 'x' }],
     ['PUT', '/cloud/google-drive', { enabled: true }], ['POST', '/cloud/google-drive/trigger']])) {
     assert.equal((await call(method, route, { body })).status, 403, `${method} ${route}`);
+  }
+});
+
+test('the recovery key and the Drive switch are set from a signed-in browser only', async () => {
+  for (const [route, body] of /** @type {[string, object][]} */ ([['/cloud/recovery-key', { key: await newKey() }], ['/cloud/google-drive', { enabled: false }]])) {
+    const res = await call('PUT', route, { body, token: true });
+    assert.deepEqual([res.status, res.body.reason], [403, 'browser_session_required'], route);
   }
 });
 

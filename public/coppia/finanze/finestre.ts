@@ -2,13 +2,14 @@
  * Module: the dialogs of Finanze (coppia)
  * Purpose: Expense, reimbursement, balance details, one entry of the list. Every booking goes
  *          through ./tentativo.ts, so neither a second tap nor a lost answer books twice.
- * Dependencies: /components/modal.js, /components/detail-view.ts, ./conto.ts, ./dati.ts, ./tentativo.ts.
+ * Dependencies: /components/modal/index.ts, /components/form-feedback.ts, /components/detail-view/index.ts , ./conto.ts, ./dati.ts, ./tentativo.ts.
  */
 import { html, nothing } from 'lit-html';
 import { getNumberFormat, t } from '/i18n.js';
 import { attachmentLinksNode } from '/components/document-attach.ts';
 import { closeDetailView, openDetailView } from '/components/detail-view/index.ts';
-import { closeModal, confirmModal, constraintErrors, openModal, reportFieldErrors } from '/components/modal.js';
+import { constraintErrors, reportFieldErrors } from '/components/form-feedback.ts';
+import { closeModal, confirmModal, openModal } from '/components/modal/index.ts';
 import { isNavModuleReadOnly } from '/permissions.ts';
 import { todayKey } from '/shared/date.ts';
 import { amountFieldError, amountFieldHtml, setAmountUnit } from '/utils/amount-field.ts';
@@ -380,7 +381,7 @@ export function apriVoceRimborso({ dati, ricarica }: Contesto, r: Rimborso): voi
     actions: r.can_reverse && !isNavModuleReadOnly('budget') ? [
       { id: 'coppia-annulla', label: dire('annulla'), icon: 'undo-2', variant: 'secondary', onClick: async () => {
         await closeDetailView({ force: true });
-        await conferma({ domanda: dire('annullaT'), detail: dire('annullaS'), bottone: dire('annulla'), danger: false, invia: () => annullaRimborso(dati.gruppo.id, r.id), giaFatto: (e) => e.status === 409 && !e.data?.reason, fatto: dire('annullatoOk'), ricarica });
+        await conferma({ domanda: dire('annullaT'), detail: dire(r.budget_income?.can_remove ? 'annullaEntrataS' : r.budget_income || r.budget_income_recorded ? 'annullaEntrataRestaS' : 'annullaS'), bottone: dire('annulla'), danger: false, invia: () => annullaRimborso(dati.gruppo.id, r.id), giaFatto: (e) => e.status === 409 && !e.data?.reason, fatto: dire('annullatoOk'), ricarica });
       } },
     ] : [],
   });

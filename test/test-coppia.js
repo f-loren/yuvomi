@@ -98,6 +98,7 @@ test('the installed app: the author\'s manifest without fixed colours, linked fr
   const autore = JSON.parse(file('manifest.json'));
   delete autore.theme_color;
   delete autore.background_color;
+  delete autore.color_scheme_dark;
   assert.deepEqual(JSON.parse(file('coppia/manifest.webmanifest')), autore);
   assert.match(file('index.html'), /rel="manifest" href="\/coppia\/manifest\.webmanifest"/);
   const fnSrc = file('sw.js').match(/function isMutableAppResource\(pathname\)\s*\{[\s\S]*?\n\}/)?.[0];
@@ -390,9 +391,12 @@ test('settings tree: non-admins do not see admin-only voices, branches or tiles'
   assert.equal(impostazioni.ramoVisibile('sistema', member), false);
   assert.equal(impostazioni.voceVisibile('canali-notifica', member), false);
   assert.equal(impostazioni.voceVisibile('scadenze', member), false);
-  for (const hidden of ['cucina', 'pulizie', 'contatti', 'ricompense']) {
+  for (const hidden of ['pulizie', 'ricompense']) {
     assert.equal(impostazioni.ramoVisibile(hidden, member), false, hidden);
   }
+  // Open to every member since 2.104.0: the meal plan feed and the order of contact names.
+  assert.deepEqual(impostazioni.sezioniDiVoce(/** @type {any} */ (impostazioni.trovaVoce('cucina')), member).map((s) => s.id), ['feed-meals']);
+  assert.equal(impostazioni.destinazioneRamo('contatti', member), '/settings/modules/contacts?voce=contatti');
   assert.equal(impostazioni.destinazioneRamo('oggi', member), '/settings/personal/weather?voce=meteo');
   assert.equal(impostazioni.destinazioneRamo('famiglia', member), '/settings/personal/appearance?voce=regione');
   assert.equal(impostazioni.destinazioneRamo('attivita', member), '/settings/modules/tasks?voce=nuove-attivita');
@@ -406,7 +410,7 @@ test('settings tree: non-admins do not see admin-only voices, branches or tiles'
   }
   for (const g of impostazioni.RAMI.find((r) => r.id === 'casa')?.gruppi ?? []) {
     const visibleTiles = g.voci.filter((id) => impostazioni.ramoVisibile(id, member));
-    if (g.titolo === 'cucinaSpesa') assert.deepEqual(visibleTiles, []);
+    if (g.titolo === 'cucinaSpesa') assert.deepEqual(visibleTiles, ['cucina']);
   }
 });
 
