@@ -670,4 +670,3 @@ export function sendStorageError(res, error, fallbackMessage) {
   });
   return true;
 }
-
