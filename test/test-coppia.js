@@ -6,7 +6,7 @@
  */
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync } from './read-source.js';
 import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 
@@ -110,6 +110,11 @@ test('the installed app: the author\'s manifest without fixed colours, linked fr
 
 test('the bottom bar clips the sliding indicator horizontally so landscape-to-portrait rotation keeps scale 1', () => {
   assert.match(file('coppia/nuova.css'), /html\[data-vista="nuova"\] \.nav-bottom\s*\{[^}]*overflow-x:\s*clip\b/);
+});
+
+test('the light of Finanze: only the marked bar keeps its blur inside the scroller', () => {
+  assert.match(file('styles/glass.css'), /\.app-content \*:not\(\[data-vetro\]\),/);
+  assert.match(file('pages/finanze/index.ts'), /previousElementSibling!\.toggleAttribute\('data-vetro'/);
 });
 
 test('a new entry still means the ledger', () => {
