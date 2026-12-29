@@ -1325,9 +1325,11 @@ test('DELETE /:id/series: fremder Nutzer im personal-Modus → 403 (kein Bypass)
 // ── Bestätigung vor der Buchung (#637) ───────────────────────────────────────
 
 test('GET /summary: erwartete Buchungen zählen nicht mit, werden aber ausgewiesen', async () => {
-  insertEntry({ title: 'gebucht', amount: -40, category: 'food', date: '2038-02-05' });
-  insertEntry({ title: 'erwartet', amount: -60, category: 'food', date: '2038-02-06', is_pending: 1 });
-  const r = await call('GET', '/summary?month=2038-02');
+  // Its own account: the series of earlier cases book into every month, also an unopened one.
+  const acc = currencyAccount('EUR');
+  insertEntry({ title: 'gebucht', amount: -40, category: 'food', date: '2038-02-05', account_id: acc });
+  insertEntry({ title: 'erwartet', amount: -60, category: 'food', date: '2038-02-06', is_pending: 1, account_id: acc });
+  const r = await call('GET', `/summary?month=2038-02&account_id=${acc}`);
   assert.equal(r.status, 200);
   assert.equal(r.body.data.expenses, -40, 'nur die tatsächliche Buchung');
   assert.equal(r.body.data.balance, -40);
@@ -1399,14 +1401,15 @@ test('#4006: PATCH /:id/confirm speichert den korrigierten Betrag in den Stellen
 });
 
 test('PATCH /:id/confirm: bucht und übernimmt den korrigierten Betrag', async () => {
-  const id = insertEntry({ title: 'strom', amount: -60, category: 'housing', date: '2038-03-01', is_pending: 1 });
+  const acc = currencyAccount('EUR');
+  const id = insertEntry({ title: 'strom', amount: -60, category: 'housing', date: '2038-03-01', is_pending: 1, account_id: acc });
   const r = await call('PATCH', `/${id}/confirm`, { body: { amount: 58.4, date: '2038-03-03' } });
   assert.equal(r.status, 200);
   assert.equal(r.body.data.is_pending, 0);
   assert.equal(r.body.data.amount, -58.4, 'Vorzeichen bleibt eine Ausgabe');
   assert.equal(r.body.data.date, '2038-03-03');
 
-  const summary = await call('GET', '/summary?month=2038-03');
+  const summary = await call('GET', `/summary?month=2038-03&account_id=${acc}`);
   assert.equal(summary.body.data.expenses, -58.4, 'jetzt zählt sie mit');
   assert.equal(summary.body.data.pending.count, 0);
 });
@@ -1465,7 +1468,7 @@ test('POST & PUT: eine Einzelbuchung kann als erwartet gespeichert, bestätigt u
   const id = created.body.data.id;
 
   // Zählt in keiner Summe und keinem Kontostand, steht aber unter pending.
-  const sumBefore = (await call('GET', '/summary?month=2038-10')).body.data;
+  const sumBefore = (await call('GET', `/summary?month=2038-10&account_id=${acc}`)).body.data;
   assert.equal(sumBefore.expenses, 0);
   assert.equal(sumBefore.balance, 0);
   assert.deepEqual(sumBefore.byCategory, []);
@@ -1485,7 +1488,7 @@ test('POST & PUT: eine Einzelbuchung kann als erwartet gespeichert, bestätigt u
   assert.equal(confirmed.status, 200);
   assert.equal(confirmed.body.data.is_pending, 0);
   assert.equal(confirmed.body.data.amount, -240);
-  const sumBooked = (await call('GET', '/summary?month=2038-10')).body.data;
+  const sumBooked = (await call('GET', `/summary?month=2038-10&account_id=${acc}`)).body.data;
   assert.equal(sumBooked.expenses, -240);
   assert.equal(sumBooked.pending.count, 0);
 
@@ -1493,13 +1496,13 @@ test('POST & PUT: eine Einzelbuchung kann als erwartet gespeichert, bestätigt u
   const reverted = await call('PUT', `/${id}`, /** @type {any} */ ({ body: { is_pending: true } }));
   assert.equal(reverted.status, 200);
   assert.equal(reverted.body.data.is_pending, 1);
-  assert.equal((await call('GET', '/summary?month=2038-10')).body.data.expenses, 0);
+  assert.equal((await call('GET', `/summary?month=2038-10&account_id=${acc}`)).body.data.expenses, 0);
 
   // Und per PUT auch wieder direkt als gebucht speichern.
   const rebooked = await call('PUT', `/${id}`, /** @type {any} */ ({ body: { is_pending: 0 } }));
   assert.equal(rebooked.status, 200);
   assert.equal(rebooked.body.data.is_pending, 0);
-  assert.equal((await call('GET', '/summary?month=2038-10')).body.data.expenses, -240);
+  assert.equal((await call('GET', `/summary?month=2038-10&account_id=${acc}`)).body.data.expenses, -240);
 
   // Eine Darlehensrate ist bereits gezahlt und bleibt auch bei is_pending: 1 gebucht.
   const loan = db.prepare(`INSERT INTO budget_loans (title, borrower, total_amount, installment_count, start_month, created_by)
@@ -3779,4 +3782,12 @@ test('#1742: Uebersicht und Export zaehlen nach dem Ende nichts mehr; eine Serie
   assert.ok(csv.includes('summe-ohne-ende'), csv);
   assert.deepEqual(occurrenceDates(open), ['2095-02-10', '2095-03-10']);
   assert.equal(storedEnd(open), null);
+});
+
+test('GET /summary counts the series bookings of a month nobody has opened', async () => {
+  insertEntry({ title: 'rent', amount: -40, date: '2130-01-10', is_recurring: 1 });
+  const read = async (/** @type {string} */ month) => (await call('GET', `/summary?month=${month}`)).body.data.expenses;
+  const unopened = await read('2130-06');
+  await call('GET', '/?month=2130-06');
+  assert.equal(unopened, await read('2130-06'), 'the list must not add to a summary already given');
 });

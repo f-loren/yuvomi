@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Budget totals of a month nobody has opened now include the recurring entries.** The comparison
+  with the previous month counted them only after that month's list had been viewed once.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

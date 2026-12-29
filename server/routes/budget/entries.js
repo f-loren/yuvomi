@@ -97,6 +97,7 @@ router.get('/summary', validateRequest(), (req, res) => {
     return res.status(400).json({ error: 'month must be in YYYY-MM format.', code: 400 });
 
   const { from, to } = budgetPeriod(month, startDay);
+  for (const key of budgetPeriodCalendarMonths(month, startDay)) generateRecurringInstances(db.get(), key); // like GET /
 
   // Sichtbarkeit/Scope (#476/#505): dieselbe Filterung wie die Eintragsliste,
   // damit Summen private Fremd-Einträge nicht mit einrechnen.
