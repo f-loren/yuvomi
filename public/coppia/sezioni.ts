@@ -46,7 +46,7 @@ export function vociSezioni(items: NavItem[]): NavItem[] {
   return [
     oggi && { ...oggi, label: dire('oggi'), navId: 'oggi' },
     calendario && { ...calendario, label: dire('calendario'), navId: 'calendario' },
-    { path: '/casa', module: 'casa', navId: 'casa', label: dire('casa'), icon: 'house' },
+    { path: '/casa', module: 'casa', navId: 'casa', label: dire('casa'), icon: 'house', accent: 'var(--module-settings)' /* no module, no colour: the neutral one */ },
     finanze && { ...finanze, path: '/finanze', navHref: '/finanze', label: dire('finanze'), navId: 'finanze' },
     { path: '/settings', module: 'settings', navId: 'impostazioni', label: dire('impostazioni'), icon: 'settings' },
   ].filter((item) => !!item);
