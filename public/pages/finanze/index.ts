@@ -27,6 +27,9 @@ import { PAGINA_GRUPPI } from '/coppia/sezioni.ts';
 /** The group chosen last, for the visits without ?group= in the address. */
 const GRUPPO_KEY = 'yuvomi-coppia-gruppo';
 
+/** What the last visit showed, in memory only: the next one starts from it while the server answers. */
+let ultimi: { utente: number; dati: Dati } | null = null;
+
 function frase(d: Debito, io: number): Markup {
   const importo = html`<strong class="cifra">${formatMoney(d.amount, d.currency)}</strong>`;
   if (d.to_user_id === io) return html`<p class="coppia-saldo__voce"><span>${dire('credito', { nome: d.from_name })}</span>${importo}</p>`;
@@ -158,6 +161,9 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
     (nuova ?? stesso)?.focus({ preventScroll: !nuova });
   }
 
+  /** Old figures are to be looked at, not acted upon: no payment starts from a balance of before. */
+  const blocca = (si: boolean) => { for (const parte of [saldo, fisse, elenco]) parte.inert = si; };
+
   async function ricarica(alRitorno = false): Promise<void> {
     const mio = ++giro;
     // A later call, or a page that is gone, takes the answer's place.
@@ -167,6 +173,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       const gruppo = gruppi.find((g) => g.id === scelto) ?? gruppi[0];
       if (!gruppo) {
         if (vale()) {
+          ultimi = null;
           mostrati = null;
           draw(fisse, nothing);
           draw(elenco, nothing);
@@ -180,6 +187,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       if (!vale()) return;
       opzioni = opz;
       if (alRitorno && mostrati !== null && JSON.stringify(dati) === mostrati) return;
+      ultimi = { utente: io.id, dati };
       mostra(dati);
     } catch (errore) {
       if (!vale()) return;
@@ -188,11 +196,14 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
         return;
       }
       mostrati = null;
+      ultimi = null;
       draw(fisse, nothing);
       draw(elenco, nothing);
       draw(saldo, html`<div class="card"><div class="empty" role="alert"><p class="empty-t">${dire('errore')}</p><p class="empty-s">${errorSentence(errore)}</p>
         <button type="button" class="btn" @click=${() => void ricarica()}>${dire('riprova')}</button></div></div>`);
       mostraAltre();
+    } finally {
+      if (vale()) blocca(false);
     }
   }
 
@@ -203,7 +214,18 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
   };
   document.addEventListener('visibilitychange', torna);
 
-  draw(saldo, html`<div class="card"><p class="empty" role="status">${dire('caricamento')}</p></div>`);
   const caricaOpzioni = leggiOpzioni();
+  if (ultimi?.utente === io.id && (!scelto || ultimi.dati.gruppo.id === scelto)) {
+    const { dati } = ultimi;
+    // As many expenses as before: the list does not get shorter under the reader.
+    quante = dati.spese.length || 1;
+    mostra(dati);
+    mostrati = null; // never taken for the answer of the server
+    blocca(true);
+    // Not awaited: the router would hold the page before this one until the answer.
+    void ricarica();
+    return;
+  }
+  draw(saldo, html`<div class="card"><p class="empty" role="status">${dire('caricamento')}</p></div>`);
   await ricarica();
 }

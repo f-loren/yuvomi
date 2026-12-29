@@ -8,6 +8,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [x] 2.102.0 unita con la PR 12 e pubblicata; prove nell'archivio, prima consegna
   - [x] 2.102.0 installata il 26/12, schema 300, migrazioni senza errori
   - [x] backup cifrato: copie automatiche su Google Drive verificate il 26 e il 27/12; il 28/12 la copia del 27/12 si è ripristinata con la sola chiave di recupero su un'installazione separata, database integro, schema 300
+  - [~] attese nel cambio di sezione e in Finanze tolte (28/12): PR nel fork, da unire con il sì del proprietario; catena intera 773 su 773 e motore di Safari sul Mac mini, 29/12
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [x] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`): nessun cambiamento visibile, i pezzi nuovi (miniature, ricerca con le parole, riepilogo) sono nel foglio ma nessuna pagina li usa
   - [ ] PindotUI 2026.12.10 (`1ef4979`), solo correzioni: il fork usa il CSS e non lo script, quindi qui cambierebbe una riga di un pezzo non usato; si può saltare fino alla prossima versione
@@ -25,6 +26,11 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Versione nuova: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`. Se quest'ultima segnala una variabile senza definizione, la libreria la definisce su `html`, che resta fuori: aggiungerla a `LASCIATI` in `pindot-pagine.mjs`.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
+
+### Attese (28/12/2026)
+- Il router dell'autore chiedeva al server il foglio della pagina a ogni cambio di sezione e fino alla risposta teneva ferma la pagina di prima. `public/coppia/fogli.ts` tiene nel documento, spenti con `sheet.disabled`, i fogli già caricati. Chi cerca un foglio nel documento deve saltare quelli spenti: due agganci, in `component-style.ts` e `pages/tasks/index.ts`; riallineando, cercare usi nuovi di `styleSheets` e `link.sheet`.
+- Finanze riparte da ciò che ha mostrato l'ultima visita, solo in memoria e per lo stesso utente; saldo, spese fisse ed elenco restano `inert` finché il server non risponde, così nessun pagamento parte da un saldo vecchio.
+- Limite: la prima apertura di ogni pagina dopo l'avvio aspetta ancora la rete.
 
 ### Finanze
 - `/budget` senza scheda apre Finanze, quindi anche il promemoria di un abbonamento; la scheda «Divisione» dell'autore, ricaricata, torna a Finanze.

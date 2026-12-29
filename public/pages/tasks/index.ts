@@ -68,7 +68,7 @@ export { __test } from './test-hooks.ts';
 function ensureTaskStyles() {
   const href = '/styles/tasks.css';
   // Auch das Seiten-Blatt des Routers zaehlt: steht man auf /tasks, ist es da.
-  if ([...document.styleSheets].some((sheet) => (sheet.href ?? '').endsWith(href))) return Promise.resolve();
+  if ([...document.styleSheets].some((sheet) => !sheet.disabled /* coppia: put away */ && (sheet.href ?? '').endsWith(href))) return Promise.resolve();
   const vorhanden = document.querySelector<HTMLElement>(`link[data-task-styles][href="${href}"]`);
   if (vorhanden) return vorhanden.dataset.ready === '1'
     ? Promise.resolve()

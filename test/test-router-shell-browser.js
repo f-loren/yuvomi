@@ -141,7 +141,9 @@ test('4a: accent and status bar colour follow the module and a theme switch with
 test('4a: the sheet of the page stands before the page draws, and the one left behind goes', async () => {
   const tab = await app();
   await tab.load('/notes');
-  const sheets = () => tab.page.$$eval('link[rel="stylesheet"]', (links) => links.map((l) => l.getAttribute('href') ?? ''));
+  // coppia: the sheet left behind may stay in the document, switched off; only those in force count.
+  const sheets = () => tab.page.$$eval('link[rel="stylesheet"]', (links) => links
+    .filter((l) => !(/** @type {HTMLLinkElement} */ (l).sheet?.disabled)).map((l) => l.getAttribute('href') ?? ''));
   assert.ok((await sheets()).some((href) => /\/notes\.css/.test(href)), 'notes.css on the notes page');
   await tab.go('/tasks');
   const now = await sheets();
