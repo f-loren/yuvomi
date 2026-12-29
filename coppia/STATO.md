@@ -2,16 +2,16 @@
 
 Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 
-## Consegna 2026-12-26 (thread «Aggiornare PindotUI alla 2026.12.9»)
-- Stato: versione 2.102.0 dell'autore, database allo schema 300 (la 2.101.1 non lo riapre). Dentro: interfaccia unica con PindotUI 2026.12.9, Impostazioni ad albero e Casa a riquadri, animazioni corrette, Finanze con saldo, scontrini e spese fisse, backup cifrato su Google Drive, immagine pubblicata a ogni unione.
+## Consegna 2026-12-29 (thread «Aggiornare PindotUI alla 2026.12.14»)
+- Stato: versione 2.102.0 dell'autore, database allo schema 300 (la 2.101.1 non lo riapre). Dentro: interfaccia unica con PindotUI 2026.12.14, Impostazioni ad albero e Casa a riquadri, animazioni corrette, Finanze con saldo, scontrini e spese fisse, backup cifrato su Google Drive, immagine pubblicata a ogni unione.
 - Checklist:
   - [x] 2.102.0 unita con la PR 12 e pubblicata; prove nell'archivio, prima consegna
   - [x] 2.102.0 installata il 26/12, schema 300, migrazioni senza errori
   - [x] backup cifrato: copie automatiche su Google Drive verificate il 26 e il 27/12; il 28/12 la copia del 27/12 si è ripristinata con la sola chiave di recupero su un'installazione separata, database integro, schema 300
-  - [~] attese nel cambio di sezione e in Finanze tolte (28/12): PR nel fork, da unire con il sì del proprietario; catena intera 773 su 773 e motore di Safari sul Mac mini, 29/12
+  - [x] attese nel cambio di sezione e in Finanze tolte (28/12): PR 16, unita il 29/12; catena intera 773 su 773 e motore di Safari sul Mac mini, 29/12
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [x] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`): nessun cambiamento visibile, i pezzi nuovi (miniature, ricerca con le parole, riepilogo) sono nel foglio ma nessuna pagina li usa
-  - [ ] PindotUI 2026.12.10 (`1ef4979`), solo correzioni: il fork usa il CSS e non lo script, quindi qui cambierebbe una riga di un pezzo non usato; si può saltare fino alla prossima versione
+  - [~] PindotUI 2026.12.14 (`6b69157`): copia aggiornata; apertura delle Spese fisse affidata alla libreria; colore della seconda persona da arancio a giallo pallido, perché l'arancio ora vuol dire attenzione; PR nel fork, da unire con il sì del proprietario
   - [~] prova sui telefoni veri, Android e iPhone: tastiera aperta, gesto Indietro, margine in basso su iPhone, scorrimento delle Note, foto di uno scontrino, tema scuro
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (serve un file di esempio), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera del 26/12 sulla 2.102.0, 773 passi, uno rosso corretto e rifatto; aggiornamento 297 → 300 su un database cifrato finto; ripristino di una copia `.age` della 2.101.1; PindotUI 2026.12.9 a confronto con la 2026.12.7 su undici schermate, telefono chiaro e scuro e computer, stesse misure e stessi stili per ogni elemento.
@@ -24,6 +24,8 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 ### PindotUI
 - `coppia/pindot/` è la copia di `strumenti/copia.sh`, mai modificata a mano; `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css` (pezzi solo dentro `.pz`) e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
 - Versione nuova: `copia.sh coppia`, poi `node coppia/pindot-pagine.mjs`, `git add -f coppia/pindot public/coppia/pindot` (il `.gitignore` dell'autore esclude i `.txt`, cioè le licenze), `npm run test:coppia`, `node --test test/test-old-browser-fallbacks.js test/test-frontend-audit.js`. Se quest'ultima segnala una variabile senza definizione, la libreria la definisce su `html`, che resta fuori: aggiungerla a `LASCIATI` in `pindot-pagine.mjs`.
+- Tinte: verde fatto, arancio attenzione, rosa mancante, mai per una persona o una categoria; per quelle azzurro, giallo, viola, acqua. Le persone sono azzurro e giallo (`--coppia-a`, `--coppia-b` in `nuova.css`).
+- La sezione che si apre cresce in altezza solo dove c'è `interpolate-size`; altrove il contenuto entra in dissolvenza.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
 
