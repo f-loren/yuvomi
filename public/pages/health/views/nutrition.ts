@@ -84,17 +84,6 @@ async function loadNutritionData() {
   return true;
 }
 
-async function switchNutritionPerson() {
-  try {
-    if (!await loadNutritionData()) return;
-    nutrition.error = false;
-  } catch (err) {
-    console.error('[Health] nutrition load error:', err);
-    nutrition.error = err;
-  }
-  renderNutritionShell();
-}
-
 export async function reloadNutrition() {
   try {
     if (!await loadNutritionData()) return;
@@ -252,7 +241,7 @@ function nutritionWhenText(consumedAt: string) {
 
 function wireNutrition() {
   installPopoverMenus(nutrition.root!);
-  wirePersonSwitcher(nutrition, switchNutritionPerson);
+  wirePersonSwitcher(nutrition, reloadNutrition);
 
   // Der Riegel vor den schreibenden Verdrahtungen dieses Tabs (#1265).
   if (readOnly()) return;

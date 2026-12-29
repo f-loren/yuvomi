@@ -78,18 +78,6 @@ async function loadActivity() {
   return true;
 }
 
-async function switchActivityPerson() {
-  activity.anchor = todayKey();
-  try {
-    if (!await loadActivity()) return;
-    activity.error = false;
-  } catch (err) {
-    console.error('[Health] activity load error:', err);
-    activity.error = err;
-  }
-  renderActivityShell();
-}
-
 export async function reloadActivity() {
   try {
     if (!await loadActivity()) return;
@@ -344,7 +332,10 @@ export function activityRowMarkup(row: ActivityRow, own: boolean) {
 export function wireActivity() {
   wireTablistKeys(activity.root);
   installPopoverMenus(activity.root!);
-  wirePersonSwitcher(activity, switchActivityPerson);
+  wirePersonSwitcher(activity, () => {
+    activity.anchor = todayKey();
+    return reloadActivity();
+  });
 
   activity.root!.querySelectorAll<HTMLElement>('[data-step]').forEach((btn) =>
     btn.addEventListener('click', () => {

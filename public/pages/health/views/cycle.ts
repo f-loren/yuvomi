@@ -135,14 +135,6 @@ async function loadCycle() {
   return true;
 }
 
-async function switchCyclePerson() {
-  cycle.anchor = todayKey();
-  cycle.likelihoodSymptom = null;
-  try { if (!await loadCycle()) return; cycle.error = false; }
-  catch (err) { console.error('[Health] cycle load error:', err); cycle.error = err; }
-  renderCycleShell();
-}
-
 export async function reloadCycle() {
   try { if (!await loadCycle()) return; cycle.error = false; }
   catch (err) { console.error('[Health] cycle reload error:', err); cycle.error = err; }
@@ -355,7 +347,11 @@ export function wireCycle() {
   drawHealthCharts(cycle.root, 'health-cycle');
   wireTablistKeys(cycle.root);
   installPopoverMenus(cycle.root!);
-  wirePersonSwitcher(cycle, switchCyclePerson);
+  wirePersonSwitcher(cycle, () => {
+    cycle.anchor = todayKey();
+    cycle.likelihoodSymptom = null;
+    return reloadCycle();
+  });
 
   cycle.root!.querySelectorAll<HTMLElement>('[data-cycle-month]').forEach((btn) =>
     btn.addEventListener('click', () => { stepCycleMonth(Number(btn.dataset.cycleMonth)); renderCycleShell(); }));

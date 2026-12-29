@@ -296,7 +296,7 @@ export function medCardMarkup(med: MedicationRow) {
 export function wireMeds() {
   wireTablistKeys(meds.root);
   installPopoverMenus(meds.root!);
-  wirePersonSwitcher(meds, switchMedsPerson);
+  wirePersonSwitcher(meds, reloadMeds);
 
   // Das Einnahmeprotokoll verdrahtet sich selbst, weil es allein neu zeichnet:
   // Blaettern liest nur, das Korrigieren (#701) sperrt dort derselbe Riegel.
@@ -327,18 +327,6 @@ export function wireMeds() {
     btn.addEventListener('click', () => handleDose(btn, 'take')));
   meds.root!.querySelectorAll<HTMLButtonElement>('[data-dose-skip]').forEach((btn) =>
     btn.addEventListener('click', () => handleDose(btn, 'skip')));
-}
-
-async function switchMedsPerson() {
-  try {
-    if (!await loadMeds()) return;
-    meds.error = false;
-  } catch (err) {
-    console.error('[Health] meds load error:', err);
-    meds.error = err;
-  }
-  renderMedsShell();
-  void rereadMedLog();
 }
 
 export async function reloadMeds() {

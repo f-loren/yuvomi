@@ -147,17 +147,6 @@ async function loadOverview(source?: () => AreaRead) {
   return true;
 }
 
-async function switchOverviewPerson() {
-  try {
-    if (!await loadOverview()) return;
-    overview.error = false;
-  } catch (err) {
-    console.error('[Health] overview load error:', err);
-    overview.error = err;
-  }
-  renderOverviewShell();
-}
-
 export async function reloadOverview() {
   try {
     if (!await loadOverview()) return;
@@ -273,7 +262,7 @@ export function overviewGridMarkup({ phone = isPhone() } = {}) {
 export function wireOverview() {
   wireTablistKeys(overview.root);
   installPopoverMenus(overview.root!);
-  wirePersonSwitcher(overview, switchOverviewPerson);
+  wirePersonSwitcher(overview, reloadOverview);
 
   // Kein `return` als Riegel: dieser Tab mischt lesende und schreibende
   // Verdrahtungen (Kachel-Navigation, Tabwechsel und die Export-Zeitraeume

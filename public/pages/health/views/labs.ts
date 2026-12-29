@@ -100,19 +100,6 @@ function selectedReport() {
   return labs.reports.find((r) => r.id === labs.selectedReportId) || null;
 }
 
-async function switchLabsPerson() {
-  labs.selectedReportId = null;
-  labs.trendAnalyte = null;
-  try {
-    if (!await loadLabs()) return;
-    labs.error = false;
-  } catch (err) {
-    console.error('[Health] labs load error:', err);
-    labs.error = err;
-  }
-  renderLabsShell();
-}
-
 export async function reloadLabs() {
   try {
     if (!await loadLabs()) return;
@@ -454,10 +441,13 @@ const FLAG_DOT_COLORS: Record<string, string> = {
 };
 
 export function wireLabs() {
-  drawHealthCharts(labs.root, 'health-labs');
   wireTablistKeys(labs.root);
   installPopoverMenus(labs.root!);
-  wirePersonSwitcher(labs, switchLabsPerson);
+  wirePersonSwitcher(labs, () => {
+    labs.selectedReportId = null;
+    labs.trendAnalyte = null;
+    return reloadLabs();
+  });
 
 
   labs.root!.querySelectorAll<HTMLElement>('.health-lab-card').forEach((card) =>
@@ -473,31 +463,9 @@ export function wireLabs() {
       labs.root!.querySelector<HTMLElement>(`.health-lab-card[data-report-id="${id}"]`)?.focus({ preventScroll: true });
     }));
 
-  // Kein `return` als Riegel: die Analyt-Auswahl darunter LIEST nur, und eine
-  // Seite, die dem Nur-lesen-Mitglied den Trend-Umschalter nimmt, hat die Regel
-  // falsch herum angewandt (#1265). Deshalb steht hier der eine schreibende
-  // Zweig in einer Bedingung.
-  if (!readOnly()) {
-    labs.root!.querySelector('[data-action="lab-edit"]')?.addEventListener('click', (e: Event) => {
-      const id = Number((e.currentTarget as HTMLElement).dataset.reportId);
-      const report = labs.reports.find((r) => r.id === id);
-      if (report) openLabModal(report);
-    });
-  }
-
-  // Lesend (auch ohne Schreibrecht): der Tipp auf den Analyten waehlt den
-  // Verlauf. Der Fokus bleibt an demselben Namen (der Neuaufbau ersetzt ihn).
-  labs.root!.querySelectorAll<HTMLElement>('[data-lab-trend]').forEach((btn) => btn.addEventListener('click', () => {
-    const name = btn.dataset.labTrend;
-    const inList = Boolean(btn.closest('.health-lab-rows'));
-    labs.trendAnalyte = name!;
-    const host = labs.root!.querySelector('#health-labs-detail');
-    if (!host) return;
-    draw(host as HTMLElement, labDetailMarkup());
-    wireLabsDetail();
-    const scope = host.querySelector(inList ? '.health-lab-rows' : '.health-lab-table');
-    [...(scope?.querySelectorAll<HTMLElement>('[data-lab-trend]') ?? [])].find((b) => b.dataset.labTrend === name)?.focus();
-  }));
+  // Analyt-Auswahl und "Befund bearbeiten" (dieselbe Verdrahtung wie nach einem
+  // Trend-Wechsel). Kein Nur-lesen-`return` davor: die Auswahl LIEST nur (#1265).
+  wireLabsDetail();
 }
 
 // Verdrahtet nur die Detail-internen Steuerelemente neu (nach Trend-Wechsel).

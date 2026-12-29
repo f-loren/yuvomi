@@ -6,6 +6,7 @@
 import { todayKey as householdToday, addLocalDays } from '../date.ts';
 import { daysBetween, dayKey, sortPeriodsAsc, cycleStats, pregnancyInfo, MIN_HISTORY_GAPS } from './stats.ts';
 import { detectTemperatureShift } from './temperature.ts';
+import { loggedPeriodPhase } from './phases.ts';
 import { HORMONAL_CONTRACEPTION_VALUES, FERTILE_WINDOW_DAYS, PHASE } from './vocabulary.ts';
 import type { CycleStats, PregnancyInfo } from './stats.ts';
 import type { CycleDayLog, CyclePeriod, CyclePhase, CycleSettingsInput } from './vocabulary.ts';
@@ -157,11 +158,7 @@ export function predictCycle(periods: readonly CyclePeriod[] | null | undefined,
 
   // Aktuelle Blutungsphase: laufende (end offen → avgPeriod) oder abgeschlossene
   // Episode, die „heute" abdeckt.
-  const inLoggedPeriod = asc.some((p) => {
-    const s = dayKey(p.start_date);
-    const e = p.end_date ? dayKey(p.end_date) : addLocalDays(s, avgPeriod - 1);
-    return daysBetween(s, today) >= 0 && daysBetween(today, e) >= 0;
-  });
+  const inLoggedPeriod = loggedPeriodPhase(today, asc, avgPeriod);
 
   // Hormonelle Verhütung schaltet die Fruchtbarkeits-Ausgabe genauso ab
   // wie track_fertility=0 - beide fließen in DENSELBEN Schalter ein, den

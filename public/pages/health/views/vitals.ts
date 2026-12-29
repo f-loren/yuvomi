@@ -266,7 +266,10 @@ export function renderVitalsShell() {
 function wireVitals() {
   wireTablistKeys(vitals.root!);
   installPopoverMenus(vitals.root!);
-  wirePersonSwitcher(vitals, switchPerson);
+  wirePersonSwitcher(vitals, () => {
+    vitals.anchor = todayKey();
+    return reloadVitals();
+  });
 
   vitals.root!.querySelectorAll<HTMLElement>('.health-vitals__toolbar .health-vitals__range').forEach((btn) =>
     btn.addEventListener('click', () => {
@@ -282,18 +285,6 @@ function wireVitals() {
       vitals.root!.querySelector<HTMLElement>(`.health-vitals__toolbar [data-step="${dir}"]`)?.focus();
     }));
 
-}
-
-async function switchPerson() {
-  vitals.anchor = todayKey();
-  try {
-    if (!await loadVitals()) return;
-    vitals.error = false;
-  } catch (err) {
-    console.error('[Health] vitals load error:', err);
-    vitals.error = err;
-  }
-  renderVitalsShell();
 }
 
 /** Loeschen einer Messung mit Undo-Toast statt Confirm (Hausmuster). */
@@ -362,12 +353,5 @@ export async function reloadVitalsAfterSave(savedType: string) {
   vitals.anchor = todayKey();
   // Saved from elsewhere and the page never drawn: it reads when it opens.
   if (!vitals.root) return;
-  try {
-    if (!await loadVitals()) return;
-    vitals.error = false;
-  } catch (err) {
-    console.error('[Health] vitals reload error:', err);
-    vitals.error = err;
-  }
-  renderVitalsShell();
+  await reloadVitals();
 }

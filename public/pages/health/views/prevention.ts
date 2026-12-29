@@ -79,17 +79,6 @@ async function loadPreventionData() {
   return true;
 }
 
-async function switchPreventionPerson() {
-  try {
-    if (!await loadPreventionData()) return;
-    prevention.error = false;
-  } catch (err) {
-    console.error('[Health] prevention load error:', err);
-    prevention.error = err;
-  }
-  renderPreventionShell();
-}
-
 export async function reloadPrevention() {
   try {
     if (!await loadPreventionData()) return;
@@ -228,7 +217,7 @@ export function preventionRowMarkup(row: PreventionRecordRow, own: boolean) {
 
 export function wirePrevention() {
   installPopoverMenus(prevention.root!);
-  wirePersonSwitcher(prevention, switchPreventionPerson);
+  wirePersonSwitcher(prevention, reloadPrevention);
 
   // Der Riegel vor der einen schreibenden Verdrahtung dieses Tabs (#1265).
   if (readOnly()) return;
