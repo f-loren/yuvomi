@@ -283,6 +283,24 @@ async function saveEdit(page, meal, fill) {
   return { closed };
 }
 
+test('editing an ingredient of one meal sends the changed fields and leaves the other rows alone', async () => {
+  // The first category is not offered any more: the row is drawn with another one, which is no edit.
+  const meal = mealRow({ id: 1, date: MONDAY, meal_type: 'lunch', title: 'Soup', ingredients: [
+    { id: 5, name: 'Milk', quantity: '1 l', category: 'Gone' },
+    { id: 6, name: 'Salt', quantity: null, category: 'Gone' },
+  ] });
+  await withMeals({ meals: [meal] }, async (page) => {
+    const stub = /** @type {any} */ (globalThis).__apiStub;
+    /** @type {unknown[]} */
+    const sent = [];
+    const patch = stub.patch;
+    stub.patch = async (/** @type {string} */ path, /** @type {unknown} */ body) => { sent.push([path, body]); return patch(path, body); };
+    await saveEdit(page, meal, (panel) => { one(panel, '.ingredient-row__qty').value = '2 l'; });
+    assert.ok(page.asked.includes('PUT /meals/1'), 'precondition: the meal was saved');
+    assert.deepEqual(sent, [['/meals/ingredients/5', { quantity: '2 l' }]]);
+  });
+});
+
 test('a reminder that cannot be saved closes the dialog of the already saved meal', async () => {
   // Left open, a second save would add the new ingredients a second time.
   await withMeals({ meals: [WEEK[0]] }, async (page) => {

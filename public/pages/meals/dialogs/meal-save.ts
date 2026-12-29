@@ -13,6 +13,7 @@ import { reloadAfterSave } from '/utils/reload-after-save.ts';
 import { showToast } from '/utils/toast-show.ts';
 import { state, mealsHooks } from '../state.ts';
 import { readOnly } from '../access.ts';
+import { mealCategories } from '../common.ts';
 import { loadWeek } from '../data.ts';
 import { selectedCookId } from './meal-cook.ts';
 import { readMealReminderForm, saveMealReminder } from './meal-reminder.ts';
@@ -127,6 +128,18 @@ export async function saveModal(overlay: HTMLElement) {
 
         for (const id of existingIds) {
           if (!keptIds.has(id!)) await api.delete(`/meals/ingredients/${id}`);
+        }
+        const offered = mealCategories();
+        for (const ing of ingredients) {
+          const old = meal.ingredients?.find((i) => i.id === Number(ing.id));
+          if (!old) continue;
+          const changes: Record<string, string | null> = {};
+          if (ing.name !== old.name) changes.name = ing.name;
+          if (ing.quantity !== (old.quantity || null)) changes.quantity = ing.quantity;
+          // A category that is no longer offered is drawn as the first one: that is no edit.
+          const drawn = offered.some((c) => c.name === old.category) ? old.category : offered[0]?.name ?? DEFAULT_CATEGORY_NAME;
+          if (ing.category !== drawn) changes.category = ing.category;
+          if (Object.keys(changes).length) await api.patch(`/meals/ingredients/${old.id}`, changes);
         }
         for (const ing of ingredients) {
           if (!ing.id) await api.post(`/meals/${meal.id}/ingredients`, { name: ing.name, quantity: ing.quantity, category: ing.category });

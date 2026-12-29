@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Editing an ingredient of a single meal is saved.** Changing the name, quantity or category of an
+  ingredient a meal already had showed "Meal updated" but kept the old value, which then also went
+  to the shopping list. Editing a whole series was not affected.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added
