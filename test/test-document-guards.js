@@ -1265,6 +1265,10 @@ const SHAPE_EXEMPT = new Map([
   // Kapsel waere dort eine zweite Form in EINER Zeilenliste. Gefunden vom
   // Handlauf R24 (Sonde 3, 10px auf h=44 auf /tasks).
   ['detail-subtask', 'Zeile: Teilaufgabe und "Teilaufgabe hinzufuegen" in der Teilaufgabenliste des Details (.detail-subtasks)'],
+  // coppia: the interface of the fork, each in one of the four categories.
+  ['coppia-comando', 'Zeile: command row in the balance card of Finanze'],
+  ['coppia-cerca', 'Griff: opener of the search, carries the edge of the field'],
+  ['coppia-riquadro', 'Rasterzelle: tile of the grid in Impostazioni'],
 ]);
 
 test('Sonde 3 - es gibt EINE Buttonform, und die Ausnahmen sind Kategorien', async () => {
