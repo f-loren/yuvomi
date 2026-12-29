@@ -65,6 +65,55 @@ export const SOURCE_CALENDAR_COLUMNS = `src.id    AS source_calendar_ref_id,
   src.name  AS source_calendar_name,
   src.color AS source_calendar_color`;
 
+/**
+ * Narrows a window read to the rows that can match it, through indexes instead
+ * of a walk over every event ever stored: all series, plus the single events
+ * whose stored text reaches the window. It only narrows - the caller keeps its
+ * own `DATE()` condition, which this is always weaker than. `DATE()` reads an
+ * instant as its UTC day (#824), at most one day off the written one, and a day
+ * no month has (`02-31`) as up to three days later, hence the margins. An
+ * unreadable day key leaves that side open.
+ *
+ * The caller orders by `+e.start_datetime, ..., e.id`: the order the walk over
+ * idx_calendar_start gave ties, and no invitation to walk that index again.
+ *
+ * @param {string} from  first day of the window, YYYY-MM-DD
+ * @param {string} to    last day of the window
+ * @param {{ reach?: 'end'|'start', endless?: boolean }} [options]
+ *        reach: 'end' for events still running at `from`, 'start' for events
+ *        that must begin in the window. endless: rows without an end count
+ *        however long ago they began.
+ * @returns {{ sql: string, params: string[] }}
+ */
+export function eventWindowSql(from, to, { reach = 'end', endless = false } = {}) {
+  const bound = (/** @type {string} */ key, /** @type {number} */ days, /** @type {string} */ open) => {
+    if (shiftDateKey(key, 0) !== key) return open;
+    const shifted = shiftDateKey(key, days);
+    return /^\d{4}-/.test(shifted) ? shifted : open;
+  };
+  const lo = bound(from, -4, '');
+  const hi = bound(to, 2, '~');
+  const single = 'SELECT id FROM calendar_events WHERE recurrence_rule IS NULL AND';
+  let branches;
+  let params;
+  if (reach === 'start') {
+    branches = [`${single} start_datetime >= ? AND start_datetime < ?`];
+    params = [lo, hi];
+  } else {
+    branches = [
+      `${single} end_datetime >= ? AND start_datetime < ?`,
+      `${single} end_datetime IS NULL AND start_datetime >= ? AND start_datetime < ?`,
+    ];
+    params = [lo, hi, endless ? '' : lo, hi];
+  }
+  return {
+    sql: `e.id IN (
+      ${branches.join('\n      UNION ALL ')}
+      UNION ALL SELECT id FROM calendar_events WHERE recurrence_rule IS NOT NULL)`,
+    params,
+  };
+}
+
 /** Ein Schluessel in alter Form oder ganztaegig: nur das Datum. */
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Die drei Formen des Schluessels (#2034, Format A). */
@@ -429,6 +478,11 @@ export function expandRecurringEvents(
     const hasLength = endMs !== null && Number.isFinite(endMs - startMs);
     const durationMs = hasLength ? endMs - startMs : null;
     const endWithoutLength = endMs === null || hasLength ? event.end_datetime : null;
+    // Without a zone on either end there is no elapsed time, only the clock: the length is counted
+    // on it, so the end does not follow the zone of the server process (#3970).
+    const wallMs = (/** @type {string} */ text) => Date.parse(text.includes('T') ? `${text}Z` : text);
+    const wallLengthMs = hasLength && !isAllDay && !hasExplicitZone(startText) && !hasExplicitZone(endText)
+      ? wallMs(endText) - wallMs(startText) : NaN;
     // Duration in days for all-day events (for date-only end calculation)
     const durationDays = isAllDay && durationMs !== null ? Math.round(durationMs / 86400000) : 0;
 
@@ -622,6 +676,13 @@ export function expandRecurringEvents(
             const d = new Date(currentDate + 'T00:00:00');
             d.setDate(d.getDate() + durationDays);
             newEnd = Number.isNaN(d.getTime()) ? null : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          } else if (Number.isFinite(wallLengthMs) && !hasExplicitZone(newStart)) {
+            // An end that is a day without a time stays one: as midnight it would lie before the start (#4051).
+            const dayOnly = !endText.includes('T') && startText.includes('T');
+            const endDate = dayOnly
+              ? new Date(wallMs(newStart.slice(0, 10)) + wallMs(endText) - wallMs(startText.slice(0, 10)))
+              : new Date(wallMs(newStart) + wallLengthMs);
+            newEnd = Number.isNaN(endDate.getTime()) ? null : endDate.toISOString().slice(0, dayOnly ? 10 : 16);
           } else {
             const endDate = new Date(new Date(newStart).getTime() + durationMs);
             /* DAS ENDE MUSS DIE SPEICHERFORM DES STARTS TRAGEN, DEN ES BEGLEITET.

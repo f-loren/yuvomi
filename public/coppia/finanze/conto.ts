@@ -25,7 +25,7 @@ export interface Fissa {
   split_method: Metodo; participants: number[]; splits: Quota[]; budget_category?: string | null; frequency: Frequenza; next_run_date: string;
   paused_at?: string | null; blocked_reason?: string | null; failed_at?: string | null; can_edit?: boolean; missed_count?: number; resume_date?: string | null;
 }
-export interface Rimborso { id: number; payer_id: number; payer_name: string; payee_id: number; payee_name: string; amount: string; currency: string; reversed_at: string | null; can_reverse: boolean; quando: string }
+export interface Rimborso { id: number; payer_id: number; payer_name: string; payee_id: number; payee_name: string; amount: string; currency: string; reversed_at: string | null; can_reverse: boolean; quando: string; budget_income?: { can_remove?: boolean }; budget_income_recorded?: boolean }
 export interface Debito { from_user_id: number; from_name: string; to_user_id: number; to_name: string; amount: string; amount_minor: number; currency: string }
 export interface Saldi {
   balances: { user_id: number; currency: string; net_minor: number; net?: string }[];

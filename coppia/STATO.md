@@ -2,25 +2,28 @@
 
 Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 
-## Consegna 2026-12-29 (thread «Aggiornare PindotUI alla 2026.12.14»)
-- Stato: versione 2.102.0 dell'autore, database allo schema 300 (la 2.101.1 non lo riapre). Dentro: interfaccia unica con PindotUI 2026.12.14, Impostazioni ad albero e Casa a riquadri, animazioni corrette, Finanze con saldo, scontrini e spese fisse, backup cifrato su Google Drive, immagine pubblicata a ogni unione.
+## Consegna 2026-12-29 (thread «Velocizzare e ripulire il codice di Yuvomi»)
+- Stato: versione 2.104.0 dell'autore sul ramo `claude/project-thread-dlltw3`, database allo schema 334 (una versione più vecchia non lo riapre: per tornare indietro serve una copia dei dati di prima). In `vista-semplice` entra con il sì del proprietario.
 - Checklist:
-  - [x] 2.102.0 unita con la PR 12 e pubblicata; prove nell'archivio, prima consegna
-  - [x] 2.102.0 installata il 26/12, schema 300, migrazioni senza errori
-  - [x] backup cifrato: copie automatiche su Google Drive verificate il 26 e il 27/12; il 28/12 la copia del 27/12 si è ripristinata con la sola chiave di recupero su un'installazione separata, database integro, schema 300
-  - [x] attese nel cambio di sezione e in Finanze tolte (28/12): PR 16, unita il 29/12; catena intera 773 su 773 e motore di Safari sul Mac mini, 29/12
+  - [x] 2.104.0 unita (9 conflitti) e interfaccia adattata: sezioni nuove nelle Impostazioni (feed del piano pasti, ordine dei nomi dei contatti, testo più grande, riepilogo del giorno), testo più grande anche nelle pagine del fork, entrata di budget collegata a un rimborso, numeri e indirizzi multipli nell'importazione
+  - [x] aggiornamento 300 → 334 su un database cifrato finto: dati invariati, la versione vecchia rifiuta di aprirlo
+  - [x] revisione in contesto pulito (Opus): solo punti minori, corretti
+  - [ ] unione in `vista-semplice`, installazione, prova sui telefoni veri (Android e iPhone): tastiera aperta, gesto Indietro, margine in basso, scorrimento delle Note, foto di uno scontrino, tema scuro
+  - [ ] PR 18 («Luce», Finanze), aperta: chi entra per seconda riunisce
+  - [ ] importazione unica (PR 19, unita il 29/12): prova con l'esportazione vera del proprietario, solo sulla sua installazione
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
-  - [x] PindotUI dalla 2026.12.7 alla 2026.12.9 (`4fb163f`): nessun cambiamento visibile, i pezzi nuovi (miniature, ricerca con le parole, riepilogo) sono nel foglio ma nessuna pagina li usa
-  - [x] PindotUI 2026.12.14 (`6b69157`): copia aggiornata; apertura delle Spese fisse affidata alla libreria; colore della seconda persona da arancio a viola (scelta del proprietario, 29/12), perché l'arancio ora vuol dire attenzione; PR 17, unita con il sì del proprietario (29/12). Catena sul Mac mini 772 su 773; `test:user-deactivation` rossa una volta con la macchina molto carica, verde rifatta da sola. WebKit 27.2 e Chrome 159: stesse schermate della base salvo il colore della seconda persona (provato in giallo, poi portato a viola), apertura e chiusura in altezza
-  - [~] Importazione unica (29/12): pagina in Impostazioni, gruppo Applicazione; scritta e provata in Chromium con dati inventati, telefono e computer. Mancano: sì del proprietario all'unione, prova con la sua esportazione sulla sua installazione
-  - [~] prova sui telefoni veri, Android e iPhone: tastiera aperta, gesto Indietro, margine in basso su iPhone, scorrimento delle Note, foto di uno scontrino, tema scuro
-  - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (serve un file di esempio), risparmi; poi Oggi, Calendario e Profilo
-- Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera del 26/12 sulla 2.102.0, 773 passi, uno rosso corretto e rifatto; aggiornamento 297 → 300 su un database cifrato finto; ripristino di una copia `.age` della 2.101.1; PindotUI 2026.12.9 a confronto con la 2026.12.7 su undici schermate, telefono chiaro e scuro e computer, stesse misure e stessi stili per ogni elemento.
-- Decisioni nuove: nessuna
-- Proposte aperte: nessuna
-- Prossimo passo: prove sui telefoni veri.
+  - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
+- Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
+- Prossimo passo: unione con il sì del proprietario.
 
 ## Come è fatto e limiti noti
+
+### Prove dell'autore
+- Due righe nostre nelle sue prove: `test-health-fasting-nav.js` salta i fogli `/coppia/` di `index.html`; `test-large-text.js` esegue `theme-init.js` senza il blocco coppia, che ridipinge la barra di stato.
+- Prove nel browser rosse anche sull'app dell'autore senza modifiche (ambiente di prova): `budget-series-edit`, `metric-tile-fit`, `schedule-field-row`, `shopping-ticked`, `page-fab-docked`, `kitchen-tabs-fit`, tre casi di `dashboard-surface`.
+- Rosse per l'interfaccia del fork, uguali prima della 2.104.0: `toast-dialog`, `dialog-a11y`, `budget-head-fit` e un caso di `dashboard-surface` (`/budget` porta a Finanze), `ko-layout`, `router-shell`, il secondo tocco di `document-guards`; in `paperless-folders` cambia l'indirizzo delle impostazioni (con `?voce=cartelle-dinamiche` passa).
+- Prove nuove della 2.104.0 che cercano voci assenti dalla barra a cinque sezioni: un caso di `router-shell` (foglio «Altro»), uno di `live-updates` (voce Note; navigando dal codice passa).
+- Difetto di contrasto precedente, non corretto: in tema chiaro «accesso completo» in `settings/admin-permissions` è a 3,78:1.
 
 ### PindotUI
 - `coppia/pindot/` è la copia di `strumenti/copia.sh`, mai modificata a mano; `coppia/pindot-pagine.mjs` ne ricava `public/coppia/pindot-pagine.css` (pezzi solo dentro `.pz`) e copia caratteri e licenze in `public/coppia/pindot/`; `public/coppia/nuova.css` porta colori e forme sulle variabili dell'autore.
@@ -96,7 +99,8 @@ Punti visti nella 2.101.0; ricontrollarli sul codice di oggi, perché l'autore s
 Limiti noti dell'app: Divisione e Budget sono registri separati (issue 2593), i conti non hanno un proprietario (3169).
 
 ## Riallineare a una versione nuova
-1. `git fetch https://github.com/ulsklyc/yuvomi.git tag <versione>` e unire il tag in `vista-semplice`. L'ultimo unito è `v2.102.0`.
+1. `git fetch https://github.com/ulsklyc/yuvomi.git tag <versione>` e unire il tag in `vista-semplice`. L'ultimo unito è `v2.104.0`.
 2. Guardare gli agganci uno per uno: `grep -rn coppia public`.
 3. `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:coppia`, poi la catena intera e le prove nel browser.
-4. Solo dopo, unire: l'immagine si pubblica da sola. Se cambia lo schema del database, provarla prima su una copia finta.
+4. Da guardare anche senza conflitti: sezioni nuove dentro un foglio di impostazioni diviso (`nuova.css` nasconde per sezione: così il riepilogo del giorno era sparito), regole nuove dell'autore che il CSS del fork scavalca, rotte nostre rispetto alle regole di accesso nuove (`requireAppoint` in `backup-cloud.ts`).
+5. Solo dopo, unire: l'immagine si pubblica da sola. Se cambia lo schema del database, provarla prima su una copia finta.

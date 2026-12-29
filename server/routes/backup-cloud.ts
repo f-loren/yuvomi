@@ -9,6 +9,7 @@ import express from 'express';
 import path from 'node:path';
 import { validateRequest } from '../api/validate-request.ts';
 import { requireAdmin } from '../auth.js';
+import { requireAppoint } from '../middleware/require-admin.js';
 import { get as getDb } from '../db.js';
 import { createLocalBackup, getStatus as getSchedulerStatus } from '../services/backup-scheduler.js';
 import * as driveBackup from '../services/backup-google-drive.js';
@@ -37,7 +38,7 @@ router.get('/recovery-key/new', requireAdmin, validateRequest(), async (_req: an
   res.json({ data: { key: await createRecoveryKey() } });
 });
 
-router.put('/recovery-key', requireAdmin, validateRequest(), async (req: any, res: any) => {
+router.put('/recovery-key', requireAdmin, requireAppoint, validateRequest(), async (req: any, res: any) => {
   const db = getDb();
   try {
     await saveRecoveryKey(db, req.body.key);
@@ -47,7 +48,7 @@ router.put('/recovery-key', requireAdmin, validateRequest(), async (req: any, re
   res.json({ data: status(db) });
 });
 
-router.put('/google-drive', requireAdmin, validateRequest(), (req: any, res: any) => {
+router.put('/google-drive', requireAdmin, requireAppoint, validateRequest(), (req: any, res: any) => {
   const db = getDb();
   try {
     driveBackup.setEnabled(db, req.body.enabled);

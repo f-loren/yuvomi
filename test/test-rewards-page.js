@@ -608,3 +608,61 @@ test('a money amount is refused with the shared sentence, in the steps the serve
     assert.deepEqual(read('1.200'), [null, 'grouped', 'true']);
   } finally { g.__tDict = before; }
 });
+
+test('#1775: das Teilnehmer-Blatt speichert jeden Haken sofort und fragt beim Schliessen nicht', async () => {
+  await withRewards({ participants: [{ ...EMMA, id: 2, enabled: 1 }, { ...LEO, id: 3, enabled: 0 }] }, async (page) => {
+    /** @type {any[]} */
+    const opened = [];
+    const before = hooks.__openModal;
+    hooks.__openModal = (/** @type {any} */ config) => { opened.push(config); };
+    try {
+      const { openParticipantsModal } = await import('../public/pages/rewards/dialogs/participants.ts');
+      await openParticipantsModal();
+      assert.equal(opened[0]?.dirtyGuard, false, 'nichts zu verwerfen, also keine Rueckfrage');
+      const panel = /** @type {any} */ (page.doc.createElement('div'));
+      page.doc.body.appendChild(panel);
+      opened[0].mount(panel);
+      opened[0].onSave(panel);
+      const toggle = panel.querySelector('[data-participant="3"]');
+      toggle.checked = true;
+      toggle.dispatchEvent(/** @type {any} */ ({ type: 'change' }));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.deepEqual(page.sent.at(-1), { path: '/rewards/participants/3', body: { enabled: true } });
+    } finally { hooks.__openModal = before; }
+  });
+});
+
+test('#1503: der Einloese-Dialog sperrt, was nicht reicht, nennt die fehlenden Punkte und waehlt, was reicht', async () => {
+  const EIS = { id: 8, name: 'Eis', cost: 20, is_active: 1, remaining: null };
+  await withRewards({ overview: { me: 1, balances: [EMMA, LEO], catalog: [KINO, EIS] }, catalog: [KINO, EIS] }, async (page) => {
+    /** @type {any[]} */
+    const opened = [];
+    const before = hooks.__openModal;
+    hooks.__openModal = (/** @type {any} */ config) => { opened.push(config); };
+    try {
+      await page.tap('.rw-redeem-open');
+      assert.equal(opened.length, 1, 'ein Dialog');
+      const panel = /** @type {any} */ (page.doc.createElement('div'));
+      page.doc.body.appendChild(panel);
+      opened[0].mount(panel);
+      // `selectedOptions` kennt der Baum nicht: die gewaehlte Zeile wie im Browser.
+      const select = panel.querySelector('#rw-redeem-item');
+      Object.defineProperty(select, 'selectedOptions', { get: () => select.options.filter((/** @type {any} */ o) => o.value === select.value) });
+      opened[0].onSave(panel);
+      const options = [...panel.querySelectorAll('#rw-redeem-item option')];
+      const state = () => options.map((o) => [o.disabled, o.getAttribute('label')?.replace(/\s+/g, ' ') ?? null]);
+      assert.deepEqual(state(), [
+        [true, 'Kinoabend - 100 rewards.pointsUnit (rewards.pointsToGo{"points":"70 rewards.pointsUnit"})'],
+        [false, null],
+      ], 'Emma mit 30 Punkten');
+      assert.equal(options[1].selected || options[1].hasAttribute('selected'), true, 'vorgewaehlt ist, was reicht');
+      const member = panel.querySelector('#rw-redeem-member');
+      member.value = '3';
+      member.dispatchEvent(/** @type {any} */ ({ type: 'change', bubbles: true }));
+      assert.equal(options[1].disabled, true, 'Leo mit 10 Punkten: auch das Eis reicht nicht');
+      assert.match(options[1].getAttribute('label'), /pointsToGo\{"points":"10\s/);
+    } finally {
+      hooks.__openModal = before;
+    }
+  });
+});
