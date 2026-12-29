@@ -121,11 +121,28 @@ export function getExtensionWidgetMeta(id: string): ExtensionWidgetMeta | null {
   return extensionWidgetCatalog().find((w) => w.id === id) || null;
 }
 
-// Same rule as dashboard-widgets.js defaultInsertIndex: follow the predecessor
-// in widgetIdOrder; if none is present, insert at 0 — never append. Appending
-// made every stored layout read as user-ordered and dropped the grid out of
-// dense (audit A1-03). Returning ordered.length here would disagree with core
-// the day a visible widget sits first in the merged list.
+/**
+ * Wo eine fehlende Id in ein gespeichertes Layout gehört: direkt hinter den
+ * nächsten in widgetIdOrder VORANGEHENDEN Eintrag, der dort schon vorkommt.
+ *
+ * ANHÄNGEN WAR DIE BEQUEMERE ANTWORT UND DIE TEURERE. Eine ans Ende gehängte
+ * Id ist nur dann an ihrer Default-Position, wenn sie auch in der Liste ganz
+ * hinten steht. Aus einer Datenoperation wurde so eine Reihenfolgen-Vorschrift
+ * für eine Liste zwei Bildschirme weiter oben. Hier kostet die richtige
+ * Antwort eine Rückwärtssuche.
+ *
+ * SIE FOLGT IHREM VORGÄNGER, AUCH WENN DER UMGEZOGEN IST, und das ist eine
+ * Entscheidung, keine Nebenwirkung. In einem Layout, das der Nutzer selbst
+ * umsortiert hat, gibt es keine „Default-Position" mehr - es gibt nur noch
+ * Nachbarn. Gemessen am Demo-Haushalt (Stand 2026-08-13): dort steht `weather`
+ * ganz vorn, und `metrics` rückt deshalb von hinten auf Platz zwei, weil sein
+ * Vorgänger `clock` an `weather` hängt. Die Alternative wäre, in umsortierten
+ * Layouts weiter anzuhängen - dann stünde ein Widget am Ende, weil dort Platz
+ * ist, und nicht, weil es dorthin gehört. Festgehalten im Guard
+ * „ein umsortiertes Layout laesst den Neuzugang seinem Vorgaenger folgen".
+ *
+ * Ohne Vorgänger wird an Position 0 eingefügt, nie angehängt (Audit A1-03).
+ */
 function defaultInsertIndex(ordered: ExtensionWidgetConfig[], missingId: string, widgetIdOrder: string[]): number {
   for (let i = widgetIdOrder.indexOf(missingId) - 1; i >= 0; i--) {
     const at = ordered.findIndex((w) => w.id === widgetIdOrder[i]);

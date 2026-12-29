@@ -39,6 +39,7 @@ process.env.DB_PATH = ':memory:';
 process.env.SESSION_SECRET = 'dashboard-pantry-test-secret';
 
 const widgets = await import('../public/utils/dashboard-widgets.ts');
+const { normalizeDashboardConfigWithExtensions } = await import('../public/utils/extension-widgets.ts');
 const { PERMISSION_WIDGETS, resolvePermissions, buildSessionModuleAccess } = await import('../server/authorize/index.ts');
 const { EXPIRY_SOON_DAYS, pantryFilterFromSearch } = await import('../public/utils/pantry-status.ts');
 const { __test } = await import('../public/pages/dashboard/index.ts');
@@ -54,7 +55,7 @@ const { renderPantryWidget, listRowCap } = __test;
 test('Registrierung: pantry steht in WIDGET_IDS, ab Werk ausgeblendet, als hohe Liste', () => {
   assert.ok(widgets.WIDGET_IDS.includes('pantry'), 'WIDGET_IDS fehlt pantry');
   // Eine Id, die in DEFAULT_HIDDEN_WIDGETS FEHLT, ist nach dem Update in jedem
-  // bestehenden Haushalt eingeblendet (normalizeDashboardConfig ergänzt sie mit
+  // bestehenden Haushalt eingeblendet (normalizeDashboardConfigWithExtensions ergänzt sie mit
   // defaultWidgetVisible) - die Anti-Referenz ist das überladene Dashboard.
   assert.ok(widgets.DEFAULT_HIDDEN_WIDGETS.has('pantry'), 'pantry muss ein Opt-in im Anpassen-Tray sein');
   assert.equal(widgets.DEFAULT_WIDGET_CONFIG.find((w) => w.id === 'pantry')?.visible, false,
@@ -66,7 +67,7 @@ test('Registrierung: ein Bestandslayout ohne pantry bekommt die Kachel ausgeblen
   const bestand = widgets.DEFAULT_WIDGET_CONFIG
     .filter((w) => w.id !== 'pantry')
     .map((w, i) => ({ ...w, order: i }));
-  const merged = widgets.normalizeDashboardConfig(bestand);
+  const merged = normalizeDashboardConfigWithExtensions(bestand);
   const pantry = merged.find((w) => w.id === 'pantry');
   assert.ok(pantry, 'die neue Id wird ergänzt');
   assert.equal(pantry.visible, false, 'und zwar AUSgeblendet');

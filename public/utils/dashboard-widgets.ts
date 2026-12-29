@@ -5,7 +5,7 @@
  *        Konfigurationen, Nachrechnen des dicht gepackten Rasters.
  * Abhängigkeiten: nur utils/dashboard-event-limit.js (rein, ohne eigene Importe)
  *
- * WARUM ALS UTIL UND NICHT IN dashboard.js: `normalizeDashboardConfig` traegt
+ * WARUM ALS UTIL UND NICHT IN dashboard.js: `normalizeDashboardConfigWithExtensions` traegt
  * eine Zusicherung (siehe unten an WIDGET_IDS) und war bis 2026-08-13 durch
  * keinen einzigen Test gedeckt.
  * NICHT der Grund ist Unerreichbarkeit - `dashboard.js` ist über den
@@ -57,7 +57,7 @@ interface SpanContent {
 // damit sie beim Wieder-Einblenden oben stehen; das einzige passive Widget
 // (weather) steht bewusst am Ende, statt die sichtbare Grid-Spitze zu belegen.
 /* DIE REIHENFOLGE DIESER LISTE IST SEIT 2026-08-13 FREI - sie war es vorher
- * nicht. Bis dahin hängte `normalizeDashboardConfig` eine neu bekannte Id an
+ * nicht. Bis dahin hängte `normalizeDashboardConfigWithExtensions` eine neu bekannte Id an
  * bestehende Layouts HINTEN an, und ein Vergleich gegen genau diese Liste
  * (`isUserOrderedConfig`) las jedes Bestandslayout als „umsortiert", sobald
  * eine neue Id vor einer bestehenden stand - das Raster schaltete dann
@@ -90,14 +90,14 @@ export const WIDGET_SIZE_PRESETS = [
   { value: '2x2', labelKey: 'dashboard.widgetSizeSquare'   },
 ];
 
-// Alle bekannten Größen inkl. Legacy-Werte — für normalizeDashboardConfig-Validierung
+// Alle bekannten Größen inkl. Legacy-Werte — für normalizeDashboardConfigWithExtensions-Validierung
 export const WIDGET_SIZE_OPTIONS = [...new Set([
   ...WIDGET_SIZE_PRESETS.map((p) => p.value),
   '1x2', '1x3', '1x4', '2x3', '2x4', '3x1', '3x3', '3x4', '4x1', '4x3', '4x4',
 ])];
 
 // Bildet einen beliebigen (auch Legacy-)Größenwert auf das nächstliegende der vier
-// kuratierten Presets ab: Breite/Höhe ≥2 → 2, sonst 1. So kann normalizeDashboardConfig
+// kuratierten Presets ab: Breite/Höhe ≥2 → 2, sonst 1. So kann normalizeDashboardConfigWithExtensions
 // migrierte Layouts (z.B. 4x2 aus einer früheren Version) auf ein Preset zusammenziehen,
 // statt dem betroffenen Nutzer als einziger eine 5. Dropdown-Option zu zeigen (Critique P2).
 export function nearestPreset(size: unknown): string {
@@ -190,7 +190,7 @@ export const COCKPIT_COVERED_WIDGETS = new Set(['tasks', 'calendar', 'shopping',
 // `nutrition` steht bei den Opt-ins aus demselben Grund wie `fasting`: ein
 // Tagebuch fuehrt, wer es fuehren will. Und der Eintrag hier ist nicht
 // Kosmetik - eine Id, die in dieser Menge FEHLT, ist nach dem Update in JEDEM
-// bestehenden Haushalt eingeblendet, weil `normalizeDashboardConfig` eine neu
+// bestehenden Haushalt eingeblendet, weil `normalizeDashboardConfigWithExtensions` eine neu
 // bekannte Id mit `defaultWidgetVisible(id)` einsortiert.
 // `pantry` („Laeuft bald ab", Critique 2026-09-23) aus demselben Grund: nicht
 // jeder Haushalt fuehrt Mindesthaltbarkeiten, und ein frisches Dashboard mit
@@ -231,73 +231,6 @@ export function childDefaultWidgetConfig<T>(config: T): T {
     .map((w) => (w.id === 'budget' ? { ...w, visible: false } : w));
   const ordered = rewards ? [{ ...rewards, visible: true }, ...rest] : rest;
   return ordered.map((w, i) => ({ ...w, order: i })) as T;
-}
-
-/**
- * Wo eine fehlende Id in ein gespeichertes Layout gehört: direkt hinter den
- * nächsten in WIDGET_IDS VORANGEHENDEN Eintrag, der dort schon vorkommt.
- *
- * ANHÄNGEN WAR DIE BEQUEMERE ANTWORT UND DIE TEURERE. Eine ans Ende gehängte
- * Id ist nur dann an ihrer Default-Position, wenn sie auch in WIDGET_IDS ganz
- * hinten steht. Aus einer Datenoperation wurde so eine Reihenfolgen-Vorschrift
- * für eine Liste zwei Bildschirme weiter oben. Hier kostet die richtige
- * Antwort eine Rückwärtssuche.
- *
- * SIE FOLGT IHREM VORGÄNGER, AUCH WENN DER UMGEZOGEN IST, und das ist eine
- * Entscheidung, keine Nebenwirkung. In einem Layout, das der Nutzer selbst
- * umsortiert hat, gibt es keine „Default-Position" mehr - es gibt nur noch
- * Nachbarn. Gemessen am Demo-Haushalt (Stand 2026-08-13): dort steht `weather`
- * ganz vorn, und `metrics` rückt deshalb von hinten auf Platz zwei, weil sein
- * Vorgänger `clock` an `weather` hängt. Die Alternative wäre, in umsortierten
- * Layouts weiter anzuhängen - dann stünde ein Widget am Ende, weil dort Platz
- * ist, und nicht, weil es dorthin gehört. Festgehalten im Guard
- * „ein umsortiertes Layout laesst den Neuzugang seinem Vorgaenger folgen".
- */
-function defaultInsertIndex(ordered: DashboardWidget[], missingId: string): number {
-  for (let i = WIDGET_IDS.indexOf(missingId) - 1; i >= 0; i--) {
-    const at = ordered.findIndex((w) => w.id === WIDGET_IDS[i]);
-    if (at !== -1) return at + 1;
-  }
-  return 0;
-}
-
-export function normalizeDashboardConfig(input: unknown): DashboardWidget[] {
-  const valid: DashboardWidget[] = Array.isArray(input)
-    ? (input as Array<{ id?: unknown; visible?: unknown; order?: unknown; size?: unknown; options?: unknown }>)
-      .filter((w) => w && typeof w === 'object' && WIDGET_IDS.includes(w.id as string))
-      .map((w, i) => ({
-        id: w.id as string,
-        visible: w.visible !== false,
-        order: Number.isFinite(Number(w.order)) ? Number(w.order) : i,
-        // Gültige (inkl. Legacy-)Größen auf das nächste Preset ziehen; Unbekanntes
-        // fällt auf den Domänen-Default. So sieht niemand eine 5. Größen-Option.
-        size: WIDGET_SIZE_OPTIONS.includes(w.size as string) ? nearestPreset(w.size) : defaultWidgetSize(w.id as string),
-        // OPTIONEN GEHEN DURCH, OHNE DASS DIESE DATEI SIE KENNT (#814). Sie
-        // gehören dem Widget, das sie stellt; hier hätten sie nur eine zweite
-        // Liste ergeben, die bei jedem neuen Widget nachgezogen werden müsste -
-        // dieselbe Entscheidung wie im Backend, das sie als Form prüft und
-        // nicht als Bedeutung. Ein leeres Objekt wird nicht mitgeschleppt.
-        ...(w.options && typeof w.options === 'object' && !Array.isArray(w.options) && Object.keys(w.options).length
-          ? { options: { ...(w.options as Record<string, unknown>) } }
-          : {}),
-      }))
-    : [];
-  // Erst sortieren, dann einsortieren: `order` und Array-Position können in
-  // einem gespeicherten Layout auseinanderlaufen, und eingefügt wird an einer
-  // Position, nicht an einer Zahl.
-  const ordered = valid.sort((a, b) => a.order - b.order);
-  const presentIds = new Set(ordered.map((w) => w.id));
-  for (const id of WIDGET_IDS) {
-    if (presentIds.has(id)) continue;
-    // Neu hinzugekommene Widget-IDs (bei bestehenden, gespeicherten Layouts) erben den
-    // Standard-Sichtbarkeitswert ihrer Domäne — Opt-in-Module (rewards/health/housekeeping)
-    // erscheinen also nicht ungefragt, sondern bleiben im „Anpassen"-Panel angeboten.
-    ordered.splice(defaultInsertIndex(ordered, id), 0, { id, visible: defaultWidgetVisible(id), order: 0, size: defaultWidgetSize(id) });
-    // Zwei neue Ids nacheinander: die erste zählt für die zweite bereits als
-    // vorhanden, deshalb bleiben sie in ihrer WIDGET_IDS-Reihenfolge stehen.
-    presentIds.add(id);
-  }
-  return ordered.map((w, i) => ({ ...w, order: i }));
 }
 
 /* DAS DICHTE RASTER, NACHGERECHNET (Critique 2026-09-23).

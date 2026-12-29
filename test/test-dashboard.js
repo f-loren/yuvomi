@@ -64,6 +64,9 @@ register(`data:text/javascript,${encodeURIComponent(`
     return next(spec, ctx);
   }`)}`);
 
+// Imported before the first case: every later top-level await lets the queued cases run.
+const { normalizeDashboardConfigWithExtensions } = await import('../public/utils/extension-widgets.ts');
+
 let passed = 0;
 let failed = 0;
 /** @type {Promise<void>[]} */
@@ -3026,7 +3029,7 @@ test('Wand-Modus: nach einem Reload in der Nacht ist die Wand dunkel (#1453)', a
 // --------------------------------------------------------
 // Widget-Konfiguration (public/utils/dashboard-widgets.ts)
 //
-// ANLASS: `normalizeDashboardConfig` sortiert eine inzwischen neu bekannte
+// ANLASS: `normalizeDashboardConfigWithExtensions` sortiert eine inzwischen neu bekannte
 // Widget-Id an ihrer Default-Position ein, nicht hinten. Bis 2026-09-23 hing
 // daran zusaetzlich die Packung des Rasters (`isUserOrderedConfig` schaltete
 // umsortierte Layouts auf die Quellordnung); das Raster packt seitdem immer
@@ -3071,7 +3074,7 @@ test('Widget-Merge: eine fehlende Id landet an ihrer Default-Position, nicht hin
   assert(widgets.WIDGET_IDS.join(',') === ERWARTETE_WIDGET_IDS.join(','),
     `Reichweite: WIDGET_IDS ist ${widgets.WIDGET_IDS.join(',')}, erwartet ${ERWARTETE_WIDGET_IDS.join(',')}`);
   const falsch = widgets.WIDGET_IDS.filter((id) => {
-    const merged = widgets.normalizeDashboardConfig(layoutOhne(id));
+    const merged = normalizeDashboardConfigWithExtensions(layoutOhne(id));
     return merged.map((w) => w.id).join(',') !== widgets.WIDGET_IDS.join(',');
   });
   assert(falsch.length === 0,
@@ -3082,7 +3085,7 @@ test('Widget-Merge: zwei fehlende Ids behalten ihre Reihenfolge zueinander', () 
   const zwei = widgets.DEFAULT_WIDGET_CONFIG
     .filter((w) => !['meals', 'shopping'].includes(w.id))
     .map((w, i) => ({ ...w, order: i }));
-  const merged = widgets.normalizeDashboardConfig(zwei).map((w) => w.id);
+  const merged = normalizeDashboardConfigWithExtensions(zwei).map((w) => w.id);
   assert(merged.join(',') === widgets.WIDGET_IDS.join(','),
     `Zwei benachbarte Neuzugaenge kamen durcheinander: ${merged.join(',')}`);
 });
@@ -3090,7 +3093,7 @@ test('Widget-Merge: zwei fehlende Ids behalten ihre Reihenfolge zueinander', () 
 test('Widget-Merge: eine fehlende Id am Anfang der Liste landet vorn, nicht hinten', () => {
   // Der Fall ohne Vorgaenger - `tasks` ist WIDGET_IDS[0]. Die Rueckwaertssuche
   // findet nichts und muss auf Position 0 fallen.
-  const merged = widgets.normalizeDashboardConfig(layoutOhne('tasks'));
+  const merged = normalizeDashboardConfigWithExtensions(layoutOhne('tasks'));
   assert(merged[0].id === 'tasks', `Erste Id landete auf Position ${merged.findIndex((w) => w.id === 'tasks')}`);
 });
 
@@ -3103,7 +3106,7 @@ test('Widget-Merge: ein umsortiertes Layout laesst den Neuzugang seinem Vorgaeng
   const demo = ['weather', 'family', 'budget', 'birthdays', 'rewards', 'notes',
     'tasks', 'calendar', 'shopping', 'meals', 'housekeeping', 'health', 'cycle']
     .map((id, i) => ({ id, order: i, visible: i < 6, size: '1x1' }));
-  const merged = widgets.normalizeDashboardConfig(demo);
+  const merged = normalizeDashboardConfigWithExtensions(demo);
   const sichtbar = merged.filter((w) => w.visible).map((w) => w.id);
   // `countdown` ist der zweite Neuzugang in diesem Layout (#647) und belegt
   // dieselbe Zusicherung ein zweites Mal: sein Vorgaenger in WIDGET_IDS ist
@@ -3116,7 +3119,7 @@ test('Widget-Optionen reisen durch die Normalisierung, ohne dass sie jemand kenn
   const gespeichert = widgets.DEFAULT_WIDGET_CONFIG.map((w) => (
     w.id === 'tasks' ? { ...w, options: { categories: ['household'], erfunden: true } } : { ...w }
   ));
-  const merged = widgets.normalizeDashboardConfig(gespeichert);
+  const merged = normalizeDashboardConfigWithExtensions(gespeichert);
   const tasks = merged.find((w) => w.id === 'tasks');
   // options ist eine freie Form (Record<string, unknown>); diese Suite setzt categories als string[].
   assert(/** @type {string[] | undefined} */ (tasks?.options?.categories)?.[0] === 'household', 'die Auswahl ist unterwegs verlorengegangen');
@@ -4138,7 +4141,7 @@ test('R21 D5: der Saldo steht ab Werk nirgends - Budget-Widget aus, keine Saldo-
   nodeAssert.equal(widgets.DEFAULT_WIDGET_CONFIG.find((w) => w.id === 'budget').visible, false);
   nodeAssert.ok(!__test.METRIC_TILE_ORDER.includes('budget'), 'und die Kennzahlreihe rueckt den Saldo nicht nach');
   // Keine Migration: ein gespeichertes Layout mit eingeblendetem Budget bleibt so.
-  const saved = widgets.normalizeDashboardConfig([{ id: 'budget', visible: true, order: 0, size: '1x2' }]);
+  const saved = normalizeDashboardConfigWithExtensions([{ id: 'budget', visible: true, order: 0, size: '1x2' }]);
   nodeAssert.equal(saved.find((w) => w.id === 'budget').visible, true, 'gespeichert bleibt gespeichert');
 });
 
@@ -4291,7 +4294,7 @@ test('Widget-Merge: gespeicherte Reihenfolge gewinnt ueber die Array-Position', 
     .filter((w) => w.id !== 'notes')
     .map((w, i) => ({ ...w, order: i }))
     .reverse();
-  const merged = widgets.normalizeDashboardConfig(gemischt).map((w) => w.id);
+  const merged = normalizeDashboardConfigWithExtensions(gemischt).map((w) => w.id);
   assert(merged.join(',') === widgets.WIDGET_IDS.join(','),
     `Array-Position statt order gelesen: ${merged.join(',')}`);
 });
@@ -4300,11 +4303,11 @@ test('Widget-Merge: Groesse und Sichtbarkeit eines Bestandseintrags bleiben unbe
   const gespeichert = widgets.DEFAULT_WIDGET_CONFIG
     .filter((w) => w.id !== 'metrics')
     .map((w) => ({ ...w, visible: w.id === 'tasks' ? true : w.visible, size: w.id === 'tasks' ? '2x2' : w.size }));
-  const merged = widgets.normalizeDashboardConfig(gespeichert);
+  const merged = normalizeDashboardConfigWithExtensions(gespeichert);
   const tasks = merged.find((w) => w.id === 'tasks');
   assert(tasks.size === '2x2' && tasks.visible === true, 'gespeicherte Groesse/Sichtbarkeit ueberschrieben');
   // Der Neuzugang erbt dagegen seinen Default - Opt-in-Module erscheinen nicht ungefragt.
-  const health = widgets.normalizeDashboardConfig(layoutOhne('health')).find((w) => w.id === 'health');
+  const health = normalizeDashboardConfigWithExtensions(layoutOhne('health')).find((w) => w.id === 'health');
   assert(health.visible === false, 'ein neu ergaenztes Opt-in-Widget kam sichtbar herein');
 });
 

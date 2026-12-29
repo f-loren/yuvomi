@@ -339,7 +339,7 @@ const dashboardWidgets = [
   // hoch, und als letztes Widget lag die Karte darunter - im Bild also gar
   // nicht. Hier faellt sie in die dritte Rasterzeile und damit ins Bild.
   //
-  // 2x1, weil breiter nicht geht: `normalizeDashboardConfig` bildet jede Groesse
+  // 2x1, weil breiter nicht geht: `normalizeDashboardConfigWithExtensions` bildet jede Groesse
   // auf eines der vier kuratierten Presets ab (1x1, 1x2, 2x1, 2x2), ein `3x1`
   // im Seed kaeme als `2x1` an.
   { id: 'weather',   visible: true,  size: '2x1' },
