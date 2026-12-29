@@ -239,7 +239,7 @@ async function esistenti(elementi: Elemento[]): Promise<Esistenti> {
   };
   const [note, attivita, liste, documenti, contatti] = await Promise.all([
     serve('note') ? lista<NonNullable<Esistenti['note']>[0]>('/notes') : [],
-    serve('attivita') ? lista<NonNullable<Esistenti['attivita']>[0]>('/tasks?archived=1') : [],
+    serve('attivita') ? lista<NonNullable<Esistenti['attivita']>[0]>('/tasks?archived=1&include_future=1') : [],
     serve('spesa') ? spesa() : [],
     serve('documenti') ? Promise.all(['/documents', '/documents?status=archived'].map((p) => lista<NonNullable<Esistenti['documenti']>[0]>(p))).then((l) => l.flat()) : [],
     serve('contatti') ? lista<NonNullable<Esistenti['contatti']>[0]>('/contacts') : [],

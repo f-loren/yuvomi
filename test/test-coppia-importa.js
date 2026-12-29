@@ -209,10 +209,10 @@ test('what the server refuses, or cannot be told, never takes something else wit
     file('p1.zip', zip({ [`${K}a.json`]: keep({ title: 'A', textContent: 'testo', attachments: [{ filePath: 'x.jpg' }] }), [`${K}s.json`]: keep({ title: 'Spese mediche', listContent: voci(['Visita medica']) }) })),
     file('p2.zip', zip({ [`${K}x.jpg`]: 'x' })),
     file('mio.zip', zip({ 'r.vcf': vcf('FN:Ada', 'TEL:111222333') + vcf('FN:Ada', 'EMAIL:ada@example.org') + vcf('TEL:444555666') + vcf('FN:Ada'), 'mare.jpg': 'y' })),
-    file('Tasks.json', JSON.stringify({ kind: 'tasks#taskLists', items: [{ items: [{ title: 'Lunga', notes: 'x'.repeat(5001) }, { title: 'Al limite', notes: 'x'.repeat(5000) }] }] })),
+    file('Tasks.json', JSON.stringify({ kind: 'tasks#taskLists', items: [{ items: [{ title: 'Lunga', notes: 'x'.repeat(5001) }, { title: 'Al limite', notes: 'x'.repeat(5000) }, { title: 't'.repeat(300), notes: 'x'.repeat(4699) }] }] })),
   ], MAX);
   assert.deepEqual(elementi.map((e) => [e.titolo, e.dove, e.foto.length, e.n]), [
-    ['A', 'note', 1, 1], ['Spese mediche', 'note', 0, 1], ['Lunga', 'note', 0, 1], ['Al limite', 'attivita', 0, 1], ['r.vcf', 'contatti', 0, 3], ['mare.jpg', 'documenti', 0, 1],
+    ['A', 'note', 1, 1], ['Spese mediche', 'note', 0, 1], ['Lunga', 'note', 0, 1], ['Al limite', 'attivita', 0, 1], [`${'t'.repeat(197)}...`, 'note', 0, 1], ['r.vcf', 'contatti', 0, 3], ['mare.jpg', 'documenti', 0, 1],
   ]);
   assert.deepEqual(esclusi, []);
   const s = sessione(3, prepara);
@@ -222,5 +222,5 @@ test('what the server refuses, or cannot be told, never takes something else wit
   assert.equal(posta().at(-1)?.dati.content, 'testo');
   assert.deepEqual(s.avvisi, [{ nome: 'x.jpg', motivo: 'rifiutato' }]);
   risposta = () => { throw new Error('rete'); };
-  await assert.rejects(s.salva(elementi[5], mai), 'without an answer it stays for a retry');
+  await assert.rejects(s.salva(elementi[6], mai), 'without an answer it stays for a retry');
 });

@@ -121,12 +121,13 @@ function daTasks(o: Record<string, unknown>): Bozza[] {
       if (!titolo) continue;
       const quando = testoDi(a.due) || testoDi(righe(a.scheduled_time).at(-1)?.start);
       const fatta = a.status === 'completed';
-      // Tasks takes longer notes than a task of Yuvomi: as a note they can be divided.
-      out.push(bozza(note.length > MAX_TESTO ? 'note' : 'attivita', titolo, {
+      const b = bozza('attivita', titolo, {
         testo: note, scelto: !fatta, segno: fatta ? 'completata' : undefined,
         // The day as it stands: Tasks keeps it at midnight UTC, whatever the time zone.
         scadenza: /^\d{4}-\d{2}-\d{2}/.exec(quando)?.[0],
-      }));
+      });
+      // Tasks takes longer notes than a task of Yuvomi: as a note they can be divided.
+      out.push(b.testo.length > MAX_TESTO ? { ...b, dove: 'note' } : b);
     }
   }
   return out;

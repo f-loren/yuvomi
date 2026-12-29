@@ -238,7 +238,7 @@ export async function modificati(r: Registro): Promise<number> {
   const di = (sezione: string) => r.creati.filter((c) => c.v && c.p.startsWith(`${sezione}/`));
   let n = 0;
   // What was archived meanwhile was changed too.
-  const elenchi = { '/notes': ['/notes'], '/tasks': ['/tasks?archived=1'], '/documents': ['/documents', '/documents?status=archived'], '/contacts': ['/contacts'] };
+  const elenchi = { '/notes': ['/notes'], '/tasks': ['/tasks?archived=1&include_future=1'], '/documents': ['/documents', '/documents?status=archived'], '/contacts': ['/contacts'] };
   for (const [sezione, percorsi] of Object.entries(elenchi)) {
     if (!di(sezione).length) continue;
     const risposte = await Promise.all(percorsi.map((p) => api.get(p) as Promise<{ data: { id: number; updated_at?: string }[] }>));
