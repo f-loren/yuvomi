@@ -545,17 +545,18 @@ export function seriesDatesInMonth(orig, month) {
  * @param {string} month  YYYY-MM
  */
 export function generateRecurringInstances(database, month) {
-  // Alle laufenden Serien, die vor diesem Monat begonnen haben und noch nicht enden.
+  // Every running series that started in or before this month and has not ended.
   const originals = database.prepare(`
     ${SERIES_SELECT}
-       AND strftime('%Y-%m', COALESCE(s.start_date, a.date)) < ?
+       AND strftime('%Y-%m', COALESCE(s.start_date, a.date)) <= ?
        AND (s.end_date IS NULL OR strftime('%Y-%m', s.end_date) >= ?)
   `).all(month, month);
 
   const writeOccurrence = occurrenceWriter(database);
 
   for (const orig of originals) {
-    for (const date of seriesDatesInMonth(orig, month)) writeOccurrence(orig, date);
+    // The start day is the first booking itself (a smoothed series would name it again).
+    for (const date of seriesDatesInMonth(orig, month)) if (date > orig.start_date) writeOccurrence(orig, date);
   }
 }
 
@@ -579,7 +580,7 @@ export function materializeSeriesStart(database, anchorId) {
 
 /**
  * Friert die Vergangenheit einer Serie ein, BEVOR sich ihr Raster aendert
- * (#1545, Entscheidung in #1585): jedes Vorkommen vom Monat nach dem Start
+ * (#1545, Entscheidung in #1585): jedes Vorkommen nach dem Starttag
  * bis vor `cutoffDate`, das noch nicht angelegt ist, entsteht jetzt - im
  * ALTEN Raster, mit den Werten der Definition, wie es ein Aufruf des Monats
  * vor der Aenderung angelegt haette.
@@ -620,17 +621,15 @@ export function freezeSeriesPast(database, anchorId, cutoffDate) {
  * @returns {Generator<string>}
  */
 export function* seriesDatesBefore(orig, cutoffDate) {
-  // Wie generateRecurringInstances(): ab dem Monat NACH dem Starttag (dessen
-  // Monat gehoert der ersten Buchung), und vor einer frueheren
-  // Rasteraenderung entsteht ohnehin nichts (grid_from) - dort beginnen.
+  // Like generateRecurringInstances(): everything after the start day, and
+  // nothing before an earlier grid change (grid_from) - so begin there.
   let [y, m] = orig.start_date.slice(0, 7).split('-').map(Number);
-  m += 1;
   if (orig.grid_from) {
     const [gy, gm] = orig.grid_from.slice(0, 7).split('-').map(Number);
     if (gy * 12 + gm > y * 12 + m) { y = gy; m = gm; }
   }
   for (const month of monthsUntil(y * 12 + m - 1, cutoffDate)) {
-    for (const date of seriesDatesInMonth(orig, month)) if (date < cutoffDate) yield date;
+    for (const date of seriesDatesInMonth(orig, month)) if (date > orig.start_date && date < cutoffDate) yield date;
   }
 }
 

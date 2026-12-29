@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A weekly budget entry now repeats in its first month too.** Only the first booking appeared there
+  and the other weeks of that month were missing. Opening the month creates them, also for a series
+  you added earlier, so if you booked those weeks by hand, delete one of the two.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

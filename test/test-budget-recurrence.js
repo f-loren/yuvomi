@@ -14,6 +14,7 @@ import {
   normalizeIntervalCount,
   effectiveMonthly,
 } from '../server/routes/budget.js';
+import { freezeSeriesPast } from '../server/routes/budget/helpers.js';
 import { MIGRATIONS } from '../server/db.js';
 
 // Die Serien-Definition (#1035) kommt aus der ECHTEN Migration, nicht aus einer
@@ -315,6 +316,30 @@ test('Ein übersprungener Termin nimmt die übrigen Wochen nicht mit', () => {
   generateRecurringInstances(db, '2026-03');
   const dates = instances(db, pid).map((e) => e.date);
   assert(dates.join(',') === '2026-03-06,2026-03-20,2026-03-27', dates.join(','));
+});
+
+test('a weekly series fills the rest of its first month', () => {
+  const db = freshDb();
+  const pid = insertParent(db, { amount: -25, date: '2026-01-02', interval: 'weekly' });
+  generateRecurringInstances(db, '2026-01');
+  generateRecurringInstances(db, '2026-01');
+  const dates = instances(db, pid).map((e) => e.date);
+  assert(dates.join() === '2026-01-09,2026-01-16,2026-01-23,2026-01-30', `got ${dates.join()}`);
+});
+
+test('a smoothed weekly series gets no second share in its first month', () => {
+  const db = freshDb();
+  const pid = insertParent(db, { amount: -108.33, date: '2026-01-02', interval: 'weekly', virtual: 1, full: -25 });
+  generateRecurringInstances(db, '2026-01');
+  assert(instances(db, pid).length === 0, 'the first booking is the share of January');
+});
+
+test('freezing the past of a weekly series includes its first month', () => {
+  const db = freshDb();
+  const pid = insertParent(db, { amount: -25, date: '2026-01-16', interval: 'weekly' });
+  freezeSeriesPast(db, pid, '2026-02-07');
+  const dates = instances(db, pid).map((e) => e.date);
+  assert(dates.join() === '2026-01-23,2026-01-30,2026-02-06', `got ${dates.join()}`);
 });
 
 test('Startmonat selbst bekommt keine zusätzliche Instanz', () => {
