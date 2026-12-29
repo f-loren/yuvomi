@@ -139,7 +139,8 @@ function transferTitle(from: string | null | undefined, to: string | null | unde
   return from && to ? t('budget.transferDefaultTitle', { from, to }) : t('budget.typeTransfer');
 }
 
-export function wireTransferForm(panel: HTMLElement, { transfer = null, accounts = [], currency, subcategories = {}, readOnly, onSaved, onDelete, onError }: {
+export function wireTransferForm(panel: HTMLElement, { entry = null, transfer = null, accounts = [], currency, subcategories = {}, readOnly, onSaved, onDelete, onError }: {
+  entry?: BudgetEntry | null;
   transfer?: TransferRecord | null;
   accounts?: BudgetAccount[];
   currency: string;
@@ -208,7 +209,9 @@ export function wireTransferForm(panel: HTMLElement, { transfer = null, accounts
   }
   syncRecurrenceEditing();
   panel.querySelector<CheckedToggleElement>('#bt-recurring')!.addEventListener('change', e => { panel.querySelector<HTMLElement>('#bt-recurrence')!.hidden = !e.target.checked; });
-  panel.querySelector('#bt-delete')?.addEventListener('click', async () => { await onDelete(transfer!.id); refocusAfterRender(); });
+  // Delete the opened row: `transfer` is always the outgoing leg, which a list filtered to the
+  // receiving account does not hold, so it would be deleted as a plain entry, without asking.
+  panel.querySelector('#bt-delete')?.addEventListener('click', async () => { await onDelete((entry ?? transfer)!.id); refocusAfterRender(); });
   return async (button: HTMLButtonElement = panel.querySelector<HTMLButtonElement>('#bt-save')!) => {
     if (readOnly()) return;
     const value: (id: string) => string = id => panel.querySelector<HTMLInputElement>('#bt-' + id)!.value;

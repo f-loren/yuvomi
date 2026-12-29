@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Deleting a transfer from the receiving account asks first again.** With the list filtered to
+  that account, "Delete" removed both sides without a question, and a recurring transfer lost its
+  whole series.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

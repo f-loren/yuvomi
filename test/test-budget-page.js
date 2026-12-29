@@ -16,7 +16,7 @@ import { withBudget, META, renderBudget, entryRow, accountRow, deferred, settle,
 import { budgetPeriodDays } from '../public/shared/budget-period.ts';
 import { stylesheet, token, elementOf, px, PHONE, DESKTOP, at, hasState } from './css-cascade.js';
 import { PlainEvent } from './overview-harness/stage.js';
-import { event, set, writes } from './budget-dialog-fixtures.js';
+import { event, set, writes, formular, mitUmbuchung } from './budget-dialog-fixtures.js';
 import { readFileSync } from './read-source.js';
 
 /** @typedef {import('./fake-dom.js').FakeElement} FakeEl */
@@ -1047,5 +1047,28 @@ test('#1505: the search field stays where it is when the figures above it go and
     assert.equal(input.getBoundingClientRect().top, before);
     await typeSearch(input, '');
     assert.equal(input.getBoundingClientRect().top, before);
+  });
+});
+
+test('deleting a transfer from the receiving account asks first and deletes the opened row', async () => {
+  // GET /budget/transfers/:id always answers with the outgoing leg; a list filtered
+  // to the destination account holds only the incoming one.
+  const incoming = entryRow({ id: 62, title: 'Sparen', amount: 50, account_id: 4, transfer_entry_id: 61, transfer_account_id: 3 });
+  /** @type {string[]} */
+  const asked = [];
+  await withBudget({
+    entries: [incoming],
+    accounts: [accountRow({ id: 3 }), accountRow({ id: 4, name: 'Tagesgeld' })],
+    answers: { '/budget/transfers/62': mitUmbuchung().answers['/budget/transfers/61'] },
+    globals: { __confirmOverModal: async (/** @type {string} */ question) => { asked.push(question); return true; } },
+  }, async (page) => {
+    (await formular()).openBudgetModal({ mode: 'edit', entry: /** @type {any} */ (incoming) });
+    await settle(20);
+    await page.dialog();
+    await page.tap('#bt-delete');
+    await settle(40);
+    assert.deepEqual(asked, ['budget.transferDeleteConfirm']);
+    assert.equal(page.undos.length, 0, 'a transfer has no undo window');
+    assert.deepEqual(writes(page).map(([method, path]) => `${method} ${path}`), ['DELETE /budget/62']);
   });
 });
