@@ -30,6 +30,42 @@ const MIETE = entryRow({ id: 1, title: 'Miete', amount: -950, category: 'housing
 const GEHALT = entryRow({ id: 2, title: 'Gehalt', amount: 2400, category: 'Erwerbseinkommen', date: '2026-10-01' });
 const TANKEN = entryRow({ id: 3, title: 'Tanken', amount: -60, category: 'transport', date: '2026-10-08', responsible_users: [{ id: 3, display_name: 'Clara' }] });
 
+test('a reload inside the undo window does not bring a deleted entry back', async () => {
+  const [coffee, bread] = [entryRow({ id: 11, title: 'Kaffee', amount: -5, date: '2026-10-05' }), entryRow({ id: 12, title: 'Brot', amount: -3, date: '2026-10-06' })];
+  /** @type {Set<number>} */
+  const gone = new Set();
+  const write = (/** @type {string} */ method, /** @type {string} */ path) => { if (method === 'DELETE') gone.add(Number(path.split('/')[2])); return { data: {} }; };
+  await withBudget({ entries: () => [coffee, bread].filter((e) => !gone.has(Number(e.id))), write }, async (page) => {
+    const { deleteEntry } = await import('../public/pages/budget/entry-actions.ts');
+    await deleteEntry(11);
+    await deleteEntry(12);
+    // The first window ends: its commit reloads the month while the server still holds the second.
+    await page.undos[0].commit({ keepalive: false });
+    await settle(20);
+    assert.deepEqual(page.state.entries.map((/** @type {any} */ e) => e.id), []);
+    assert.equal(page.state.summary.expenses, 0);
+    // Undo after that reload: once in the list, once in the total.
+    page.undos[1].restore();
+    assert.deepEqual(page.state.entries.map((/** @type {any} */ e) => e.id), [12]);
+    assert.equal(page.state.summary.expenses, -3);
+  });
+});
+
+test('a reload inside the undo window does not bring a deleted series back', async () => {
+  const rent = entryRow({ id: 21, title: 'Miete', amount: -950, date: '2026-10-05', is_recurring: 1 });
+  await withBudget({ entries: [rent] }, async (page) => {
+    const { deleteEntrySeries } = await import('../public/pages/budget/dialogs/series.ts');
+    const { reloadMonth } = await import('../public/pages/budget/data.ts');
+    await deleteEntrySeries(21);
+    await reloadMonth();
+    assert.deepEqual(page.state.entries, []);
+    assert.equal(page.state.summary.expenses, 0);
+    await page.undos[0].restore();
+    assert.deepEqual(page.state.entries.map((/** @type {any} */ e) => e.id), [21]);
+    assert.equal(page.state.summary.expenses, -950);
+  });
+});
+
 const TABS = ['budget', 'accounts', 'plan', 'subscriptions', 'loans', 'reports', 'split-expenses'];
 
 /** @param {FakeEl} c @param {string} sel */

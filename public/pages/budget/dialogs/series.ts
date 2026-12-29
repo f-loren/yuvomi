@@ -18,7 +18,7 @@ import { summaryWith } from '../format.ts';
 import { showBudgetError, BUDGET_SAVE_FAILED } from '../refusals.ts';
 import { reloadAfterSave } from '/utils/reload-after-save.ts';
 import { showToast } from '/utils/toast-show.ts';
-import { findEntry, reloadMonth } from '../data.ts';
+import { findEntry, reloadMonth, pendingEntryDeletes } from '../data.ts';
 import type { BudgetEntry } from '../types.ts';
 
 // --------------------------------------------------------
@@ -262,11 +262,12 @@ export async function deleteEntrySeries(id: number | string): Promise<void> {
   state.summary = summaryWith(state.summary, removed, -1);
   budgetHooks.renderBody!();
   vibrate([30, 50, 30]);
+  pendingEntryDeletes.add(inSeries);
 
   scheduleUndoableDelete({
     message: t('budget.recurringSeriesDeleted'),
     commit: async ({ keepalive }) => {
-      await api.delete(`/budget/${id}/series`, { keepalive });
+      try { await api.delete(`/budget/${id}/series`, { keepalive }); } finally { pendingEntryDeletes.delete(inSeries); }
       if (keepalive) return; // Seite verschwindet — kein UI-Refresh mehr
       await reloadMonth();
       budgetHooks.renderBody!();
@@ -275,6 +276,7 @@ export async function deleteEntrySeries(id: number | string): Promise<void> {
     // Reload verschwunden) — jetzt lädt der Monat neu, der Server hat ja
     // nie gelöscht.
     restore: async (err) => {
+      pendingEntryDeletes.delete(inSeries);
       await reloadMonth();
       budgetHooks.renderBody!();
       if (err) showBudgetError(err);

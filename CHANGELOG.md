@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A deleted budget entry or series no longer comes back while "Undo" is still offered.** Saving,
+  changing the month or a second delete reloaded the list and showed it again, and "Undo" then
+  listed and counted the entry twice.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

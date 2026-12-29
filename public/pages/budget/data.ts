@@ -6,7 +6,7 @@ import { api } from '/api.js';
 import { scheduleUndoableDelete } from '/utils/undo-delete.ts';
 import { t } from '/i18n.js';
 import { state, applyLatestMonth, budgetMod, budgetHooks } from './state.ts';
-import { addMonths } from './format.ts';
+import { addMonths, summaryWith } from './format.ts';
 import { showBudgetError } from './refusals.ts';
 import type { BudgetAccount, BudgetEntry, BudgetLoans, BudgetSummary } from './types.ts';
 import { showToast } from '/utils/toast-show.ts';
@@ -100,14 +100,16 @@ export async function loadMonth(month: string): Promise<boolean> {
       }
       state.loadError   = null;
       state.month       = month;
-      state.entries     = result.entries;
-      state.summary     = result.summary;
+      state.entries     = result.entries.filter((e) => !isPendingDelete(e));
       // The days the figures cover are the server's word (#2063): the start day may
       // have changed since the page was opened, or never have been read.
       state.budgetMonthStart = budgetStartDayOf(result.summary?.period) ?? state.budgetMonthStart;
       state.prevSummary = result.prevSummary;
       state.loans       = result.loans;
       if (result.accounts) applyAccounts(result.accounts);
+      // After the accounts: the amount of a deleted row is converted with them.
+      const held = result.entries.filter(isPendingDelete);
+      state.summary = held.length ? summaryWith(result.summary, held, -1) : result.summary;
       // Nach jedem Schreiben laedt der Monat neu - die Treffer der Suche mit,
       // sonst stuende eine geloeschte Buchung weiter in der Trefferliste.
       if (state.ledgerQuery) await loadLedgerSearch(state.ledgerQuery);
@@ -129,7 +131,7 @@ export async function loadLedgerSearch(query: string): Promise<boolean> {
   try {
     const res = await api.get(`/budget?q=${encodeURIComponent(query)}${accountQuery}${scopeQuery}`);
     if (seq !== budgetMod._ledgerSeq) return false;
-    state.ledgerResults = res.data ?? [];
+    state.ledgerResults = (res.data ?? []).filter((e: BudgetEntry) => !isPendingDelete(e));
     state.ledgerTruncated = !!res.meta?.truncated;
     state.ledgerError = null;
   } catch (err) {
@@ -144,6 +146,13 @@ export async function loadLedgerSearch(query: string): Promise<boolean> {
 
 export function findEntry(id: number | string): BudgetEntry | undefined {
   return state.entries.find((e) => e.id === id) ?? state.ledgerResults?.find((e) => e.id === id);
+}
+
+/** Entries and series in their undo window: gone here, still stored on the server. */
+export const pendingEntryDeletes = new Set<(entry: BudgetEntry) => boolean>();
+
+function isPendingDelete(entry: BudgetEntry): boolean {
+  return [...pendingEntryDeletes].some((matches) => matches(entry));
 }
 
 /** Konten in der Ruecknahmefrist: lokal weg, am Server noch da (R23, D6). */

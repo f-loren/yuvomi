@@ -18,7 +18,7 @@ import { state, budgetHooks } from './state.ts';
 import { readOnly } from './read-only.ts';
 import { summaryWith, monthOfDay } from './format.ts';
 import { rejectAmount, showBudgetError, BUDGET_SAVE_FAILED } from './refusals.ts';
-import { reloadMonth, findEntry } from './data.ts';
+import { reloadMonth, findEntry, pendingEntryDeletes } from './data.ts';
 import { collapseEntryThenRedraw, redrawEntries } from './views/ledger.ts';
 import { recurringChoiceModal, deleteEntrySeries, openSeriesEndModal } from './dialogs/series.ts';
 import type { BudgetEntry } from './types.ts';
@@ -141,22 +141,26 @@ export async function deleteEntry(id: number | string) {
   // zuvorkommt, zeigt dasselbe Ergebnis nur ohne die Bewegung.
   collapseEntryThenRedraw(id);
   vibrate([30, 50, 30]);
+  const pending = (e: BudgetEntry) => e.id === id;
+  pendingEntryDeletes.add(pending);
 
   scheduleUndoableDelete({
     message: t('budget.deletedToast'),
     commit: async ({ keepalive }) => {
-      await api.delete(`/budget/${id}`, { keepalive });
+      try { await api.delete(`/budget/${id}`, { keepalive }); } finally { pendingEntryDeletes.delete(pending); }
       if (keepalive) return; // Seite verschwindet — kein UI-Refresh mehr
       await reloadMonth();
       budgetHooks.renderBody!();
     },
     restore: (err) => {
+      pendingEntryDeletes.delete(pending);
       // Nur in den Monat zurueck, aus dem sie kam: nach dem Blaettern zeigt
       // die Liste einen anderen Monat, und die Buchung gehoert nicht hinein.
       const byDate = (a: BudgetEntry, b: BudgetEntry) => (new Date(b.date) as unknown as number) - (new Date(a.date) as unknown as number);
       let back = false;
-      if (entry && inMonth && monthOfDay(String(entry.date ?? '')) === state.month) {
-        state.entries = [...state.entries, entry].sort(byDate);
+      // Also a row from another month that the user has paged to meanwhile: the reload left it out.
+      if (entry && monthOfDay(String(entry.date ?? '')) === state.month) {
+        state.entries = [...state.entries.filter((e) => e.id !== id), entry].sort(byDate);
         state.summary = summaryWith(state.summary, [entry], 1);
         back = true;
       }
