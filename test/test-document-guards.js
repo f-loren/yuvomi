@@ -3264,7 +3264,8 @@ async function declaredGlassInMain(page) {
       try { hits = [...document.querySelectorAll(selector)]; } catch { continue; }
       // Das Abraeum-Ziel selbst ist kein Verstoss: `.app-content` traegt die
       // Regel, es liegt nicht IN ihr.
-      if (main && hits.some((el) => el !== main && main.contains(el))) out.push(selector);
+      // coppia: the one declared exception, see the probe below.
+      if (main && hits.some((el) => el !== main && main.contains(el) && !el.matches('.page-toolbar[data-vetro]'))) out.push(selector);
     }
     return { selectorsSeen: selectors.size, offenders: out };
   });
@@ -3297,7 +3298,7 @@ async function glassSurfaces(page) {
       const blur = [...bf.matchAll(/blur\(\s*([\d.]+)px\s*\)/g)].map((m) => Number(m[1])).filter((v) => v > 0);
       out.push({
         sel: path3(el),
-        inMain: Boolean(main && main.contains(el)),
+        inMain: Boolean(main && main.contains(el) && !el.matches('.page-toolbar[data-vetro]')),
         blur: blur.length ? Math.max(...blur) : 0,
         bg: cs.backgroundColor,
       });
@@ -3326,7 +3327,9 @@ test('Sonde 12 - Glas sitzt auf Chrome, nie im Seiteninhalt', async () => {
       // Ebene 2 - die ABSICHT. Sie kann rot werden, wo Ebene 1 es nie kann.
       const declared = await declaredGlassInMain(page);
       declaredSeen = Math.max(declaredSeen, declared.selectorsSeen);
-      // Ohne Ausnahmen. Die eine, die es hier gab, hatte einen Anlass - der
+      // coppia: one exception, the bar on top of Finanze (`.page-toolbar[data-vetro]`, glass.css):
+      // it is chrome that lives in the scroller. Everything else in the page stays refused.
+      // Ohne weitere Ausnahmen. Die eine, die es hier gab, hatte einen Anlass - der
       // Speed-Dial des Dashboards stand als `.fab-container` im Scrollport - und
       // ist mit ihm entfallen (Folgevorgang zu #634): der Dial ist jetzt eine
       // `.page-fab-group`, `adoptPageFab()` hebt ihn samt Glas in die Shell.
