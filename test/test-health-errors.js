@@ -606,7 +606,7 @@ test('editing a health entry and emptying an optional field clears the stored va
   const med = await made('/medications', { name: 'Iron', dosage_text: '1x', form: 'tablet', stock_unit: 'pc', note: 'n' });
   const activity = await made('/activities', { type: 'walk', performed_at: '2026-01-05T08:00', duration_min: 30, distance_km: 2, calories: 100, intensity: 'high', note: 'n' });
   const lab = await made('/labs', { report_date: '2026-01-05', lab_name: 'North', note: 'n' });
-  const shot = await made('/prevention/records', { name: 'Tetanus', given_on: '2026-01-05', dose_number: 2, provider: 'Dr', batch: 'B1', note: 'n' });
+  const shot = await made('/prevention/records', { name: 'Tetanus', given_on: '2026-01-05', dose_number: 2, interval_months: 12, reminder_offset_days: 14, provider: 'Dr', batch: 'B1', note: 'n' });
 
   page.setViewStateForTest('prevention', { types: [], records: [] });
   /** @type {Array<[() => unknown, Record<string, unknown>, string, string, string[]]>} */
@@ -618,7 +618,7 @@ test('editing a health entry and emptying an optional field clears the stored va
     [() => page.openLabModal(lab), { '#lab-date': { value: '2026-01-05' } }, '#lab-form',
       `/labs/${lab.id}`, ['lab_name', 'note']],
     [() => page.openPreventionModal(shot), { '#prevention-type': { value: '' }, '#prevention-name': { value: 'Tetanus' }, '#prevention-given-on': { value: '2026-01-05' }, '#prevention-next-due': null }, '#prevention-form',
-      `/prevention/records/${shot.id}`, ['dose_number', 'provider', 'batch', 'note']],
+      `/prevention/records/${shot.id}`, ['dose_number', 'interval_months', 'reminder_offset_days', 'provider', 'batch', 'note']],
   ];
   for (const [open, values, form, path, cleared] of dialogs) {
     const d = await dialog(open, values);

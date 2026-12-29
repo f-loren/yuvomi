@@ -39,7 +39,7 @@ interface PreventionBody {
   name?: string;
   dose_number?: number | null;
   interval_months?: number | null;
-  reminder_offset_days?: number;
+  reminder_offset_days?: number | null;
   next_due_on?: string | null;
   provider?: string | null;
   batch?: string | null;
@@ -267,10 +267,6 @@ function collectPreventionBody(panel: HTMLElement) {
   const offset = numField('#prevention-offset');
   const intervalRaw = panel.querySelector<HTMLInputElement>('#prevention-interval')?.value.trim();
   const intervalUnit = (panel.querySelector<HTMLSelectElement>('#prevention-interval-unit')?.value || 'months') as 'months' | 'years';
-  // undefined (nicht mitgeschickt) wie bei den anderen numField()-Werten,
-  // wenn das Feld leer ist - sonst wuerde ein leer gelassenes Intervall bei
-  // JEDEM Speichern eine bestehende Override loeschen, nicht nur beim
-  // bewussten Zuruecksetzen.
   const interval = intervalRaw === '' ? undefined : intervalInputToMonths(intervalRaw as string, intervalUnit);
   if ([dose, interval, offset].some((n) => Number.isNaN(n))) return null;
   if (typeof interval === 'number' && (interval < 1 || interval > 600)) return null;
@@ -286,16 +282,8 @@ function collectPreventionBody(panel: HTMLElement) {
   if (!typeId) body.name = name;
   // Emptied fields go out as null: PATCH keeps a key it does not get.
   body.dose_number = dose ?? null;
-  if (interval !== undefined) body.interval_months = interval;
-  if (offset !== undefined) body.reminder_offset_days = offset;
-  // Der Input existiert nur, wenn die "Erweitert"-Sektion offen ist (siehe
-  // advancedOpen oben) - und die oeffnet sich ueberhaupt nur, wenn next_due_on
-  // (oder Intervall/Vorlauf) schon einen Wert traegt. Ist sie offen, ist das
-  // Feld also in Reichweite dieser Bearbeitung: ein geleertes Feld muss den
-  // Wert loeschen (`null`), nicht `undefined` senden und ihn dadurch fuer
-  // immer stehen lassen - anders als bei den anderen numField()-Werten oben,
-  // die absichtlich "nicht beruehrt" bedeuten, wenn das Formular sie nie
-  // gezeigt hat.
+  body.interval_months = interval ?? null;
+  body.reminder_offset_days = offset ?? null;
   const nextDueInput = panel.querySelector<HTMLInputElement>('#prevention-next-due');
   if (nextDueInput) body.next_due_on = nextDueInput.value || null;
   body.provider = strField('#prevention-provider');
