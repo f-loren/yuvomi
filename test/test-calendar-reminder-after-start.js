@@ -318,7 +318,7 @@ function userSets(el, value, type = 'change') {
  * `closes` zaehlt, wie oft etwas geschlossen wurde: der Dialog schliesst sich
  * selbst, ein Speichern, das durchlaeuft, schliesst danach das Formular.
  */
-async function save(panel, { event = EVENT, reminders = [], master = null, scope, submit = /** @type {any} */ (null) } = {}) {
+async function save(panel, { event = EVENT, reminders = [], master = null, scope, submit = /** @type {any} */ (null), stored = /** @type {any} */ ([]) } = {}) {
   const calls = [];
   const fieldErrors = [];
   const closes = [];
@@ -328,6 +328,10 @@ async function save(panel, { event = EVENT, reminders = [], master = null, scope
     get: async (path) => {
       calls.push({ method: 'get', path });
       if (master && path === `/calendar/${master.id}`) return { data: master };
+      if (path.startsWith('/reminders')) {
+        if (!stored) throw new Error('offline');
+        return { data: stored };
+      }
       return { data: [] };
     },
     post: async (path, body) => { calls.push({ method: 'post', path, body }); return { data: { id: 500 } }; },
@@ -1021,7 +1025,7 @@ test('a failed reminder load: saving a new title leaves the reminders alone', as
 for (const scope of ['this', 'following']) {
   test(`a failed reminder load: "${scope}" sends no lead times`, async () => {
     const { panel, submit } = await formAfterFailedLoad(SERIES_OCCURRENCE);
-    const { calls } = await save(panel, { event: SERIES_OCCURRENCE, scope, submit });
+    const { calls } = await save(panel, /** @type {any} */ ({ event: SERIES_OCCURRENCE, scope, submit }));
     const write = calls.find((c) => c.method !== 'get');
     assert.ok(write, 'the occurrence is saved');
     assert.equal('reminder_offsets' in write.body, false);
@@ -1036,4 +1040,25 @@ test('a failed reminder load: a reminder switched on is saved as chosen', async 
   toggle.dispatch('change');
   const { calls } = await save(panel, { submit });
   assert.deepEqual(reminderPut(calls)?.body, { remind_ats: ['2026-09-18T07:00:00'] });
+});
+
+/** The same failed load, then the event moved to the next day. */
+async function movedAfterFailedLoad() {
+  const form = await formAfterFailedLoad(EVENT);
+  userSets(form.panel.querySelector('#modal-start-date'), '2026-09-19');
+  userSets(form.panel.querySelector('#modal-end-date'), '2026-09-19');
+  return form;
+}
+
+test('a failed reminder load: moving the event loads them again and moves them', async () => {
+  const { panel, submit } = await movedAfterFailedLoad();
+  const { calls } = await save(panel, { submit, stored: [HOUR_BEFORE] });
+  assert.deepEqual(reminderPut(calls)?.body, { remind_ats: ['2026-09-19T06:00:00'] });
+});
+
+test('a failed reminder load: moving the event saves nothing while they still fail to load', async () => {
+  const { panel, submit } = await movedAfterFailedLoad();
+  const { calls } = await save(panel, { submit, stored: null });
+  assert.deepEqual(calls.filter((c) => c.method !== 'get'), []);
+  assert.equal(panel.querySelector('#modal-save').disabled, false, 'the form stays usable');
 });

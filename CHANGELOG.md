@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- **Saving an event no longer deletes reminders that failed to load.** On a flaky connection the edit form opened with the reminder switched off, and saving any change, even a new title, removed the event's reminders. A save from such a form now leaves them as they are.
+- **Saving an event no longer deletes reminders that failed to load.** On a flaky connection the edit form opened with the reminder switched off, and saving any change, even a new title, removed the event's reminders. A save from such a form now leaves them as they are. If it moves the start of a single event, they are loaded again and move with it; if that fails too, the save stops with a connection message.
 
 ## [2.104.0] - 2026-12-29
 
