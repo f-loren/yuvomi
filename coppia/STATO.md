@@ -17,7 +17,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
   - [ ] proposta del backup cifrato all'autore (decisione 12): solo con il sì del proprietario; prima leggere perché l'autore ha chiuso le issue 2518 e 2522
   - [ ] Finanze, passi con un sì ancora da avere: resoconto del mese, movimenti della banca (l'autore ha ora l'importazione di un file della banca, da guardare prima), risparmi; poi Oggi, Calendario e Profilo
 - Già verificato (non rifare): ripristino vero del backup cifrato da Google Drive (28/12); catena intera sulla 2.104.0 (828 passi: `test:system-diagnostics` rossa per il nome corto della macchina di prova, altre quattro corrette e rifatte da sole) e prove nel browser del 29/12, senza rossi nuovi dovuti all'unione (sotto, «Prove dell'autore»); PindotUI 2026.12.14 in `coppia/pindot`.
-- Prossimo passo: PR 20, poi una sola installazione e la prova sul telefono Android.
+- Prossimo passo: una sola installazione (PR 18, 20 e 22) e la prova sul telefono Android.
 
 ## Come è fatto e limiti noti
 
@@ -34,6 +34,7 @@ Storia fino al 26/12/2026: `coppia/_archivio/STATO-2026-12-26.md`.
 - Tinte: verde fatto, arancio attenzione, rosa mancante, mai per una persona o una categoria; per quelle azzurro, giallo, viola, acqua. Le persone sono azzurro e viola (`--coppia-a`, `--coppia-b` in `nuova.css`).
 - La sezione che si apre cresce in altezza solo dove c'è `interpolate-size`; altrove il contenuto entra in dissolvenza.
 - Jost non ha il cirillico: il russo usa il carattere di sistema. Il tema scuro è ricavato dalla modalità «buio». La barra delle sezioni resta quella dell'autore ridisegnata, sempre intera (gancio in `shell/router/viewport.ts`).
+- La barra laterale (da 1024 px) è quella dell'autore con righe da 40 px, testo da 16, icone da 20 e voce scelta piatta, in `nuova.css`; con più contrasto richiesto resta il bordo dell'autore. PindotUI non ha una barra laterale.
 - `public/coppia/manifest.webmanifest` è il manifesto dell'autore senza colori: la barra dei gesti di Android segue il tema (PR 11).
 
 ### Attese (28/12/2026)
