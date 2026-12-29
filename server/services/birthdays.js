@@ -2,7 +2,7 @@ import { date as validateDate } from '../api/formats.ts';
 import { withTx } from '../db/tx.ts';
 import { createLogger } from '../logger.js';
 import { formatDateKey, resolveHouseholdFormats, translate, translateCount } from '../utils/i18n.js';
-import { daysBetweenDateKeys, householdTimeZone, localToUTC, todayKey, utcToWall } from '../utils/timezone.js';
+import { daysBetweenDateKeys, householdTimeZone, localToUTC, shiftDateKey, todayKey, utcToWall } from '../utils/timezone.js';
 import { OUTBOUND_SOURCES } from './calendar-outbound/policy.js';
 import { markInlineOutbound, queueEventDeletion } from './calendar-outbound/queue.js';
 import { CONTACT_NAME_COLUMNS, contactNamer } from './contact-names.ts';
@@ -138,7 +138,8 @@ function nextBirthdayAge(birthDate, today = todayKey(null), yearUnknown = false)
 
 function daysUntilBirthday(birthDate, today = todayKey(null)) {
   const next = nextBirthdayDate(birthDate, today);
-  return daysBetweenDateKeys(String(today).slice(0, 10), next);
+  // shiftDateKey(next, 0): a stored day that does not exist (02-30, from older versions) rolls over instead of giving null.
+  return daysBetweenDateKeys(String(today).slice(0, 10), shiftDateKey(next, 0));
 }
 
 // Nur Tag und Monat zaehlen, mit dem Platzhalterjahr ist der Namenstag ein Geburtstag.

@@ -49,6 +49,7 @@ const { createErrorHandler } = await import('../server/middleware/error-handler.
 
 const {
   daysUntilBirthday,
+  daysUntilNameDay,
   BIRTHDAY_COLOR,
   deleteBirthdayArtifacts,
   hydrateBirthday,
@@ -783,6 +784,13 @@ test('ohne Jahr: kein Alter aus dem Platzhalterjahr (#2095)', () => {
   const hydrated = hydrateBirthday(db, row, new Date('2026-10-20T12:00:00Z'));
   assert.equal(hydrated.next_age, null);
   assert.equal(hydrated.next_birthday, '2027-03-15', 'der naechste Geburtstag zaehlt weiter');
+});
+
+test('daysUntil: a stored day that does not exist rolls over into the next month, never null', () => {
+  // Earlier versions saved such days; a null here sorts first and reads as "today" in the dashboard.
+  assert.equal(daysUntilBirthday('1990-02-30', '2026-12-29'), 63);
+  assert.equal(daysUntilBirthday('1990-04-31', '2026-12-29'), daysUntilBirthday('1990-05-01', '2026-12-29'));
+  assert.equal(daysUntilNameDay('02-30', '2026-12-29'), 63);
 });
 
 test('POST /: year_unknown speichert Tag und Monat mit Platzhalterjahr, ohne Alter (#2095)', async () => {
