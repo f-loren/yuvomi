@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Editing a contact whose details did not load no longer deletes its other numbers and addresses.**
+  If loading the contact failed, the form showed one phone number and one email address, and saving
+  removed all the others. Saving now shows a connection message instead; open the contact again to
+  edit it.
+
 ## [2.104.0] - 2026-12-29
 
 ### Added

@@ -602,6 +602,19 @@ test('Leseansicht: sie steht sofort mit dem Einzelwert, dann mit allen Nummern, 
   });
 });
 
+test('a form built without the full record does not save over the stored numbers and addresses', async () => {
+  const row = contactRow({ phone: '+49 231 1', email: 'a@example.org' });
+  const offline = () => { throw new Error('offline'); };
+  await withContacts({ contacts: [row], answers: { '/contacts/42': offline } }, async ({ contacts, openDialog, asked, toasts }) => {
+    await contacts.openContactModal({ mode: 'edit', contact: row });
+    const { panel } = await openDialog();
+    at(panel, '#cm-save').click();
+    await settle(20);
+    assert.deepEqual(asked.filter((/** @type {string} */ a) => a.startsWith('PUT')), [], 'the list row holds one number of the set the server would replace');
+    assert.deepEqual(toasts, [['common.loadErrorDescription', 'danger']]);
+  });
+});
+
 test('Leseansicht: Werte aus CardDAV stehen als Text, und nur eine Web-Adresse wird zum Link', async () => {
   const markup = '<img src=x onerror=alert(1)>';
   for (const [website, href] of [['https://weber.example', 'https://weber.example'], ['javascript:alert(1)', undefined]]) {

@@ -40,8 +40,14 @@ import { advancedFieldsMarkup, categoryOptionsMarkup, mvRowMarkup, mvSectionMark
  */
 export async function fetchFullContact(contact: Contact): Promise<Contact> {
   try { return (await api.get(`/contacts/${contact.id}`)).data ?? contact; }
-  catch { return contact; }
+  catch {
+    listOnly.add(contact);
+    return contact;
+  }
 }
+
+/** List rows whose full record did not load: fine to read, not to save. */
+const listOnly = new WeakSet<Contact>();
 
 export async function openContactModal({ mode, contact = null }: { mode: 'create' | 'edit'; contact?: Contact | null }) {
   if (readOnly()) return;
@@ -287,6 +293,11 @@ function collectMv(panel: HTMLElement, kind: MvKind) {
 async function saveContact(panel: HTMLElement, ctx: FormContext) {
   const { mode, isEdit, contact, hadStructure, emailsLocked, orphanCat, birthdayField } = ctx;
   if (readOnly()) return;
+  // The save replaces all numbers and addresses, and a list row holds one of each.
+  if (isEdit && listOnly.has(contact!)) {
+    showToast(t('common.loadErrorDescription'), 'danger');
+    return;
+  }
   const saveBtn  = panel.querySelector<HTMLButtonElement>('#cm-save')!;
   const firstName = panel.querySelector<HTMLInputElement>('#cm-first-name')!.value.trim();
   const lastName  = panel.querySelector<HTMLInputElement>('#cm-last-name')!.value.trim();
