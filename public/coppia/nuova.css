@@ -8,6 +8,8 @@
  * Two dark blocks, not light-dark(): the oldest browsers of the app do not know it (test:coppia
  * keeps the two alike). The page background is also in ./tema.ts and /theme-init.js. */
 
+@layer extensions {
+
 /* Jost has low small letters: the author's pages, sized for a system face, get it a little larger.
  * The pieces of PindotUI keep it as it is, under its own name. */
 @font-face {
@@ -27,8 +29,6 @@
   src: url("/coppia/pindot/Jost-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-024F, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F, U+A720-A7FF;
 }
-
-@layer extensions {
 
 /* ---- Our own pages: the column of cards ---- */
 
@@ -128,8 +128,8 @@
   }
 }
 
-/* Larger text (2.104.0): the author keeps the tab names and the large titles at their size, and
- * PindotUI sizes are in px, so both need their own rule. PindotUI brings a large scale. */
+/* Larger text (2.104.0): the author keeps the tab names at their size and caps the large titles,
+ * and PindotUI sizes are in px, so both need their own rule. PindotUI brings a large scale. */
 html[data-vista="nuova"][data-large-text] {
   --type-hero-mobile: var(--type-page-title-large);
   --type-page-title-mobile: var(--type-page-title-large);

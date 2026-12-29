@@ -90,7 +90,8 @@ function device(stored = {}) {
  * @param {unknown[]} [metas] the theme-color metas of the page
  */
 function firstPaint(dev, pathname = '/tasks', metas = []) {
-  vm.runInNewContext(readFileSync(new URL('../public/theme-init.js', import.meta.url), 'utf8'), {
+  // coppia: the fork repaints the status bar in a last block of its own; here the author's blocks run.
+  vm.runInNewContext(readFileSync(new URL('../public/theme-init.js', import.meta.url), 'utf8').split('\n// coppia:')[0], {
     document: { documentElement: dev.documentElement, querySelectorAll: () => metas, querySelector: () => null },
     localStorage: dev.localStorage,
     sessionStorage: device().localStorage,

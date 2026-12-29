@@ -376,7 +376,7 @@ export function apriVoceRimborso({ dati, ricarica }: Contesto, r: Rimborso): voi
     actions: r.can_reverse && !isNavModuleReadOnly('budget') ? [
       { id: 'coppia-annulla', label: dire('annulla'), icon: 'undo-2', variant: 'secondary', onClick: async () => {
         await closeDetailView({ force: true });
-        await conferma({ domanda: dire('annullaT'), detail: dire(r.budget_income || r.budget_income_recorded ? 'annullaEntrataS' : 'annullaS'), bottone: dire('annulla'), danger: false, invia: () => annullaRimborso(dati.gruppo.id, r.id), giaFatto: (e) => e.status === 409 && !e.data?.reason, fatto: dire('annullatoOk'), ricarica });
+        await conferma({ domanda: dire('annullaT'), detail: dire(r.budget_income?.can_remove ? 'annullaEntrataS' : r.budget_income || r.budget_income_recorded ? 'annullaEntrataRestaS' : 'annullaS'), bottone: dire('annulla'), danger: false, invia: () => annullaRimborso(dati.gruppo.id, r.id), giaFatto: (e) => e.status === 409 && !e.data?.reason, fatto: dire('annullatoOk'), ricarica });
       } },
     ] : [],
   });

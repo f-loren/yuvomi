@@ -24,7 +24,8 @@ test('unknown fasting deep link fails closed when capability is denied', () => {
 
 test('fasting styles load with Health instead of blocking every page', () => {
   const index = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  const everywhere = select(parseHtml(index), 'link[rel="stylesheet"]').map((el) => String(el.getAttribute('href')));
+  const everywhere = select(parseHtml(index), 'link[rel="stylesheet"]').map((el) => String(el.getAttribute('href')))
+    .filter((href) => !href.startsWith('/coppia/')); // coppia: the two sheets of the fork are not under /styles/
   assert.ok(everywhere.length >= 5, `nur ${everywhere.length} Blaetter in index.html`);
   const loaded = everywhere.map((href) => href.replace('/styles/', '')).flatMap((file) => [file, ...sheet(file).imports]);
   assert.ok(!loaded.includes('fasting-controls.css'), 'every page would wait for the fasting controls');

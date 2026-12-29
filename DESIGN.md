@@ -1903,9 +1903,6 @@ Kernseite fuehrt es. Die Zuordnung aller Seiten (die `.js`-Namen sind der Schlue
 | `split-expenses.js` Aufteilung | Liste + Detail | `split`, eigene Geometrie |
 | `dashboard.js` Uebersicht | Flaeche | `dashboard` |
 | `notes.js` Notizen | Flaeche | `full` |
-| `casa.js` Casa (coppia) | Lesemass | Neue Oberfläche des Forks: die Funktionen des Haushalts als zweispaltiges Kachelraster in Gruppen |
-| `importazione.js` Importazione (coppia) | Lesemass | Neue Oberfläche des Forks: Dateien wählen, Liste prüfen, speichern, Übersicht; erreichbar über die Einstellungen |
-| `finanze.js` Finanze (coppia) | Lesemass | Neue Oberfläche des Forks: Saldo und geteilte Ausgaben auf einer Seite, ab 1024px in zwei Spalten |
 | `shopping.js` Einkauf | Flaeche | `page-measure--narrow` unter 60rem, darueber Kategorien in zwei Spalten (Notizen-Muster, Kompositions-Ausnahme) |
 | `pantry.js` Vorrat | Flaeche | `reading`: die Liste auf dem Lesemass in jeder Breite, ohne Seitenspalte (R24 E2; bis dahin ab 60rem das Panel "Im Blick" bis zur Kopfkante) |
 | `meals.js` Mahlzeiten | Flaeche | Wochenraster (Kompositions-Ausnahme) |
@@ -1913,6 +1910,14 @@ Kernseite fuehrt es. Die Zuordnung aller Seiten (die `.js`-Namen sind der Schlue
 | `schedule.js` Schichtplan | Flaeche | `full` |
 | `budget.js` Budget | Flaeche | `reading` mit eigener Bahn; Statistik und Plan sind seine Reiter (`budget/stats.ts`, `budget/plans.ts`) |
 | `subscriptions.js` Abos | Flaeche | `full` |
+
+Pagine del fork (coppia), fuori dal controllo dell'autore:
+
+| Pagina | Regime | Composizione |
+|---|---|---|
+| Casa (`public/pages/casa/`) | Lesemass | Neue Oberfläche des Forks: die Funktionen des Haushalts als zweispaltiges Kachelraster in Gruppen |
+| Importazione (`public/pages/importazione/`) | Lesemass | Neue Oberfläche des Forks: Dateien wählen, Liste prüfen, speichern, Übersicht; erreichbar über die Einstellungen |
+| Finanze (`public/pages/finanze/`) | Lesemass | Neue Oberfläche des Forks: Saldo und geteilte Ausgaben auf einer Seite, ab 1024px in zwei Spalten |
 
 **Einstellungen (R10, 2026-09-27).** Drei Bereiche: Konto (fuer alle), Haushalt (Admin) und
 Module. Je Modul EIN Blatt wie Apples "Einstellungen > App": oben eine Statuszeile (Zustand

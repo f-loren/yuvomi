@@ -432,20 +432,22 @@ function contestoVoce(voce: VoceAlbero, user: SettingsUser | null | undefined, i
 export function cercaImpostazioni(
   query: string,
   user: SettingsUser | null | undefined,
-): Array<{ label: string; route: string; context: string; module: 'settings' }> {
-  const out: Array<{ label: string; route: string; context: string; module: 'settings' }> = [];
+): Array<{ label: string; route: string; context: string; module: 'settings'; alias?: string }> {
+  const out: Array<{ label: string; route: string; context: string; module: 'settings'; alias?: string }> = [];
   const seen = new Set<string>();
-  const add = (label: string, route: string, context: string) => {
+  const add = (label: string, route: string, context: string, alias?: string) => {
     const key = `${label.toLowerCase()}|${route}`;
     if (!label || seen.has(key)) return;
     seen.add(key);
-    out.push({ label, route, context, module: 'settings' });
+    out.push({ label, route, context, module: 'settings', alias });
   };
 
   for (const ramo of RAMI) {
     if (!ramoVisibile(ramo.id, user)) continue;
     const context = ramo.padre ? `${dire('impostazioni')} › ${titoloRamo(ramo.padre)}` : dire('impostazioni');
-    add(dire(ramo.titolo), destinazioneRamo(ramo.id, user), context);
+    // Another word of the author's sheet ("timetable") finds the branch that holds it.
+    const sinonimi = SETTINGS_LEAVES.find((l) => l.synonyms && VOCI.some((v) => v.ramo === ramo.id && v.percorso === l.path))?.synonyms;
+    add(dire(ramo.titolo), destinazioneRamo(ramo.id, user), context, sinonimi ? t(sinonimi) : undefined);
   }
 
   for (const voce of VOCI) {
