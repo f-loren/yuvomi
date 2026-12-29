@@ -718,6 +718,17 @@ html[data-vista="nuova"] .modal-panel:has(.coppia-scheda) .detail-view__footer .
   }
 }
 
+/* A change of page is a cut: a placeholder shows only when the answer is slow, not for a few frames. */
+html[data-vista="nuova"] :is(.skeleton-list, .skeleton-card) {
+  transition: opacity var(--duration-sm) 200ms;
+}
+
+@starting-style {
+  html[data-vista="nuova"] :is(.skeleton-list, .skeleton-card) {
+    opacity: 0;
+  }
+}
+
 /* The figures of the last visit, until the server answers: they fade only when the answer is slow. */
 .coppia-finanze > [inert] {
   opacity: 0.55;
@@ -1377,6 +1388,11 @@ html[data-vista="nuova"] .settings-shell-header[data-mode="coppia-livello"] {
   flex-direction: column;
   gap: var(--space-6);
   padding-block-start: var(--space-3);
+}
+
+/* The search field stands at the same height as in Casa. */
+html[data-vista="nuova"] .settings-page__body:has(.coppia-impostazioni) {
+  padding-block-start: 0;
 }
 
 .coppia-riquadri {
