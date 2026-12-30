@@ -17,8 +17,6 @@ export interface Dati {
   /** Null when only this list did not come: the balance shows all the same. */
   fisse: Fissa[] | null;
   altre: boolean;
-  /** The balance came from the copy on the device, not from the server. */
-  salvati: boolean;
 }
 
 export interface Opzioni { valute: string[]; categorie: { key: string; name?: string }[] }
@@ -39,28 +37,26 @@ export async function leggiOpzioni(): Promise<Opzioni> {
   return { valute: meta?.data?.currencies ?? [], categorie: budget?.data?.expenseCategories ?? [] };
 }
 
-export const leggiSaldi = async (gruppo: number): Promise<{ saldi: Saldi; salvati: boolean }> => {
-  const { data, fromCache } = await api.getWithSource(`${base(gruppo)}/balances`);
-  return { saldi: data.data, salvati: Boolean(fromCache) };
-};
+export const leggiSaldi = async (gruppo: number): Promise<Saldi> => (await api.get(`${base(gruppo)}/balances`)).data;
 
-/** From the server only: a series of the past would be paused or resumed by mistake. */
 export async function leggiFisse(gruppo: number): Promise<Fissa[]> {
-  const { data, fromCache } = await api.getWithSource(`${base(gruppo)}/recurring`);
-  if (fromCache) throw Object.assign(new Error('Only the copy on the device answered.'), { status: 0 });
-  return data.data;
+  return (await api.get(`${base(gruppo)}/recurring`)).data;
 }
 
 type Pagina = { data?: any[]; pagination?: { has_more?: boolean; next_cursor?: Record<string, unknown> | null } };
 
-/** Page after page until `basta` holds or nothing is left. */
-async function pagine(path: string, basta: (righe: any[]) => boolean): Promise<{ righe: any[]; altre: boolean }> {
+const chiedi = (path: string, cursore: Record<string, unknown> | null): Promise<Pagina> => {
+  const query = new URLSearchParams({ limit: '100' });
+  for (const [nome, valore] of Object.entries(cursore ?? {})) query.set(nome, String(valore));
+  return api.get(`${path}?${query}`);
+};
+
+/** Page after page until `basta` holds or nothing is left; `prima` is a first page asked already. */
+async function pagine(path: string, basta: (righe: any[]) => boolean, prima?: Pagina): Promise<{ righe: any[]; altre: boolean }> {
   const righe: any[] = [];
   let cursore: Record<string, unknown> | null = null;
   do {
-    const query = new URLSearchParams({ limit: '100' });
-    for (const [nome, valore] of Object.entries(cursore ?? {})) query.set(nome, String(valore));
-    const risposta: Pagina = await api.get(`${path}?${query}`);
+    const risposta: Pagina = !cursore && prima ? prima : await chiedi(path, cursore);
     const visti = new Set(righe.map((r) => r.id));
     righe.push(...(risposta.data ?? []).filter((r) => !visti.has(r.id)));
     cursore = risposta.pagination?.has_more ? risposta.pagination.next_cursor ?? null : null;
@@ -69,18 +65,19 @@ async function pagine(path: string, basta: (righe: any[]) => boolean): Promise<{
 }
 
 export async function leggi(gruppi: Gruppo[], gruppo: Gruppo, quante = 1): Promise<Dati> {
-  const [membri, { saldi, salvati }, spese, fisse] = await Promise.all([
+  const [membri, saldi, spese, fisse, attivita] = await Promise.all([
     api.get(`${base(gruppo.id)}/members`).then((r: Pagina) => (r.data ?? []) as Membro[]),
     leggiSaldi(gruppo.id),
     pagine(`${base(gruppo.id)}/expenses`, (righe) => righe.length >= quante),
     leggiFisse(gruppo.id).catch(() => null),
+    chiedi(`${base(gruppo.id)}/activity`, null),
   ]);
   const fondo = spese.altre ? spese.righe[spese.righe.length - 1].expense_date : '';
   // A reimbursement has no list of its own: the history carries it, with who may reverse it.
-  const storia = await pagine(`${base(gruppo.id)}/activity`, (righe) => giornoDi(righe[righe.length - 1].created_at) < fondo);
+  const storia = await pagine(`${base(gruppo.id)}/activity`, (righe) => giornoDi(righe[righe.length - 1].created_at) < fondo, attivita);
   const rimborsi = storia.righe.filter((r) => r.type === 'payment_registered' && r.settlement)
     .map((r): Rimborso => ({ ...r.settlement, quando: r.created_at }));
-  return { gruppi, gruppo, membri, saldi, spese: spese.righe, rimborsi, fisse, altre: spese.altre, salvati };
+  return { gruppi, gruppo, membri, saldi, spese: spese.righe, rimborsi, fisse, altre: spese.altre };
 }
 
 const conChiave = (chiave: string) => ({ headers: { 'Idempotency-Key': chiave } });

@@ -152,7 +152,6 @@ export async function render(container: HTMLElement, { user }: { user?: { id: nu
       ${gruppi.length > 1 ? html`<label class="form-field coppia-finanze__gruppo"><span class="form-label">${dire('gruppo')}</span>
         <select class="form-input" data-fuoco="gruppo" @change=${(e: Event) => scegli(Number((e.target as HTMLSelectElement).value))}>
           ${gruppi.map((g) => html`<option value="${g.id}" ?selected=${g.id === gruppo.id}>${g.name}</option>`)}</select></label>` : nothing}
-      ${dati.salvati ? html`<div class="messaggio tinta-arancio" role="status"><i data-lucide="cloud-off" class="ic ic-media" aria-hidden="true"></i><div class="messaggio-t"><p>${dire('nonAggiornati')}</p></div></div>` : nothing}
       <section class="card pieno coppia-saldo" aria-label="${dire('saldo')}">
         ${debiti.length ? debiti.map((d) => frase(d, io.id)) : html`<p class="coppia-saldo__voce coppia-saldo__voce--pari"><strong class="cifra">${dire('pari')}</strong></p>`}
         ${barra(dati)}

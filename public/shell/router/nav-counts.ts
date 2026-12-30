@@ -3,6 +3,7 @@ import { t } from '/i18n.js';
 import { routerState } from './state.ts';
 import { navItems } from './ports.ts';
 import { api } from '/api.js';
+import { conSezioni } from '/coppia/vista.ts'; // coppia
 
 /* Zählstände der Modulkacheln im „Mehr"-Sheet.
  *
@@ -160,6 +161,7 @@ export function refreshModuleCountsUnlessPageProvides(path: string) {
 }
 
 export async function refreshModuleCounts() {
+  if (conSezioni(navItems())) return false; // coppia: the five sections show no counts
   if (Date.now() - _moduleCountsAt < MODULE_COUNTS_TTL) return false;
   /* EINE LAUFENDE ANFRAGE UEBERLEBT DAS ZURUECKSETZEN SONST.
    * Wer das Mehr-Blatt oeffnet und sich abmeldet, waehrend `/dashboard` noch

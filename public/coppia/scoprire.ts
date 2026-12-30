@@ -33,7 +33,7 @@ export function daScoprire(items: NavItem[]): DaScoprire[] {
   const catalogo = navCatalog().filter((item) => item.module !== 'settings' && item.module !== 'dashboard'
     && !item.module.startsWith('third-party-') && canAccessNavModule(item.module));
   const out: DaScoprire[] = catalogo
-    .filter((item) => !item.kitchenGroup && spento(item.module))
+    .filter((item) => !CUCINA.includes(item.module) && spento(item.module))
     .map((voce) => ({ voce, moduli: [voce.module], vicino: VICINI.includes(voce.module) }));
   // The kitchen is offered only while all three parts are off; single parts: Settings, Active modules.
   if (!items.some((item) => CUCINA.includes(item.module))) {
