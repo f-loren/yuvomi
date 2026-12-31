@@ -1,5 +1,5 @@
 # Fork only, never part of a PR to the author.
-# A push to vista-semplice builds the image, starts it once and publishes it as
+# A push to vista-semplice (or a run started by hand on it) builds the image, starts it once and publishes it as
 #   ghcr.io/<owner>/yuvomi-vista-semplice:<app version>-<date>-<UTC time>   never reused, so going back stays possible
 #   ghcr.io/<owner>/yuvomi-vista-semplice:stabile                       moves to the newest one
 # A pull request to vista-semplice runs the same steps without publishing.
@@ -12,6 +12,8 @@ on:
   pull_request:
     branches: [vista-semplice]
     paths-ignore: ['**/*.md', 'docs/**', 'coppia/**', 'test/**']
+  # GitHub now and then drops a push: this publishes the same commit by hand (button "Run workflow").
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -78,7 +80,7 @@ jobs:
           exit 1
 
       - name: Publish
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/vista-semplice'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
